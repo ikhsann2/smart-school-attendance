@@ -16,7 +16,9 @@ Aplikasi absensi, pemantauan, dan penggajian karyawan untuk TK, SD, dan SMP dala
 </div>
 
 <div align="center">
-<img src="docs/gambar/dashboard.png" width="58%" alt="Dashboard admin dengan persentase kehadiran dan grafik 14 hari"> <img src="docs/gambar/karyawan.png" width="38%" alt="Beranda karyawan dan kalender absensi">
+<img src="docs/gambar/karyawan.png" width="86%" alt="Halaman masuk bergambar sekolah, kartu absen, dan cap HADIR setelah absen">
+
+<img src="docs/gambar/dashboard.png" width="86%" alt="Dashboard admin dengan persentase kehadiran dan grafik 14 hari">
 
 <sub>Nama dan angka pada gambar adalah data contoh.</sub>
 </div>
