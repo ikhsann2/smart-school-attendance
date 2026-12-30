@@ -93,6 +93,8 @@ model School {
   timezone  String    @default("Asia/Jakarta")
   levelId   String    @map("level_id") @db.Uuid
   level     SchoolLevel @relation(fields: [levelId], references: [id])
+  /// Dibagikan sekolah ke karyawan untuk mendaftar sendiri. null = pendaftaran ditutup.
+  registrationCode  String? @unique @map("registration_code")
   requireProofSick  Boolean @default(true) @map("require_proof_sick")
   requireProofLeave Boolean @default(false) @map("require_proof_leave")
   active    Boolean   @default(true)
@@ -186,6 +188,8 @@ model Employee {
   email        String?
   employmentStatus String @default("TETAP") @map("employment_status")
   active       Boolean   @default(true)
+  /// PENDING bila mendaftar sendiri dan belum disetujui admin.
+  approval     RequestStatus @default(APPROVED)
   deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
   joinedOn     DateTime  @default(now()) @map("joined_on") @db.Date
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz

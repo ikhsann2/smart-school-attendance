@@ -74,7 +74,7 @@ class LiveFeed extends Notifier<List<Json>> {
         state = [asJson(data), ...state].take(50).toList();
         ref.invalidate(fetchProvider);
       } else {
-        ref.invalidate(fetchProvider('/notifications'));
+        ref.invalidate(fetchProvider);
       }
     });
     rt.start();

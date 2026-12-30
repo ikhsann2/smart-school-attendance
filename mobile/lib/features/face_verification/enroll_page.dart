@@ -25,7 +25,7 @@ class _EnrollPageState extends ConsumerState<EnrollPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Daftar wajah')),
+        appBar: AppBar(title: const Text('Daftar wajah'), leading: IconButton(tooltip: 'Nanti saja', icon: const Icon(Icons.close), onPressed: () => context.go('/home'))),
         body: _camera
             ? FaceCapture(
                 steps: const ['FRONT', 'TURN_LEFT', 'TURN_RIGHT', 'SMILE'],

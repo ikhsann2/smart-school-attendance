@@ -45,7 +45,7 @@ export class EmployeesController {
 
   @Get() @Perm('employee.view') async list(@Me() me: AuthUser, @Query() q: ListQuery) {
     const where: Prisma.EmployeeWhereInput = {
-      schoolId: scopeSchool(me, q.schoolId), deletedAt: null, ...searchWhere(q.q), position: q.kind ? { kind: q.kind } : undefined,
+      schoolId: scopeSchool(me, q.schoolId), deletedAt: null, approval: 'APPROVED', ...searchWhere(q.q), position: q.kind ? { kind: q.kind } : undefined,
     };
     const [total, items] = await Promise.all([
       this.db.employee.count({ where }), this.db.employee.findMany({ where, include, orderBy: { fullName: 'asc' }, take: 50, skip: (q.page - 1) * 50 }),

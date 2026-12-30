@@ -37,7 +37,7 @@ export class SchedulesController {
   }
 
   @Get('mine') async mine(@Me() me: AuthUser) {
-    const e = await this.db.employee.findUniqueOrThrow({ where: { id: selfEmployee(me) }, include: { school: true } });
+    const e = await this.db.employee.findUniqueOrThrow({ where: { id: selfEmployee(me, true) }, include: { school: true } });
     const all = await this.db.workSchedule.findMany({ where: { schoolId: e.schoolId } });
     const today = localDate(new Date(), e.school.timezone);
     return Array.from({ length: 14 }, (_, i) => addDays(today, i)).map((date) => {

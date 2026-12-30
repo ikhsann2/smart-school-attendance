@@ -10,7 +10,7 @@ import { Permission } from './permissions';
 
 export interface AuthUser {
   id: string; username: string; role: Role; schoolId: string | null; employeeId: string | null;
-  sessionId: string; mustChangePassword: boolean; permissions: string[];
+  sessionId: string; pending: boolean; mustChangePassword: boolean; permissions: string[];
 }
 export const Public = () => SetMetadata('public', true);
 export const Perm = (...p: Permission[]) => applyDecorators(SetMetadata('perm', p), ApiBearerAuth());
@@ -30,7 +30,7 @@ export class SessionReader {
     const u = s.user;
     return {
       id: u.id, username: u.username, role: u.role, schoolId: u.schoolId, employeeId: u.employee?.active ? u.employee.id : null,
-      sessionId: s.id, mustChangePassword: u.mustChangePassword, permissions: perms.map((x) => x.permission),
+      sessionId: s.id, pending: u.employee?.approval === 'PENDING', mustChangePassword: u.mustChangePassword, permissions: perms.map((x) => x.permission),
     };
   }
 }
@@ -61,7 +61,9 @@ export function scopeSchool(user: AuthUser, requested?: string | null): string |
   return user.schoolId;
 }
 export function assertSchool(user: AuthUser, schoolId: string) { scopeSchool(user, schoolId); }
-export function selfEmployee(user: AuthUser): string {
+/** allowPending hanya untuk langkah pendaftaran sendiri, sebelum admin menyetujui akun. */
+export function selfEmployee(user: AuthUser, allowPending = false): string {
   if (!user.employeeId) throw new ForbiddenException('Akun ini bukan akun karyawan aktif');
+  if (user.pending && !allowPending) throw new ForbiddenException('Akun Anda masih menunggu persetujuan admin');
   return user.employeeId;
 }

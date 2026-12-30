@@ -33,7 +33,7 @@ export class FaceController {
   /** Urutan foto: lurus, toleh kiri, toleh kanan, senyum. Foto hanya diproses di memori dan tidak disimpan. */
   @Post('enroll') @Throttle({ default: { limit: 6, ttl: 60_000 } }) @ApiConsumes('multipart/form-data') @UseInterceptors(frameUpload)
   async enroll(@Me() me: AuthUser, @Body() _d: EnrollDto, @UploadedFiles() files: Express.Multer.File[]) {
-    const employeeId = selfEmployee(me);
+    const employeeId = selfEmployee(me, true);
     const cur = await this.db.employeeFace.findUnique({ where: { employeeId } });
     if (cur?.status === 'APPROVED') throw new ConflictException('Wajah sudah terdaftar. Minta admin mengatur ulang bila perlu');
     const [front, ...rest] = await readFrames(this.engine, files, 4);
@@ -58,7 +58,7 @@ export class FaceController {
 
   /** Hak hapus: karyawan dapat menarik persetujuan kapan saja. */
   @Delete('me') async withdraw(@Me() me: AuthUser) {
-    const employeeId = selfEmployee(me);
+    const employeeId = selfEmployee(me, true);
     await this.db.employeeFace.deleteMany({ where: { employeeId } });
     await this.audit.log(me, 'FACE_WITHDRAWN', 'employee_face', employeeId, me.schoolId);
     return { ok: true };
@@ -66,7 +66,7 @@ export class FaceController {
 
   @Get('pending') @Perm('employee.manage') pending(@Me() me: AuthUser, @Query() q: SchoolQuery) {
     return this.db.employeeFace.findMany({
-      where: { status: 'PENDING', employee: { schoolId: scopeSchool(me, q.schoolId) } },
+      where: { status: 'PENDING', employee: { schoolId: scopeSchool(me, q.schoolId), approval: 'APPROVED' } },
       select: { employeeId: true, createdAt: true, samples: true, employee: { select: { fullName: true, employeeNo: true } } },
     });
   }
@@ -88,6 +88,7 @@ export class FaceController {
     const e = await this.db.employee.findFirst({ where: { id, face: { isNot: null } } });
     if (!e) throw new NotFoundException('Belum ada pendaftaran wajah');
     assertSchool(me, e.schoolId);
+    if (e.approval !== 'APPROVED') throw new BadRequestException('Setujui pendaftaran akunnya terlebih dahulu');
     if (e.userId === me.id) throw new BadRequestException('Tidak dapat memverifikasi wajah sendiri');
     return e;
   }

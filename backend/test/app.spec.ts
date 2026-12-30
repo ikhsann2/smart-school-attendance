@@ -221,6 +221,40 @@ it('asisten hanya melihat data sesuai hak akses', async () => {
   for (const u of ['/attendance/today', '/attendance/history?page=1', '/schedules/mine', '/leaves/mine', '/attendance/corrections', '/payroll/mine']) await as(guru).get(u).expect(200);
 });
 
+it('daftar sendiri: kode sekolah, rekam wajah, lalu persetujuan admin', async () => {
+  const code = (await as(admin).get('/reference')).body.schools[0].registrationCode as string;
+  expect(code).toMatch(/^[A-Z2-9]{8}$/);
+  expect(JSON.stringify((await as(guru).get('/reference')).body)).not.toContain(code);
+  await http().get('/api/auth/register?code=SALAH').expect(404);
+  const info = (await http().get(`/api/auth/register?code=${code.toLowerCase()}`).expect(200)).body;
+  expect(info.school).toBe('SD Uji');
+  const body = { code, employeeNo: 'SD-900', fullName: 'Guru Baru', positionId: info.positions[0].id, phone: '081234567890', password: PASS };
+  await http().post('/api/auth/register').send({ ...body, password: 'pendek' }).expect(400);
+  await http().post('/api/auth/register').send({ ...body, employeeNo: 'SD-001' }).expect(400);
+  await http().post('/api/auth/register').send({ ...body, role: 'SUPER_ADMIN' }).expect(400);
+  const t = (await http().post('/api/auth/register').send(body).expect(201)).body.accessToken;
+  expect((await as(t).get('/attendance/today').expect(200)).body.approval).toBe('PENDING');
+  await as(t).post('/attendance/corrections', { date: today, checkIn: '07:00', reason: 'mencoba curang' }).expect(403);
+  const [r] = (await as(admin).get('/registrations').expect(200)).body;
+  expect((await as(admin2).get('/registrations').expect(200)).body).toHaveLength(0);
+  await as(admin2).post(`/registrations/${r.id}/decide`, { approve: true }).expect(403);
+  await as(admin).post(`/registrations/${r.id}/decide`, { approve: true }).expect(400);
+  await as(t).files('/faces/enroll', 'frames', [shot(9), frame(9, 'TURN_LEFT'), frame(9, 'TURN_RIGHT'), frame(9, 'SMILE')], { consent: 'true' }).expect(201);
+  await as(admin).post(`/faces/${r.id}/review`, { approve: true }).expect(400);
+  clock = atLocal(today, '07:00', TZ);
+  await as(t).post('/attendance/start', { type: 'CHECK_IN', latitude: -6.2, longitude: 106.8, accuracyM: 5 }).expect(403);
+  expect((await as(admin).get('/monitoring/today')).body.summary.total).toBe(2);
+  await as(admin).post(`/registrations/${r.id}/decide`, { approve: true }).expect(200);
+  const s = (await as(t).post('/attendance/start', { type: 'CHECK_IN', latitude: -6.2, longitude: 106.8, accuracyM: 5 }).expect(201)).body;
+  await as(t).files(`/attendance/sessions/${s.sessionId}/complete`, 'frames', [shot(9), ...s.challenges.map((c: string) => frame(9, c))]).expect(201);
+  await http().post('/api/auth/register').send({ ...body, employeeNo: 'SD-901' }).expect(201);
+  const [x] = (await as(admin).get('/registrations')).body;
+  await as(admin).post(`/registrations/${x.id}/decide`, { approve: false }).expect(200);
+  await http().post('/api/auth/login').send({ username: 'sd-901', password: PASS }).expect(401);
+  await as(admin).post(`/schools/${sdId}/registration-code`, { enabled: false }).expect(200);
+  await http().get(`/api/auth/register?code=${code}`).expect(404);
+});
+
 it('sesi: rotasi refresh token, deteksi pemakaian ulang, MFA, penguncian, pencabutan', async () => {
   const log = (b: object) => http().post('/api/auth/login').send(b), ref = (t: string) => http().post('/api/auth/refresh').send({ refreshToken: t });
   const a = (await log({ username: 'sd-002', password: PASS }).expect(200)).body, b = (await ref(a.refreshToken).expect(200)).body;

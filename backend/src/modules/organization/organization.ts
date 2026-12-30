@@ -8,6 +8,7 @@ import { PrismaService } from '../../common/prisma.service';
 import { TIMEZONES } from '../../common/time';
 import { AuditService } from '../audit/audit';
 import { hashPassword } from '../auth/auth';
+import { newSchoolCode } from '../employees/registration';
 import { randomToken } from '../../common/crypto';
 
 class SchoolDto {
@@ -47,11 +48,12 @@ export class OrganizationController {
       this.db.department.findMany({ orderBy: { name: 'asc' } }),
       this.db.school.findMany({ where: { id: school, deletedAt: null }, include: { level: true }, orderBy: { name: 'asc' } }),
     ]);
-    return { levels, positions, departments, schools };
+    const manage = me.permissions.includes('employee.manage');
+    return { levels, positions, departments, schools: schools.map((s) => ({ ...s, registrationCode: manage ? s.registrationCode : undefined })) };
   }
 
   @Post('schools') @Perm('school.manage') async createSchool(@Me() me: AuthUser, @Body() d: SchoolDto) {
-    const s = await this.db.school.create({ data: { ...d, methods: { create: { mode: 'EITHER' } } }, include: { level: true } });
+    const s = await this.db.school.create({ data: { ...d, registrationCode: newSchoolCode(), methods: { create: { mode: 'EITHER' } } }, include: { level: true } });
     await this.audit.log(me, 'CREATE', 'school', s.id, s.id, { name: s.name });
     return s;
   }

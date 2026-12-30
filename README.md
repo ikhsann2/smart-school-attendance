@@ -38,6 +38,7 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 
 | Untuk karyawan | Untuk admin dan kepala sekolah |
 |---|---|
+| Daftar akun sendiri dari ponsel dengan rekam wajah | Setujui pendaftar baru sekali klik |
 | Absen masuk dan pulang (GPS atau QR + wajah) | Dashboard dan monitoring real-time |
 | Ajukan sakit dan izin dengan foto bukti | Setujui, tolak, atau minta perbaikan pengajuan |
 | Kalender absensi berwarna dan unduh PDF | Jadwal per sekolah, jabatan, atau karyawan |
@@ -75,7 +76,8 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 
 1. **Pasang server.** Ikuti [panduan pemasangan](docs/PEMASANGAN.md). Aplikasi membutuhkan server agar data semua karyawan terkumpul.
 2. **Unduh APK** di ponsel, lalu isi alamat server saat pertama masuk.
-3. Masuk sebagai Super Admin dan buat: sekolah, akun admin, titik GPS, jadwal, lalu karyawan.
+3. Masuk sebagai Super Admin dan buat: sekolah, akun admin, titik GPS, dan jadwal.
+4. Bagikan **kode sekolah** (menu Data karyawan). Karyawan memilih **Daftar akun karyawan**, mengisi data, merekam wajah, lalu menunggu persetujuan admin.
 
 ## Susunan proyek
 

@@ -166,12 +166,12 @@ export class AttendanceService {
   }
 
   async today(me: AuthUser) {
-    const { e, schedules, tz } = await this.context(selfEmployee(me));
+    const { e, schedules, tz } = await this.context(selfEmployee(me, true));
     const date = localDate(this.now(), tz), s = resolveSchedule(schedules, e, date);
     const r = await this.db.attendanceRecord.findUnique({ where: { employeeId_date: { employeeId: e.id, date: dbDate(date) } } });
     return {
       date, serverTime: this.now(), schedule: s && !s.isHoliday ? { name: s.name, startTime: s.startTime, endTime: s.endTime } : null,
-      method: await this.methodFor(e.schoolId, e.positionId), faceStatus: e.face?.status ?? null,
+      method: await this.methodFor(e.schoolId, e.positionId), faceStatus: e.face?.status ?? null, approval: e.approval,
       record: r && { status: r.status, checkIn: localTime(r.checkInAt, tz), checkOut: localTime(r.checkOutAt, tz), review: r.review, lateMin: r.lateMin },
     };
   }
