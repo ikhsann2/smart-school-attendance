@@ -1,0 +1,40 @@
+# Status fitur
+
+## Diuji otomatis
+
+Tes backend memakai PostgreSQL asli:
+
+- Login, penguncian akun, rotasi refresh token, verifikasi dua langkah, hak akses, dan isolasi antar sekolah
+- Radius GPS, QR 5 detik (kedaluwarsa, pemakaian ulang, token palsu), siaran real-time
+- Jam kerja, keterlambatan, dan lembur yang harus disetujui
+- Izin dan sakit dengan lampiran, koreksi absensi, rekap, PDF, Excel
+- Payroll beserta snapshot dan persetujuan terpisah
+- Tanya jawab asisten dan deteksi pola
+
+Alur absensi pada tes memakai pembaca wajah tiruan. Model wajah asli diuji terpisah dengan beberapa foto contoh.
+
+## Belum diuji
+
+- Akurasi wajah (FAR, FRR) dan bias pada karyawan nyata
+- Ketahanan liveness terhadap serangan video atau topeng
+- Kamera, GPS, dan pemindai QR di berbagai merek ponsel
+- Uji penetrasi dan uji beban
+
+Sebelum dipakai resmi, uji coba dulu dengan sekelompok kecil karyawan yang setuju, lalu sesuaikan `FACE_MATCH_THRESHOLD`. Angka lebih kecil lebih ketat. Nilai awal 0.42 belum dikalibrasi.
+
+## Perbedaan dari rencana awal
+
+| Rencana | Yang dibuat | Alasan |
+|---|---|---|
+| Folder `admin-dashboard` terpisah | Satu aplikasi Flutter untuk karyawan dan admin | Satu kode, dan admin bisa bekerja dari ponsel maupun web |
+| Tabel `sick_requests` dan `leave_requests` | Satu tabel dengan kolom jenis | Alurnya sama, sehingga aturan tidak terduplikasi |
+| QR sekali pakai untuk semua orang | Sekali pakai per karyawan | Beberapa orang dapat memindai kode yang sama dalam 5 detik |
+| Google Maps | Tombol "Pakai lokasi saya sekarang" | Google Maps memerlukan kunci API berbayar |
+| Object storage | Lampiran terenkripsi di database | Lebih sederhana untuk dipasang |
+| BullMQ | Penjadwal bawaan NestJS | Pengingat ringan, belum memerlukan antrean |
+
+## Belum ada
+
+- Notifikasi push saat aplikasi tertutup (butuh Firebase). Saat ini notifikasi tampil di dalam aplikasi.
+- Versi iOS, foto profil, lampiran PDF dari ponsel (server sudah menerimanya)
+- Asisten berbasis model bahasa besar. Asisten sekarang mengenali pertanyaan umum yang sudah ditentukan.

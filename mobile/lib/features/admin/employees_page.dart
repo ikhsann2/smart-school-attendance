@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../providers/providers.dart';
+import '../../themes/app_theme.dart';
+import '../../widgets/ui.dart';
+import '../history/history_page.dart';
+import 'admin_shell.dart';
+import 'payroll_page.dart';
+
+Future<void> showCredentials(BuildContext context, Json r) => showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (c) => AlertDialog(
+        title: const Text('Akun siap'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Berikan langsung ke pemilik akun. Kata sandi ini hanya tampil sekali dan wajib diganti saat pertama masuk.'),
+          const Gap(16),
+          SelectableText('ID: ${r['username']}\nKata sandi: ${r['temporaryPassword']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Clipboard.setData(ClipboardData(text: 'ID: ${r['username']}\nKata sandi: ${r['temporaryPassword']}')), child: const Text('Salin')),
+          FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Selesai')),
+        ],
+      ),
+    );
+
+class EmployeesPage extends ConsumerStatefulWidget {
+  const EmployeesPage({super.key});
+  @override
+  ConsumerState<EmployeesPage> createState() => _EmployeesPageState();
+}
+
+class _EmployeesPageState extends ConsumerState<EmployeesPage> {
+  final _search = TextEditingController();
+  String _q = '';
+  int _page = 1;
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(sessionProvider).valueOrNull!, manage = me.can('employee.manage');
+    return AdminPage(
+      actions: [if (manage) FilledButton.icon(onPressed: () => showForm<void>(context, 'Tambah karyawan', const EmployeeForm()), icon: const Icon(Icons.person_add_alt), label: const Text('Tambah karyawan'))],
+      children: [
+        if (manage)
+          Fetch(withSchool(ref, '/faces/pending'), lines: 1, builder: (_, d) {
+            final l = asList(d);
+            if (l.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Panel(
+                color: AppColors.light, title: 'Pendaftaran wajah menunggu',
+                child: Column(children: [
+                  const Text('Pastikan orangnya benar, misalnya dengan bertemu langsung, sebelum menyetujui.', style: TextStyle(color: AppColors.muted)),
+                  for (final f in l)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero, title: Text(asJson(f['employee'])['fullName'] as String), subtitle: Text(asJson(f['employee'])['employeeNo'] as String),
+                      trailing: Wrap(spacing: 6, children: [
+                        TextButton(onPressed: () => _review(f['employeeId'] as String, false), child: const Text('Tolak')),
+                        FilledButton(onPressed: () => _review(f['employeeId'] as String, true), child: const Text('Setujui')),
+                      ]),
+                    ),
+                ]),
+              ),
+            );
+          }),
+        TextField(controller: _search, onSubmitted: (v) => setState(() { _q = v.trim(); _page = 1; }), textInputAction: TextInputAction.search, decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: 'Cari nama atau ID', suffixIcon: IconButton(tooltip: 'Cari', icon: const Icon(Icons.arrow_forward), onPressed: () => setState(() { _q = _search.text.trim(); _page = 1; })))),
+        const Gap(),
+        Fetch(withSchool(ref, '/employees?page=$_page${_q.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q)}'}'), builder: (_, d) {
+          final data = asJson(d), l = asList(data['items']), total = data['total'] as int;
+          if (l.isEmpty) return const EmptyState('Belum ada karyawan.');
+          return Column(children: [
+            Panel(padding: EdgeInsets.zero, child: Column(children: [
+              for (final e in l) ...[
+                ListTile(
+                  title: Text(e['fullName'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('${e['employeeNo']}, ${asJson(e['position'])['name']}${e['className'] != null ? ' ${e['className']}' : ''}, ${asJson(e['school'])['name']}'),
+                  trailing: e['active'] == true ? Pill(e['face'] == null ? 'Belum daftar wajah' : asJson(e['face'])['status'] == 'APPROVED' ? 'Wajah aktif' : 'Wajah belum disetujui', e['face'] != null && asJson(e['face'])['status'] == 'APPROVED' ? AppColors.success : AppColors.neutral) : const Pill('Nonaktif', AppColors.danger),
+                  onTap: () => showForm<void>(context, e['fullName'] as String, _Actions(e)),
+                ),
+                const Divider(),
+              ],
+            ])),
+            if (total > 50)
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                IconButton(tooltip: 'Sebelumnya', onPressed: _page > 1 ? () => setState(() => _page--) : null, icon: const Icon(Icons.chevron_left)),
+                Text('Halaman $_page dari ${(total / 50).ceil()}'),
+                IconButton(tooltip: 'Berikutnya', onPressed: _page * 50 < total ? () => setState(() => _page++) : null, icon: const Icon(Icons.chevron_right)),
+              ]),
+          ]);
+        }),
+      ],
+    );
+  }
+
+  Future<void> _review(String id, bool ok) => run(context, ref, () => ref.read(apiProvider).post('/faces/$id/review', {'approve': ok}), ok: ok ? 'Wajah disetujui' : 'Wajah ditolak');
+}
+
+class _Actions extends ConsumerWidget {
+  const _Actions(this.e);
+  final Json e;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(sessionProvider).valueOrNull!, api = ref.read(apiProvider), id = e['id'] as String;
+    if (!me.can('employee.manage')) return Text('${e['employeeNo']}, ${asJson(e['position'])['name']}');
+    Future<void> act(Future<void> Function() f, String ok) async {
+      if (await run(context, ref, f, ok: ok) && context.mounted) Navigator.pop(context);
+    }
+
+    return Column(children: [
+      ListTile(leading: const Icon(Icons.edit_outlined), title: const Text('Ubah data'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Ubah karyawan', EmployeeForm(old: e)); }),
+      if (me.can('payroll.manage')) ListTile(leading: const Icon(Icons.payments_outlined), title: const Text('Komponen gaji'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Gaji ${e['fullName']}', PaySettingForm(employeeId: id)); }),
+      if (me.can('attendance.review')) ListTile(leading: const Icon(Icons.edit_calendar_outlined), title: const Text('Catat absensi manual'), subtitle: const Text('Untuk wajah yang gagal dikenali. Tetap perlu disetujui.'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Absensi manual', CorrectionForm(employeeId: id)); }),
+      ListTile(
+        leading: const Icon(Icons.key_outlined), title: const Text('Atur ulang kata sandi'),
+        onTap: () async {
+          Json? r;
+          if (await run(context, ref, () async => r = asJson(await api.post('/employees/$id/reset-password'))) && context.mounted) {
+            await showCredentials(context, r!);
+            if (context.mounted) Navigator.pop(context);
+          }
+        },
+      ),
+      if (e['face'] != null)
+        ListTile(leading: const Icon(Icons.face_retouching_off), title: const Text('Atur ulang wajah'), onTap: () async {
+          if (await confirm(context, 'Atur ulang wajah?', 'Karyawan harus mendaftar wajah lagi sebelum bisa absen.', 'Atur ulang') && context.mounted) await act(() => api.delete('/faces/$id'), 'Data wajah dihapus');
+        }),
+      ListTile(leading: Icon(e['active'] == true ? Icons.pause_circle_outline : Icons.play_circle_outline), title: Text(e['active'] == true ? 'Nonaktifkan' : 'Aktifkan'), onTap: () => act(() => api.patch('/employees/$id', {'active': e['active'] != true}), 'Tersimpan')),
+      ListTile(leading: const Icon(Icons.delete_outline), title: const Text('Hapus karyawan'), onTap: () async {
+        if (await confirm(context, 'Hapus ${e['fullName']}?', 'Akun ditutup dan data wajah dihapus. Riwayat absensi dan gaji tetap tersimpan.', 'Hapus', danger: true) && context.mounted) await act(() => api.delete('/employees/$id'), 'Karyawan dihapus');
+      }),
+    ]);
+  }
+}
+
+class EmployeeForm extends ConsumerStatefulWidget {
+  const EmployeeForm({super.key, this.old});
+  final Json? old;
+  @override
+  ConsumerState<EmployeeForm> createState() => _EmployeeFormState();
+}
+
+class _EmployeeFormState extends ConsumerState<EmployeeForm> {
+  final _form = GlobalKey<FormState>();
+  late final _c = {for (final k in ['employeeNo', 'fullName', 'nip', 'className', 'phone', 'email']) k: TextEditingController(text: widget.old?[k] as String?)};
+  late String? _school = widget.old?['schoolId'] as String?, _position = widget.old?['positionId'] as String?;
+  late String _status = widget.old?['employmentStatus'] as String? ?? 'TETAP';
+  @override
+  void dispose() {
+    for (final c in _c.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _field(String k, String label, {String? Function(String?)? check, bool enabled = true, TextInputType? type}) => Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: _c[k], enabled: enabled, keyboardType: type, validator: check, decoration: InputDecoration(labelText: label)));
+
+  @override
+  Widget build(BuildContext context) {
+    _school ??= activeSchool(ref);
+    return Fetch('/reference', builder: (_, d) {
+      final r = asJson(d);
+      return Form(
+        key: _form,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          DropdownButtonFormField<String>(initialValue: _school, isExpanded: true, decoration: const InputDecoration(labelText: 'Sekolah'), validator: (v) => v == null ? 'Pilih sekolah' : null, onChanged: (v) => _school = v, items: [for (final s in asList(r['schools'])) DropdownMenuItem(value: s['id'] as String, child: Text(s['name'] as String))]),
+          const Gap(),
+          _field('employeeNo', 'ID karyawan', check: wajib, enabled: widget.old == null),
+          _field('fullName', 'Nama lengkap', check: (v) => (v ?? '').trim().length < 3 ? 'Minimal 3 huruf' : null),
+          DropdownButtonFormField<String>(initialValue: _position, isExpanded: true, decoration: const InputDecoration(labelText: 'Jabatan'), validator: (v) => v == null ? 'Pilih jabatan' : null, onChanged: (v) => _position = v, items: [for (final s in asList(r['positions'])) DropdownMenuItem(value: s['id'] as String, child: Text(s['name'] as String))]),
+          const Gap(),
+          _field('className', 'Kelas yang diampu (opsional)'),
+          DropdownButtonFormField<String>(initialValue: _status, decoration: const InputDecoration(labelText: 'Status kepegawaian'), onChanged: (v) => _status = v!, items: const [DropdownMenuItem(value: 'TETAP', child: Text('Tetap')), DropdownMenuItem(value: 'KONTRAK', child: Text('Kontrak')), DropdownMenuItem(value: 'HONORER', child: Text('Honorer')), DropdownMenuItem(value: 'MAGANG', child: Text('Magang'))]),
+          const Gap(),
+          _field('nip', 'NIP (opsional)'),
+          _field('phone', 'Telepon (opsional)', type: TextInputType.phone),
+          _field('email', 'Email (opsional)', type: TextInputType.emailAddress),
+          BusyButton(
+            label: 'Simpan',
+            onPressed: () async {
+              if (!_form.currentState!.validate()) return;
+              final body = <String, dynamic>{
+                'schoolId': _school, 'positionId': _position, 'employmentStatus': _status,
+                for (final f in _c.entries) if (f.value.text.trim().isNotEmpty) f.key: f.value.text.trim(),
+              };
+              Json? made;
+              final ok = await run(context, ref, () async {
+                final api = ref.read(apiProvider);
+                widget.old == null ? made = asJson(await api.post('/employees', body)) : await api.patch('/employees/${widget.old!['id']}', body);
+              }, ok: 'Tersimpan');
+              if (!ok || !context.mounted) return;
+              if (made != null) await showCredentials(context, made!);
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
+        ]),
+      );
+    });
+  }
+}

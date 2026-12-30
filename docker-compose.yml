@@ -1,0 +1,26 @@
+# Menjalankan seluruh sistem di server sendiri: docker compose up -d
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?isi di .env}@db:5432/app
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?isi di .env}
+      DATA_KEY: ${DATA_KEY:?isi di .env}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: app }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U app"], interval: 5s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+volumes:
+  db:

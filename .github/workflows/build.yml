@@ -1,0 +1,98 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.41.9
+
+jobs:
+  backend:
+    name: Tes backend
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/app
+    defaults:
+      run: { working-directory: backend }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npx prisma migrate deploy
+      - name: Migrasi harus sama dengan skema
+        run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: npm test
+
+  app:
+    name: Tes dan APK Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
+      - name: Siapkan folder Android
+        run: python3 mobile/tool/prepare_platforms.py
+      - run: flutter pub get
+        working-directory: mobile
+      - run: flutter analyze --no-fatal-infos
+        working-directory: mobile
+      - run: flutter test
+        working-directory: mobile
+      # Kunci tanda tangan disimpan di cache agar pembaruan APK bisa dipasang di atas versi lama.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: android-signing-v1 }
+      - name: Bangun APK
+        working-directory: mobile
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=API_URL="$API_URL"
+      - run: cp mobile/build/app/outputs/flutter-apk/app-release.apk smart-school-attendance.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: smart-school-attendance.apk, if-no-files-found: error }
+
+  docker:
+    name: Server dan dashboard web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t smart-school .
+      - name: Jalankan dan periksa
+        run: |
+          printf 'POSTGRES_PASSWORD=ci\nJWT_SECRET=%s\nDATA_KEY=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+          docker compose up -d --build
+          for i in $(seq 40); do curl -fsS localhost:3000/api/health && break; sleep 3; done
+          curl -fsS localhost:3000/api/health
+          curl -fsS localhost:3000/ | grep -q flutter_bootstrap
+
+  release:
+    name: Terbitkan APK
+    needs: [backend, app]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - run: gh release create "build-$GITHUB_RUN_NUMBER" smart-school-attendance.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Smart School Attendance build $GITHUB_RUN_NUMBER" --notes "Unduh smart-school-attendance.apk lalu buka di ponsel Android (minimal Android 7)."
+        env: { GH_TOKEN: "${{ github.token }}" }

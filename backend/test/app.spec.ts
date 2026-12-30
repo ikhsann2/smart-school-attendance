@@ -1,0 +1,243 @@
+/* Uji API penuh dengan PostgreSQL asli. Hanya pembacaan foto wajah yang diganti (lihat face.spec.ts untuk model asli). */
+process.env.JWT_SECRET ??= 'x'.repeat(40);
+process.env.DATA_KEY ??= 'y'.repeat(40);
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import { AddressInfo } from 'net';
+import { io, Socket } from 'socket.io-client';
+import request from 'supertest';
+import { AppModule } from '../src/app.module';
+import { totpAt } from '../src/common/crypto';
+import { PrismaService } from '../src/common/prisma.service';
+import { atLocal, dbDate, localDate } from '../src/common/time';
+import { AttendanceService } from '../src/modules/attendance/attendance.service';
+import { FaceEngine, FaceReading } from '../src/modules/face/face-engine';
+import { seed } from '../src/seed';
+import { configure } from '../src/setup';
+
+const TZ = 'Asia/Jakarta', today = localDate(new Date(), TZ), [Y, M] = today.split('-').map(Number);
+let app: NestExpressApplication, db: PrismaService, clock = atLocal(today, '07:05', TZ), sock: Socket;
+const PASS = 'kata-sandi-uji-1', live: { event: string; data: any }[] = [];
+const http = () => request(app.getHttpServer());
+const as = (t: string) => ({
+  get: (u: string) => http().get(`/api${u}`).auth(t, { type: 'bearer' }), post: (u: string, b: object = {}) => http().post(`/api${u}`).auth(t, { type: 'bearer' }).send(b),
+  put: (u: string, b: object) => http().put(`/api${u}`).auth(t, { type: 'bearer' }).send(b), patch: (u: string, b: object) => http().patch(`/api${u}`).auth(t, { type: 'bearer' }).send(b),
+  del: (u: string) => http().delete(`/api${u}`).auth(t, { type: 'bearer' }), files: (u: string, field: string, fs: Buffer[], f: object = {}) => {
+    const r = http().post(`/api${u}`).auth(t, { type: 'bearer' });
+    Object.entries(f).forEach(([k, v]) => r.field(k, v as string));
+    fs.forEach((b) => r.attach(field, b, 'x.jpg'));
+    return r;
+  },
+});
+let n = 0;
+const shot = (who: number, yaw = 0, smile = 0) => Buffer.from(JSON.stringify({ who, yaw, smile, n: n++ }));
+const frame = (who: number, c: string) => (c === 'SMILE' ? shot(who, 0, 0.9) : shot(who, c === 'TURN_LEFT' ? 0.2 : -0.2));
+
+async function first(username: string, temp: string) {
+  const a = await http().post('/api/auth/login').send({ username, password: temp }).expect(200);
+  await as(a.body.accessToken).get('/notifications').expect(403);
+  await as(a.body.accessToken).post('/auth/password', { currentPassword: temp, newPassword: PASS }).expect(200);
+  return a.body.accessToken as string;
+}
+let root: string, admin: string, admin2: string, head: string, guru: string, guru2: string;
+let sdId: string, tkId: string, locId: string, e1: any, e2: any;
+
+beforeAll(async () => {
+  const mod = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(FaceEngine).useValue({
+    read: async (b: Buffer): Promise<FaceReading> => { const x = JSON.parse(b.toString()); return { descriptor: [x.who, 0], yaw: x.yaw, smile: x.smile }; },
+  }).compile();
+  app = mod.createNestApplication<NestExpressApplication>();
+  configure(app);
+  await app.listen(0);
+  db = app.get(PrismaService);
+  const tables: { t: string }[] = await db.$queryRaw`select tablename as t from pg_tables where schemaname='public' and tablename not like '\_prisma%'`;
+  await db.$executeRawUnsafe(`TRUNCATE ${tables.map((x) => `"${x.t}"`).join(',')} CASCADE`);
+  process.env.SEED_ADMIN_PASSWORD = 'awal-super-admin';
+  await seed(db); await seed(db);
+  jest.spyOn(app.get(AttendanceService), 'now').mockImplementation(() => new Date(clock));
+});
+afterAll(async () => { sock?.disconnect(); await app.close(); });
+
+it('menyiapkan sekolah, admin, karyawan, dan jadwal', async () => {
+  root = await first('superadmin', 'awal-super-admin');
+  const ref = (await as(root).get('/reference').expect(200)).body, lvl = (c: string) => ref.levels.find((l: any) => l.code === c).id, pos = (x: string) => ref.positions.find((p: any) => p.name === x).id;
+  sdId = (await as(root).post('/schools', { name: 'SD Uji', levelId: lvl('SD') }).expect(201)).body.id;
+  tkId = (await as(root).post('/schools', { name: 'TK Uji', levelId: lvl('TK') }).expect(201)).body.id;
+  const mk = async (username: string, role: string, schoolId: string) => first(username, (await as(root).post('/admins', { username, role, schoolId }).expect(201)).body.temporaryPassword);
+  admin = await mk('admin.sd', 'ADMIN', sdId); admin2 = await mk('admin.tk', 'ADMIN', tkId); head = await mk('kepsek.sd', 'PRINCIPAL', sdId);
+  e1 = (await as(admin).post('/employees', { schoolId: sdId, employeeNo: 'SD-001', fullName: 'Guru Satu', positionId: pos('Guru') }).expect(201)).body;
+  e2 = (await as(admin).post('/employees', { schoolId: sdId, employeeNo: 'SD-002', fullName: 'Guru Dua', positionId: pos('Guru') }).expect(201)).body;
+  guru = await first('sd-001', e1.temporaryPassword); guru2 = await first('sd-002', e2.temporaryPassword);
+  await as(admin).post('/schedules', { schoolId: sdId, name: 'Guru SD', weekdays: [0, 1, 2, 3, 4, 5, 6], startTime: '07:00', endTime: '14:00', lateToleranceMin: 0 }).expect(201);
+  locId = (await as(admin).post('/locations', { schoolId: sdId, name: 'Gerbang', latitude: -6.2, longitude: 106.8, radiusM: 100 }).expect(201)).body.id;
+});
+
+it('mengisolasi data antar sekolah dan membatasi peran', async () => {
+  expect((await as(admin2).get('/employees?page=1').expect(200)).body.total).toBe(0);
+  await as(admin2).get(`/employees?page=1&schoolId=${sdId}`).expect(403);
+  await as(admin2).patch(`/employees/${e1.id}`, { fullName: 'Diretas' }).expect(403);
+  await as(admin2).get(`/reports/employees/${e1.id}?year=${Y}&month=${M}`).expect(403);
+  await as(admin2).put(`/payroll/settings/${e1.id}`, { baseSalary: 1, attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0, components: [] }).expect(403);
+  await as(admin2).post('/attendance/qr', { schoolId: sdId, locationId: locId, type: 'CHECK_IN' }).expect(403);
+  await as(guru).get('/employees?page=1').expect(403);
+  await as(guru).get(`/reports/employees/${e2.id}?year=${Y}&month=${M}`).expect(403);
+  await as(head).post('/payroll/generate', { schoolId: sdId, year: Y, month: M }).expect(403);
+  await http().get('/api/employees?page=1').expect(401);
+});
+
+it('mendaftarkan wajah hanya dengan persetujuan, liveness, dan verifikasi admin', async () => {
+  const set = (w: number) => ['F', 'TURN_LEFT', 'TURN_RIGHT', 'SMILE'].map((c) => (c === 'F' ? shot(w) : frame(w, c)));
+  await as(guru).files('/faces/enroll', 'frames', set(1), { consent: 'false' }).expect(400);
+  await as(guru).files('/faces/enroll', 'frames', [shot(1), shot(1), shot(1), shot(1)], { consent: 'true' }).expect(400);
+  const same = shot(1);
+  await as(guru).files('/faces/enroll', 'frames', [same, same, same, same], { consent: 'true' }).expect(400);
+  await as(guru).files('/faces/enroll', 'frames', set(1), { consent: 'true' }).expect(201);
+  await as(guru2).files('/faces/enroll', 'frames', set(1), { consent: 'true' }).expect(409);
+  await as(guru2).files('/faces/enroll', 'frames', set(2), { consent: 'true' }).expect(201);
+  await as(guru).post('/attendance/start', { type: 'CHECK_IN', latitude: -6.2, longitude: 106.8, accuracyM: 10 }).expect(403);
+  await as(admin).post(`/faces/${e1.id}/review`, { approve: true }).expect(200);
+  await as(admin).post(`/faces/${e2.id}/review`, { approve: true }).expect(200);
+  const stored = await db.employeeFace.findUniqueOrThrow({ where: { employeeId: e1.id } });
+  expect(stored.template).not.toContain('[');
+  expect(JSON.stringify((await as(admin).get('/employees?page=1')).body)).not.toContain('template');
+});
+
+it('absen masuk GPS: menolak di luar radius dan wajah orang lain, lalu menyiarkan real-time', async () => {
+  sock = io(`http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`, { auth: { token: admin }, transports: ['websocket'] });
+  sock.onAny((event, data) => live.push({ event, data }));
+  await new Promise((r) => sock.once('ready', () => r(0)));
+  const gps = { type: 'CHECK_IN', latitude: -6.2, longitude: 106.8, accuracyM: 10 };
+  expect((await as(guru).post('/attendance/start', { ...gps, longitude: 106.81 }).expect(403)).body.message).toMatch('m dari Gerbang');
+  await as(guru).post('/attendance/start', { ...gps, accuracyM: 500 }).expect(400);
+  await as(guru).post('/attendance/start', { ...gps, type: 'CHECK_OUT' }).expect(400);
+  const s = (await as(guru).post('/attendance/start', gps).expect(201)).body;
+  const url = `/attendance/sessions/${s.sessionId}/complete`, good = (w: number) => [shot(w), ...s.challenges.map((c: string) => frame(w, c))];
+  await as(guru2).files(url, 'frames', good(2)).expect(400);
+  expect((await as(guru).files(url, 'frames', good(2)).expect(400)).body.message).toMatch('tidak cocok');
+  expect((await as(guru).files(url, 'frames', [shot(1), shot(1), shot(1)]).expect(400)).body.message).toMatch(/Gerakan|Senyum/);
+  expect((await as(guru).files(url, 'frames', good(1)).expect(201)).body).toMatchObject({ status: 'LATE', time: '07:05', lateMin: 5 });
+  await as(guru).files(url, 'frames', good(1)).expect(400);
+  await as(guru).post('/attendance/start', gps).expect(409);
+  await new Promise((r) => setTimeout(r, 200));
+  expect(live.find((l) => l.event === 'attendance')?.data).toMatchObject({ fullName: 'Guru Satu', type: 'CHECK_IN', status: 'LATE' });
+});
+
+it('QR dinamis: sekali pakai per karyawan, kedaluwarsa, dan terikat jenis absensi', async () => {
+  const issue = async (type: string) => (await as(admin).post('/attendance/qr', { schoolId: sdId, locationId: locId, type }).expect(201)).body;
+  const q = await issue('CHECK_IN');
+  expect(q.rotateMs).toBe(5000);
+  expect(Buffer.from(q.token.split('.')[0], 'base64url').toString()).not.toMatch(/Guru|SD-00/);
+  await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token.slice(0, -2) + 'zz' }).expect(400);
+  await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: (await issue('CHECK_OUT')).token }).expect(400);
+  const s = (await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token }).expect(201)).body;
+  await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token }).expect(409);
+  const old = await issue('CHECK_IN'), t = clock;
+  clock = new Date(t.getTime() + 8001);
+  expect((await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: old.token }).expect(400)).body.message).toMatch('kedaluwarsa');
+  clock = atLocal(today, '06:50', TZ);
+  await as(guru2).files(`/attendance/sessions/${s.sessionId}/complete`, 'frames', [shot(2), ...s.challenges.map((c: string) => frame(2, c))]).expect(201);
+  await as(admin).put('/methods', { schoolId: sdId, mode: 'QR' }).expect(200);
+  clock = atLocal(today, '14:00', TZ);
+  await as(guru2).post('/attendance/start', { type: 'CHECK_OUT', latitude: -6.2, longitude: 106.8, accuracyM: 5 }).expect(400);
+  await as(admin).put('/methods', { schoolId: sdId, mode: 'EITHER' }).expect(200);
+});
+
+it('absen pulang terlambat tidak otomatis menjadi lembur; lokasi palsu masuk pemeriksaan', async () => {
+  clock = atLocal(today, '17:00', TZ);
+  const s = (await as(guru).post('/attendance/start', { type: 'CHECK_OUT', latitude: -6.2, longitude: 106.8, accuracyM: 5, isMocked: true }).expect(201)).body;
+  expect((await as(guru).files(`/attendance/sessions/${s.sessionId}/complete`, 'frames', [shot(1), ...s.challenges.map((c: string) => frame(1, c))]).expect(201)).body.review).toBe('NEEDS_REVIEW');
+  const r = await db.attendanceRecord.findFirstOrThrow({ where: { employeeId: e1.id } });
+  expect(r).toMatchObject({ extraMin: 180, overtimeApprovedMin: 0, workedMin: 415 });
+  expect(r.scheduledEnd).toEqual(atLocal(today, '14:00', TZ));
+  await as(admin).post(`/attendance/records/${r.id}/overtime`, { minutes: 200 }).expect(400);
+  await as(admin).post(`/attendance/records/${r.id}/overtime`, { minutes: 60 }).expect(200);
+  await as(admin).post(`/attendance/records/${r.id}/review`, { approve: true }).expect(200);
+  await as(admin2).post(`/attendance/records/${r.id}/review`, { approve: false }).expect(403);
+});
+
+it('izin dan sakit: bukti wajib, isi file diperiksa, diputuskan admin', async () => {
+  const body = { type: 'SICK', startDate: '2027-01-04', endDate: '2027-01-05', reason: 'Demam tinggi' }, jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('gambar')]);
+  await as(guru).files('/leaves', 'file', [], body).expect(400);
+  await as(guru).files('/leaves', 'file', [Buffer.from('<script>')], body).expect(400);
+  const l = (await as(guru).files('/leaves', 'file', [jpg], body).expect(201)).body;
+  expect(l.status).toBe('PENDING');
+  await as(guru).files('/leaves', 'file', [jpg], body).expect(400);
+  expect((await as(admin).get(`/leaves/${l.id}/document`).expect(200)).body).toEqual(jpg);
+  await as(admin2).get(`/leaves/${l.id}/document`).expect(403);
+  await as(guru2).get(`/leaves/${l.id}/document`).expect(404);
+  await as(guru).post(`/leaves/${l.id}/decide`, { status: 'APPROVED' }).expect(403);
+  await as(head).post(`/leaves/${l.id}/decide`, { status: 'REJECTED' }).expect(400);
+  await as(head).post(`/leaves/${l.id}/decide`, { status: 'APPROVED', note: 'Semoga cepat sembuh' }).expect(200);
+  expect((await as(guru).get('/notifications').expect(200)).body.map((x: any) => x.body).join()).toMatch('disetujui');
+  const doc = await db.supportingDocument.findFirstOrThrow();
+  expect(Buffer.from(doc.data).includes('gambar')).toBe(false);
+});
+
+it('koreksi absensi mengubah catatan hanya setelah disetujui', async () => {
+  const c = (await as(guru2).post('/attendance/corrections', { date: today, checkOut: '14:00', reason: 'Lupa absen pulang' }).expect(201)).body;
+  expect((await db.attendanceRecord.findFirstOrThrow({ where: { employeeId: e2.id } })).checkOutAt).toBeNull();
+  await as(admin).post(`/attendance/corrections/${c.id}/decide`, { status: 'APPROVED' }).expect(200);
+  await as(admin).post(`/attendance/corrections/${c.id}/decide`, { status: 'APPROVED' }).expect(400);
+  expect(await db.attendanceRecord.findFirstOrThrow({ where: { employeeId: e2.id } })).toMatchObject({ workedMin: 420, methodOut: 'KOREKSI' });
+});
+
+it('monitoring, rekap, PDF, dan Excel', async () => {
+  expect((await as(admin).get('/monitoring/today').expect(200)).body.summary).toMatchObject({ total: 2, present: 2, late: 1, working: 0 });
+  await as(admin).get('/monitoring/trend').expect(200);
+  const r = (await as(admin).get(`/reports/recap?year=${Y}&month=${M}`).expect(200)).body;
+  expect(r.find((x: any) => x.employeeNo === 'SD-001')).toMatchObject({ present: 1, late: 1, overtimeMin: 60, lateMin: 5 });
+  const bin = (r2: request.Test) => r2.buffer().parse((res, cb) => { const p: Buffer[] = []; res.on('data', (d) => p.push(d)); res.on('end', () => cb(null, Buffer.concat(p))); });
+  expect((await bin(as(admin).get(`/reports/recap/export?year=${Y}&month=${M}&format=pdf`)).expect(200)).body.subarray(0, 5).toString()).toBe('%PDF-');
+  expect((await bin(as(admin).get(`/reports/recap/export?year=${Y}&month=${M}&format=xlsx`)).expect(200)).body.subarray(0, 2).toString()).toBe('PK');
+  expect((await bin(as(guru).get(`/reports/employees/${e1.id}/export?year=${Y}&month=${M}&format=pdf`)).expect(200)).body.length).toBeGreaterThan(1000);
+});
+
+it('payroll: persetujuan terpisah dan snapshot tidak berubah', async () => {
+  await as(admin).put(`/payroll/settings/${e1.id}`, { baseSalary: 3_000_000, attendanceAllowancePerDay: 0, overtimePerHour: 30_000, latePerMinute: 1000, absentPerDay: 0, components: [{ name: 'Transport', kind: 'ALLOWANCE', amount: 200_000 }] }).expect(200);
+  const gen = { schoolId: sdId, year: Y, month: M };
+  expect((await as(admin).post('/payroll/generate', gen).expect(201)).body).toEqual({ created: 2, locked: 0 });
+  const get = async () => (await as(admin).get(`/payroll?year=${Y}&month=${M}`)).body.items.find((x: any) => x.employeeId === e1.id), p = await get();
+  expect(p.net).toBe(3_000_000 + 200_000 + 30_000 - 5_000);
+  await as(guru).get(`/payroll/${p.id}/slip`).expect(404);
+  await as(head).post(`/payroll/${p.id}/status`, { status: 'APPROVED' }).expect(400);
+  await as(admin).post(`/payroll/${p.id}/status`, { status: 'PENDING_APPROVAL' }).expect(200);
+  await as(admin).post(`/payroll/${p.id}/status`, { status: 'APPROVED' }).expect(403);
+  await as(head).post(`/payroll/${p.id}/status`, { status: 'APPROVED' }).expect(200);
+  await db.attendanceRecord.updateMany({ where: { employeeId: e1.id }, data: { lateMin: 300, overtimeApprovedMin: 0 } });
+  expect((await as(admin).post('/payroll/generate', gen).expect(201)).body).toEqual({ created: 1, locked: 1 });
+  expect((await get()).net).toBe(p.net);
+  await as(admin).post(`/payroll/${p.id}/status`, { status: 'PAID' }).expect(200);
+  await as(guru).get(`/payroll/${p.id}/slip`).expect(200);
+  await as(guru2).get(`/payroll/${p.id}/slip`).expect(404);
+  await as(admin).get(`/payroll/export?year=${Y}&month=${M}`).expect(200);
+});
+
+it('asisten hanya melihat data sesuai hak akses', async () => {
+  expect((await as(admin).post('/ai/ask', { question: 'Berapa guru SD yang terlambat bulan ini?' }).expect(200)).body.answer).toMatch('1 guru SD terlambat');
+  expect((await as(admin2).post('/ai/ask', { question: 'Berapa guru yang terlambat bulan ini?' }).expect(200)).body.answer).toMatch('Tidak ada');
+  await as(guru).post('/ai/ask', { question: 'Total gaji bulan ini?' }).expect(403);
+  for (const u of [`/ai/anomalies?year=${Y}&month=${M}`, `/ai/report?year=${Y}&month=${M}`, '/ai/recommendations', '/audit-logs?page=1', '/schedules', '/attendance/reviews']) await as(admin).get(u).expect(200);
+  for (const u of ['/attendance/today', '/attendance/history?page=1', '/schedules/mine', '/leaves/mine', '/attendance/corrections', '/payroll/mine']) await as(guru).get(u).expect(200);
+});
+
+it('sesi: rotasi refresh token, deteksi pemakaian ulang, MFA, penguncian, pencabutan', async () => {
+  const log = (b: object) => http().post('/api/auth/login').send(b), ref = (t: string) => http().post('/api/auth/refresh').send({ refreshToken: t });
+  const a = (await log({ username: 'sd-002', password: PASS }).expect(200)).body, b = (await ref(a.refreshToken).expect(200)).body;
+  await ref(a.refreshToken).expect(401);
+  await ref(b.refreshToken).expect(401);
+  await as(b.accessToken).get('/auth/me').expect(401);
+  const { secret } = (await as(root).post('/auth/mfa/setup').expect(200)).body, step = Math.floor(Date.now() / 30000);
+  await as(root).post('/auth/mfa/enable', { code: totpAt(secret, step) }).expect(200);
+  expect((await log({ username: 'superadmin', password: PASS }).expect(200)).body).toEqual({ mfaRequired: true });
+  await log({ username: 'superadmin', password: PASS, code: totpAt(secret, step) }).expect(401);
+  await log({ username: 'superadmin', password: PASS, code: totpAt(secret, step + 1) }).expect(200);
+  await as(root).patch(`/employees/${e2.id}`, { active: false }).expect(200);
+  await as(guru2).get('/auth/me').expect(401);
+  await as(root).del(`/employees/${e1.id}`).expect(200);
+  expect(await db.employeeFace.count({ where: { employeeId: e1.id } })).toBe(0);
+  await db.user.update({ where: { username: 'admin.tk' }, data: { failedLogins: 4 } });
+  await log({ username: 'admin.tk', password: 'salah' }).expect(401);
+  await log({ username: 'admin.tk', password: PASS }).expect(403);
+  for (let i = 0; i < 60; i++) await log({ username: 'tidak.ada', password: 'x' });
+  await log({ username: 'tidak.ada', password: 'x' }).expect(429);
+});
