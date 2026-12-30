@@ -71,7 +71,7 @@ jobs:
       - name: Bangun APK
         working-directory: mobile
         env:
-          API_URL: ${{ vars.API_URL }}
+          API_URL: ${{ vars.API_URL || 'https://smart-school-attendance-production-4d0f6c94.up.railway.app' }}
         run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=API_URL="$API_URL"
       - run: cp mobile/build/app/outputs/flutter-apk/app-release.apk smart-school-attendance.apk
       - uses: actions/upload-artifact@v4
