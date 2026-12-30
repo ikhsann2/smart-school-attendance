@@ -8,7 +8,7 @@ Semua dikerjakan lewat browser. Tidak perlu memasang Flutter, Android Studio, at
 
 1. Buat akun di https://render.com dan hubungkan GitHub.
 2. **New > Blueprint**, pilih repo ini. File `render.yaml` mengatur semuanya.
-3. Saat diminta `SEED_ADMIN_PASSWORD`, isi kata sandi awal Super Admin. ID-nya `superadmin`.
+3. Tekan **Apply**. Kata sandi awal Super Admin dibuat otomatis; lihat di layanan **smart-school-attendance > Environment > SEED_ADMIN_PASSWORD**. ID-nya `superadmin`.
 4. Tunggu selesai, lalu salin alamatnya, misalnya `https://smart-school-attendance.onrender.com`.
 
 Batas paket gratis Render: server tidur setelah 15 menit tanpa pengunjung, memori hanya 512 MB, dan **database gratis kedaluwarsa setelah 30 hari**. Cocok untuk mencoba, bukan untuk pemakaian sekolah sehari-hari.

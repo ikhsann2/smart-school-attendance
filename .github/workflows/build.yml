@@ -94,6 +94,25 @@ jobs:
           for i in $(seq 40); do curl -fsS localhost:3000/api/health && break; sleep 3; done
           curl -fsS localhost:3000/api/health
           curl -fsS localhost:3000/ | grep -q flutter_bootstrap
+      - name: Periksa versi Render dengan batas memori 512 MB
+        run: |
+          docker build -f Dockerfile.render -t smart-school-render .
+          docker compose exec -T db createdb -U app render
+          docker run -d --name render --memory 512m --memory-swap 512m --network "$(docker compose ps -q db | xargs docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')" -p 3001:10000 \
+            -e PORT=10000 -e NODE_OPTIONS=--max-old-space-size=220 -e JWT_SECRET="$(openssl rand -hex 32)" -e DATA_KEY="$(openssl rand -hex 32)" -e DATABASE_URL=postgresql://app:ci@db:5432/render smart-school-render
+          for i in $(seq 40); do curl -fsS localhost:3001/api/health && break; sleep 3; done
+          curl -fsS localhost:3001/ | grep -q flutter_bootstrap
+          docker exec -i render node - <<'JS'
+          const { FaceEngine } = require('/app/dist/modules/face/face-engine.js');
+          const sharp = require('/app/node_modules/sharp');
+          (async () => {
+            const e = new FaceEngine();
+            const b = await sharp('/app/node_modules/@vladmandic/face-api/demo/sample3.jpg').extract({ left: 485, top: 270, width: 400, height: 400 }).resize(720, 720).jpeg().toBuffer();
+            for (let i = 0; i < 6; i++) await e.read(b);
+            console.log('wajah terbaca', Math.round(process.memoryUsage().rss / 1e6), 'MB');
+          })().catch((x) => { console.error(x); process.exit(1); });
+          JS
+          docker stats --no-stream render
 
   release:
     name: Terbitkan APK
