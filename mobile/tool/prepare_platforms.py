@@ -8,6 +8,9 @@ m = root / 'android/app/src/main/AndroidManifest.xml'
 s = m.read_text()
 if 'android.permission.CAMERA' not in s:
     perms = ''.join(f'    <uses-permission android:name="android.permission.{p}"/>\n' for p in ['INTERNET', 'CAMERA', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'])
+    # Izin bawaan plugin yang tidak dipakai aplikasi ini dibuang.
+    perms += ''.join(f'    <uses-permission android:name="android.permission.{p}" tools:node="remove"/>\n' for p in ['RECORD_AUDIO', 'WRITE_EXTERNAL_STORAGE', 'READ_EXTERNAL_STORAGE'])
+    s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
     s = re.sub(r'(<manifest[^>]*>\n)', lambda x: x[1] + perms, s, count=1)
     s = re.sub(r'android:label="[^"]*"', 'android:label="Smart School"', s, count=1)
     s = s.replace('<application', '<application\n        android:allowBackup="false"\n        android:usesCleartextTraffic="false"', 1)

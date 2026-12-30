@@ -29,17 +29,20 @@ export const safeEqual = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** Token QR: payload base64url + tanda tangan HMAC-SHA256. Tidak memuat data pribadi. */
-export function signQr(payload: object): string {
-  const p = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  return `${p}.${createHmac('sha256', derive('JWT_SECRET', 'qr')).update(p).digest('base64url')}`;
+/**
+ * Token QR: 16 byte nomor acak + 16 byte tanda tangan HMAC-SHA256 (dipotong 128 bit).
+ * Sengaja pendek agar QR mudah dipindai. Sekolah, lokasi, jenis, dan masa berlaku dibaca dari database.
+ */
+const qrMac = (id: Buffer) => createHmac('sha256', derive('JWT_SECRET', 'qr')).update(id).digest().subarray(0, 16);
+export function signQr(jti: string): string {
+  const id = Buffer.from(jti.replace(/-/g, ''), 'hex');
+  return Buffer.concat([id, qrMac(id)]).toString('base64url');
 }
-export function verifyQr<T>(token: string): T | null {
-  const [p, s, extra] = token.split('.');
-  if (!p || !s || extra) return null;
-  const good = createHmac('sha256', derive('JWT_SECRET', 'qr')).update(p).digest('base64url');
-  if (!safeEqual(s, good)) return null;
-  try { return JSON.parse(Buffer.from(p, 'base64url').toString()) as T; } catch { return null; }
+export function verifyQr(token: string): string | null {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const b = Buffer.from(token, 'base64url');
+  if (b.length !== 32 || !timingSafeEqual(b.subarray(16), qrMac(b.subarray(0, 16)))) return null;
+  return b.toString('hex', 0, 16).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
 // ---- TOTP (RFC 6238, SHA-1, 30 detik, 6 digit) ----

@@ -75,7 +75,7 @@ class _QrPageState extends ConsumerState<QrPage> with SingleTickerProviderStateM
           AspectRatio(
             aspectRatio: 1,
             child: _token != null
-                ? AnimatedSwitcher(duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 180), child: QrImageView(key: ValueKey(_token), data: _token!, semanticsLabel: 'QR Code absensi', backgroundColor: Colors.white))
+                ? AnimatedSwitcher(duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 180), child: QrImageView(key: ValueKey(_token), data: _token!, errorCorrectionLevel: QrErrorCorrectLevel.M, semanticsLabel: 'QR Code absensi', backgroundColor: Colors.white))
                 : Center(child: _error == null ? const CircularProgressIndicator() : Text(_error!, textAlign: TextAlign.center)),
           ),
           const Gap(14),
