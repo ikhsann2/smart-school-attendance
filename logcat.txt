@@ -1,0 +1,1170 @@
+--------- beginning of main
+12-30 19:25:02.906  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:02.909  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:02.909  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:02.960  8119  8174 D Maestro : View hierarchy received in 54 ms
+12-30 19:25:03.078  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:03.080  8119  8174 D UiDevice: Waiting 500ms for window update of package id.smartschool.smart_school_attendance.
+--------- beginning of system
+12-30 19:25:03.270   543   638 D ActivityManager: freezing 2020 com.android.keychain
+12-30 19:25:03.270   543   638 D ActivityManager: freezing 5657 com.google.android.settings.intelligence
+12-30 19:25:03.271   543   638 D ActivityManager: freezing 6541 com.android.settings
+12-30 19:25:03.271   543   638 D ActivityManager: freezing 3748 com.android.dynsystem:dynsystem
+12-30 19:25:03.271   543   638 D ActivityManager: freezing 3695 com.android.dynsystem
+12-30 19:25:03.272   543   638 D ActivityManager: freezing 2536 com.android.localtransport
+12-30 19:25:03.582  8119  8174 W UiDevice: Timed out waiting 500ms on window update.
+12-30 19:25:03.582  8119  8174 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 19:25:03.582  8119  8174 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 19:25:03.640  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:03.641  8119  8174 D UiDevice: Waiting 500ms for window update of package id.smartschool.smart_school_attendance.
+12-30 19:25:04.142  8119  8174 W UiDevice: Timed out waiting 500ms on window update.
+12-30 19:25:04.142  8119  8174 W UiDevice: java.util.concurrent.TimeoutException: Expected event not received within: 500 ms among: []
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at android.app.UiAutomation.executeAndWaitForEvent(UiAutomation.java:1071)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at androidx.test.uiautomator.UiDevice.waitForWindowUpdate(UiDevice.java:1253)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at dev.mobile.maestro.Service.isWindowUpdating(MaestroDriverService.kt:368)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at maestro_android.MaestroDriverGrpc$MethodHandlers.invoke(MaestroDriverGrpc.java:1008)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at io.grpc.stub.ServerCalls$UnaryServerCallHandler$UnaryServerCallListener.onHalfClose(ServerCalls.java:182)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at io.grpc.internal.ServerCallImpl$ServerStreamListenerImpl.halfClosed(ServerCallImpl.java:356)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at io.grpc.internal.ServerImpl$JumpToApplicationThreadServerStreamListener$1HalfClosed.runInContext(ServerImpl.java:879)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 19:25:04.142  8119  8174 W UiDevice: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 19:25:04.206  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:04.206  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:04.207  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:04.230  8119  8177 D Maestro : View hierarchy received in 24 ms
+12-30 19:25:04.300  1182  1182 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1763.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=346733, downTime=346733, deviceId=-1, source=0x1002, displayId=0, eventId=-919239644 }
+12-30 19:25:04.378  7614  7638 D EGL_emulation: app_time_stats: avg=1006.44ms min=640.62ms max=1372.27ms count=2
+12-30 19:25:04.405  1182  1182 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1763.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=346851, downTime=346733, deviceId=-1, source=0x1002, displayId=0, eventId=-949972842 }
+12-30 19:25:04.412   414   439 D audioserver: FGS Logger Transaction failed
+12-30 19:25:04.412   414   439 D audioserver: -129
+12-30 19:25:04.413   414   518 D AudioFlinger: mixer(0x7cd45cac6930) throttle end: throttle time(36)
+12-30 19:25:04.513   414   518 D AudioFlinger: mixer(0x7cd45cac6930) throttle end: throttle time(32)
+12-30 19:25:04.521   357  8185 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-30 19:25:04.521  7614  7614 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-30 19:25:04.521  7614  7614 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-30 19:25:04.522   357  8186 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-30 19:25:04.585   414   518 D audioserver: FGS Logger Transaction failed
+12-30 19:25:04.585   414   518 D audioserver: -129
+12-30 19:25:05.285  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:05.286  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:05.287  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:05.287  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:05.379  8119  8177 D Maestro : View hierarchy received in 93 ms
+12-30 19:25:05.452  7614  7638 D EGL_emulation: app_time_stats: avg=94.76ms min=55.33ms max=166.47ms count=11
+12-30 19:25:05.584  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:05.589  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:05.613  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:05.704   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-30 19:25:05.769  8119  8177 D Maestro : View hierarchy received in 185 ms
+12-30 19:25:05.974  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:05.975  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:05.975  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.046  8119  8177 D Maestro : View hierarchy received in 72 ms
+12-30 19:25:06.266  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:06.267  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.271  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.373  8119  8177 D Maestro : View hierarchy received in 107 ms
+12-30 19:25:06.414   357   385 I netd    : tetherGetStats() -> {[]} <1.97ms>
+12-30 19:25:06.415   357   385 I netd    : bandwidthSetGlobalAlert(2097152) <0.14ms>
+12-30 19:25:06.422   357   385 I netd    : bandwidthRemoveInterfaceQuota(eth0) <2.13ms>
+12-30 19:25:06.428   357   385 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <5.84ms>
+12-30 19:25:06.440  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:06.441  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.442  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.473  7614  7638 D EGL_emulation: app_time_stats: avg=97.76ms min=60.44ms max=115.15ms count=10
+12-30 19:25:06.516  8119  8177 D Maestro : View hierarchy received in 76 ms
+12-30 19:25:06.661   543   619 D OomAdjuster: Not killing cached processes
+12-30 19:25:06.795  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:06.799  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.799  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:06.926  8119  8177 D Maestro : View hierarchy received in 127 ms
+12-30 19:25:07.096  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:07.099  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.099  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.193  8119  8177 D Maestro : View hierarchy received in 97 ms
+12-30 19:25:07.378  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:07.383  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.383  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.464   543   619 D WifiNl80211Manager: Scan result ready event
+12-30 19:25:07.464   543   619 D WifiNative: Scan result ready event
+12-30 19:25:07.478  7614  7638 D EGL_emulation: app_time_stats: avg=95.22ms min=64.48ms max=115.80ms count=10
+12-30 19:25:07.497  8119  8177 D Maestro : View hierarchy received in 119 ms
+12-30 19:25:07.521   363  1833 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 1417664
+12-30 19:25:07.701  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:07.702  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.704  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.797  8119  8177 D Maestro : View hierarchy received in 96 ms
+12-30 19:25:07.933  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:07.934  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:07.934  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:08.115  8119  8177 D Maestro : View hierarchy received in 182 ms
+12-30 19:25:08.193  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:08.193  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:08.194  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:08.267  8119  8177 D Maestro : View hierarchy received in 74 ms
+12-30 19:25:08.325  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:08.333  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:08.339  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:08.478  8119  8177 D Maestro : View hierarchy received in 153 ms
+12-30 19:25:08.562  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:08.563  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:08.563  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:08.580  7614  7638 D EGL_emulation: app_time_stats: avg=108.65ms min=75.04ms max=150.15ms count=10
+12-30 19:25:08.640  8119  8174 D Maestro : View hierarchy received in 78 ms
+12-30 19:25:08.685  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:08.686  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:08.688  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:08.829  8119  8174 D Maestro : View hierarchy received in 144 ms
+12-30 19:25:08.882  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:08.884  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:08.887  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.030  8119  8174 D Maestro : View hierarchy received in 148 ms
+12-30 19:25:09.091  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:09.098  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.098  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.283  8119  8174 D Maestro : View hierarchy received in 192 ms
+12-30 19:25:09.372  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:09.373  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.373  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.510  8119  8174 D Maestro : View hierarchy received in 138 ms
+12-30 19:25:09.600  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:09.601  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.601  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.667  7614  7638 D EGL_emulation: app_time_stats: avg=103.83ms min=57.78ms max=129.69ms count=10
+12-30 19:25:09.736  8119  8174 D Maestro : View hierarchy received in 136 ms
+12-30 19:25:09.779  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:09.780  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.780  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.893  8119  8174 D Maestro : View hierarchy received in 114 ms
+12-30 19:25:09.943  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:09.944  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:09.944  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.052  8119  8174 D Maestro : View hierarchy received in 109 ms
+12-30 19:25:10.092  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:10.093  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.093  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.175  8119  8174 D Maestro : View hierarchy received in 83 ms
+12-30 19:25:10.252  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:10.252  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.256  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.372  8119  8174 D Maestro : View hierarchy received in 120 ms
+12-30 19:25:10.411  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:10.411  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.412  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.500  8119  8174 D Maestro : View hierarchy received in 89 ms
+12-30 19:25:10.577  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:10.577  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.577  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.626  8119  8174 D Maestro : View hierarchy received in 49 ms
+12-30 19:25:10.754  7614  7638 D EGL_emulation: app_time_stats: avg=103.09ms min=67.95ms max=124.60ms count=10
+12-30 19:25:10.777  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:10.778  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.779  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.830  8119  8174 D Maestro : View hierarchy received in 53 ms
+12-30 19:25:10.965  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:10.966  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:10.973  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.067  8119  8174 D Maestro : View hierarchy received in 102 ms
+12-30 19:25:11.190  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:11.191  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.192  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.323  8119  8174 D Maestro : View hierarchy received in 133 ms
+12-30 19:25:11.448  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:11.450  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.450  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.534  8119  8174 D Maestro : View hierarchy received in 85 ms
+12-30 19:25:11.593  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:11.594  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.594  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.645  8119  8174 D Maestro : View hierarchy received in 52 ms
+12-30 19:25:11.845  1930  2603 I WorkerManager: dispose()
+12-30 19:25:11.846  1930  2603 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-30 19:25:11.852  7614  7638 D EGL_emulation: app_time_stats: avg=93.58ms min=63.21ms max=136.54ms count=11
+12-30 19:25:11.874  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:11.885  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.891  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:11.951   176  8079 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-30 19:25:11.984  8119  8174 D Maestro : View hierarchy received in 110 ms
+12-30 19:25:12.090  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:12.104  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.105  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.278  8119  8174 D Maestro : View hierarchy received in 188 ms
+12-30 19:25:12.374  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:12.377  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.378  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.466  8119  8174 D Maestro : View hierarchy received in 93 ms
+12-30 19:25:12.519  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:12.519  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.520  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.619  8119  8174 D Maestro : View hierarchy received in 100 ms
+12-30 19:25:12.729  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:12.732  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.732  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:12.860  7614  7638 D EGL_emulation: app_time_stats: avg=96.83ms min=59.36ms max=150.02ms count=10
+12-30 19:25:12.881  8119  8174 D Maestro : View hierarchy received in 152 ms
+12-30 19:25:13.021  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:13.023  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.023  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.102  8119  8174 D Maestro : View hierarchy received in 81 ms
+12-30 19:25:13.222  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:13.222  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.223  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.322  8119  8174 D Maestro : View hierarchy received in 100 ms
+12-30 19:25:13.387  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:13.388  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.388  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.444  8119  8174 D Maestro : View hierarchy received in 57 ms
+12-30 19:25:13.485  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:13.486  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.486  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.512  8119  8174 D Maestro : View hierarchy received in 27 ms
+12-30 19:25:13.562   904   904 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-30 19:25:13.712  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:13.719  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.720  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.791  8119  8174 D Maestro : View hierarchy received in 79 ms
+12-30 19:25:13.885  7614  7638 D EGL_emulation: app_time_stats: avg=90.52ms min=52.75ms max=121.84ms count=11
+12-30 19:25:13.895  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:13.896  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.897  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:13.929  8119  8174 D Maestro : View hierarchy received in 34 ms
+12-30 19:25:14.005  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:14.008  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.008  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.053  8119  8174 D Maestro : View hierarchy received in 48 ms
+12-30 19:25:14.350  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:14.350  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.351  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.410  8119  8174 D Maestro : View hierarchy received in 60 ms
+12-30 19:25:14.510  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:14.511  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.511  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.631  8119  8174 D Maestro : View hierarchy received in 121 ms
+12-30 19:25:14.838  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:14.839  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.839  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:14.890  8119  8174 D Maestro : View hierarchy received in 52 ms
+12-30 19:25:14.919  7614  7638 D EGL_emulation: app_time_stats: avg=88.19ms min=60.37ms max=114.22ms count=11
+12-30 19:25:15.016  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:15.017  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.017  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.088  8119  8174 D Maestro : View hierarchy received in 72 ms
+12-30 19:25:15.176  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:15.177  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.186  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.250  8119  8174 D Maestro : View hierarchy received in 74 ms
+12-30 19:25:15.376  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:15.377  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.378  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.498  8119  8174 D Maestro : View hierarchy received in 122 ms
+12-30 19:25:15.617  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:15.618  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.618  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.681  8119  8174 D Maestro : View hierarchy received in 64 ms
+12-30 19:25:15.704   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-30 19:25:15.759  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:15.760  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.760  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.874  8119  8174 D Maestro : View hierarchy received in 115 ms
+12-30 19:25:15.964  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:15.967  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:15.968  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.001  7614  7638 D EGL_emulation: app_time_stats: avg=96.65ms min=70.92ms max=123.51ms count=11
+12-30 19:25:16.031  8119  8174 D Maestro : View hierarchy received in 67 ms
+12-30 19:25:16.241  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:16.244  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.245  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.429  8119  8174 D Maestro : View hierarchy received in 188 ms
+12-30 19:25:16.474  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:16.476  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.476  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.556  8119  8174 D Maestro : View hierarchy received in 82 ms
+12-30 19:25:16.574   904   904 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-30 19:25:16.620  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:16.621  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.621  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.675  8119  8174 D Maestro : View hierarchy received in 55 ms
+12-30 19:25:16.760  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:16.764  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.764  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.819  8119  8174 D Maestro : View hierarchy received in 59 ms
+12-30 19:25:16.867  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:16.868  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.869  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:16.911   543  1346 D OomAdjuster: Not killing cached processes
+12-30 19:25:16.911   543  1346 W ProcessStats: Tracking association SourceState{4cc2296 com.google.android.gms.persistent/10128 BFgs #15725} whose proc state 4 is better than process ProcessState{8c10458 com.google.android.gms/10128 pkg=com.google.android.gms} proc state 8 (215 skipped)
+12-30 19:25:16.933   357   385 I netd    : tetherGetStats() -> {[]} <0.33ms>
+12-30 19:25:16.939   357   385 I netd    : bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-30 19:25:16.974  8119  8174 D Maestro : View hierarchy received in 107 ms
+12-30 19:25:16.977  5906  5906 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 19:25:17.073  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:17.074  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.074  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.105  7614  7638 D EGL_emulation: app_time_stats: avg=95.92ms min=60.43ms max=126.78ms count=11
+12-30 19:25:17.117  8119  8174 D Maestro : View hierarchy received in 43 ms
+12-30 19:25:17.191  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:17.191  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.192  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.251  8119  8174 D Maestro : View hierarchy received in 60 ms
+12-30 19:25:17.312  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:17.314  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.316  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.362  8119  8174 D Maestro : View hierarchy received in 50 ms
+12-30 19:25:17.475  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:17.476  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.477  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.565   470   533 D Camera2ClientBase: Camera 10: start to disconnect
+12-30 19:25:17.565   470   533 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-30 19:25:17.565   470   533 D Camera2ClientBase: Camera 10: Shutting down
+12-30 19:25:17.565   470   533 I Camera3-Device: disconnectImpl: E
+12-30 19:25:17.565   470   533 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 10 completed. Client was: id.smartschool.smart_school_attendance (PID 7614, UID 10192)
+12-30 19:25:17.565   470   533 I Camera3-Device: disconnectImpl: E
+12-30 19:25:17.565   470   533 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-30 19:25:17.671  8119  8174 D Maestro : View hierarchy received in 196 ms
+12-30 19:25:17.700  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:17.701  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.702  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.737  8119  8174 D Maestro : View hierarchy received in 37 ms
+12-30 19:25:17.788  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:17.790  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.790  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:17.849  8119  8174 D Maestro : View hierarchy received in 61 ms
+12-30 19:25:18.083  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:18.084  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:18.084  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:18.134  8119  8174 D Maestro : View hierarchy received in 51 ms
+12-30 19:25:18.189  7614  7638 D EGL_emulation: app_time_stats: avg=94.02ms min=59.86ms max=124.32ms count=11
+12-30 19:25:18.242  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:18.248  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:18.249  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:18.295  8119  8174 D Maestro : View hierarchy received in 53 ms
+12-30 19:25:18.401  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:18.402  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:18.402  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:18.474  8119  8174 D Maestro : View hierarchy received in 73 ms
+12-30 19:25:18.516  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:18.519  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.519  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.634  8119  8177 D Maestro : View hierarchy received in 119 ms
+12-30 19:25:18.679  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:18.680  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.680  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.734  8119  8177 D Maestro : View hierarchy received in 55 ms
+12-30 19:25:18.779  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:18.779  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.780  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.876  8119  8177 D Maestro : View hierarchy received in 97 ms
+12-30 19:25:18.934  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:18.935  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:18.935  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.001  8119  8177 D Maestro : View hierarchy received in 67 ms
+12-30 19:25:19.037  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.037  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.038  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.068  8119  8177 D Maestro : View hierarchy received in 31 ms
+12-30 19:25:19.148  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.149  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.158  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.233  8119  8177 D Maestro : View hierarchy received in 85 ms
+12-30 19:25:19.251  7614  7638 D EGL_emulation: app_time_stats: avg=90.13ms min=67.25ms max=133.72ms count=11
+12-30 19:25:19.343  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.347  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.348  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.405  8119  8177 D Maestro : View hierarchy received in 61 ms
+12-30 19:25:19.492  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.493  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.494  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.573   904   904 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-30 19:25:19.593  8119  8177 D Maestro : View hierarchy received in 101 ms
+12-30 19:25:19.662  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.663  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.677  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.739  8119  8177 D Maestro : View hierarchy received in 77 ms
+12-30 19:25:19.783  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.784  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.785  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.836  8119  8177 D Maestro : View hierarchy received in 52 ms
+12-30 19:25:19.885  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:19.886  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.886  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:19.975  8119  8177 D Maestro : View hierarchy received in 90 ms
+12-30 19:25:20.062  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:20.063  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.063  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.099  8119  8177 D Maestro : View hierarchy received in 37 ms
+12-30 19:25:20.184  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:20.185  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.185  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.258  7614  7638 D EGL_emulation: app_time_stats: avg=95.93ms min=57.84ms max=146.71ms count=10
+12-30 19:25:20.291  8119  8177 D Maestro : View hierarchy received in 107 ms
+12-30 19:25:20.352  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:20.353  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.354  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.473  8119  8177 D Maestro : View hierarchy received in 121 ms
+12-30 19:25:20.598  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:20.599  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.599  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.687  8119  8177 D Maestro : View hierarchy received in 89 ms
+12-30 19:25:20.750  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:20.754  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.754  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.864  8119  8177 D Maestro : View hierarchy received in 114 ms
+12-30 19:25:20.928  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:20.935  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.935  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:20.989  8119  8177 D Maestro : View hierarchy received in 61 ms
+12-30 19:25:21.028  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.030  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.030  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.106  8119  8177 D Maestro : View hierarchy received in 78 ms
+12-30 19:25:21.150  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.151  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.151  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.194  8119  8177 D Maestro : View hierarchy received in 44 ms
+12-30 19:25:21.296  7614  7638 D EGL_emulation: app_time_stats: avg=90.28ms min=61.57ms max=122.65ms count=11
+12-30 19:25:21.309  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.311  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.311  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.361  8119  8177 D Maestro : View hierarchy received in 52 ms
+12-30 19:25:21.432  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.433  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.433  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.531  8119  8177 D Maestro : View hierarchy received in 99 ms
+12-30 19:25:21.641  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.642  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.642  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.684  8119  8177 D Maestro : View hierarchy received in 43 ms
+12-30 19:25:21.764  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.764  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.765  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.812  8119  8177 D Maestro : View hierarchy received in 48 ms
+12-30 19:25:21.911  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:21.912  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.912  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:21.985  8119  8177 D Maestro : View hierarchy received in 74 ms
+12-30 19:25:22.032  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.033  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.033  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.085  8119  8177 D Maestro : View hierarchy received in 53 ms
+12-30 19:25:22.121  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.122  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.122  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.186  8119  8177 D Maestro : View hierarchy received in 65 ms
+12-30 19:25:22.224  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.225  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.226  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.329  8119  8177 D Maestro : View hierarchy received in 105 ms
+12-30 19:25:22.361  7614  7638 D EGL_emulation: app_time_stats: avg=90.41ms min=50.48ms max=108.83ms count=11
+12-30 19:25:22.368  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.368  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.369  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.465  8119  8177 D Maestro : View hierarchy received in 97 ms
+12-30 19:25:22.522  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.522  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.523  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.611  8119  8177 D Maestro : View hierarchy received in 89 ms
+12-30 19:25:22.658  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.659  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.659  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.711  8119  8177 D Maestro : View hierarchy received in 53 ms
+12-30 19:25:22.752  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.753  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.753  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.802  8119  8177 D Maestro : View hierarchy received in 50 ms
+12-30 19:25:22.833  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:22.833  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.834  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:22.956  8119  8177 D Maestro : View hierarchy received in 123 ms
+12-30 19:25:23.016  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:23.017  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.017  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.196  8119  8177 D Maestro : View hierarchy received in 180 ms
+12-30 19:25:23.297  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:23.297  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.297  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.337  8119  8177 D Maestro : View hierarchy received in 40 ms
+12-30 19:25:23.368  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:23.370  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.370  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.389  7614  7638 D EGL_emulation: app_time_stats: avg=96.56ms min=54.15ms max=133.13ms count=10
+12-30 19:25:23.421   543   559 D OomAdjuster: Not killing cached processes
+12-30 19:25:23.490  8119  8177 D Maestro : View hierarchy received in 122 ms
+12-30 19:25:23.548  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:23.552  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.553  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.627  8119  8177 D Maestro : View hierarchy received in 79 ms
+12-30 19:25:23.674  8119  8177 D Maestro : Requesting view hierarchy
+12-30 19:25:23.675  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.675  8119  8177 W QueryController: Could not detect idle state.
+12-30 19:25:23.741  8119  8177 D Maestro : View hierarchy received in 67 ms
+12-30 19:25:23.781  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:23.781  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:23.782  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:23.861  8119  8174 D Maestro : View hierarchy received in 80 ms
+12-30 19:25:23.941  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:23.944  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:23.944  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:23.957  1930  1930 E A       : disposing SearchServiceClient after timeout []
+12-30 19:25:24.105  8119  8174 D Maestro : View hierarchy received in 164 ms
+12-30 19:25:24.160  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:24.161  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.161  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.233  8119  8174 D Maestro : View hierarchy received in 73 ms
+12-30 19:25:24.285  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:24.286  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.286  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.346  8119  8174 D Maestro : View hierarchy received in 61 ms
+12-30 19:25:24.401  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:24.403  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.403  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.451  7614  7638 D EGL_emulation: app_time_stats: avg=92.29ms min=62.98ms max=113.34ms count=11
+12-30 19:25:24.484  8119  8174 D Maestro : View hierarchy received in 84 ms
+12-30 19:25:24.516  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:24.521  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.525  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.571   357   385 I netd    : tetherGetStats() -> {[]} <0.34ms>
+12-30 19:25:24.574   357   385 I netd    : bandwidthSetGlobalAlert(2097152) <0.10ms>
+12-30 19:25:24.623  8119  8174 D Maestro : View hierarchy received in 107 ms
+12-30 19:25:24.702  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:24.702  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.703  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.795  8119  8174 D Maestro : View hierarchy received in 93 ms
+12-30 19:25:24.905  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:24.906  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.907  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:24.966  8119  8174 D Maestro : View hierarchy received in 61 ms
+12-30 19:25:25.026  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:25.028  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.032  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.145  8119  8174 D Maestro : View hierarchy received in 119 ms
+12-30 19:25:25.177  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:25.177  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.178  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.333  8119  8174 D Maestro : View hierarchy received in 156 ms
+12-30 19:25:25.416  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:25.416  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.417  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.445  8119  8174 D Maestro : View hierarchy received in 29 ms
+12-30 19:25:25.456  7614  7638 D EGL_emulation: app_time_stats: avg=95.87ms min=65.19ms max=123.78ms count=10
+12-30 19:25:25.614  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:25.614  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.615  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:25.683   904   904 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-30 19:25:25.705   904   988 D EGL_emulation: app_time_stats: avg=25673.66ms min=25673.66ms max=25673.66ms count=1
+12-30 19:25:25.750  8119  8174 D Maestro : View hierarchy received in 136 ms
+12-30 19:25:26.179  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:26.179  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.180  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.246  8119  8174 D Maestro : View hierarchy received in 67 ms
+12-30 19:25:26.319  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:26.320  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.320  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.376  8119  8174 D Maestro : View hierarchy received in 57 ms
+12-30 19:25:26.433  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:26.449  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.450  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.483  7614  7638 D EGL_emulation: app_time_stats: avg=88.97ms min=63.76ms max=121.77ms count=11
+12-30 19:25:26.581  8119  8174 D Maestro : View hierarchy received in 148 ms
+12-30 19:25:26.795  8119  8174 D Maestro : Requesting view hierarchy
+12-30 19:25:26.796  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.797  8119  8174 W QueryController: Could not detect idle state.
+12-30 19:25:26.865  8119  8174 D Maestro : View hierarchy received in 70 ms
+12-30 19:25:27.026   543   638 D ActivityManager: freezing 5906 com.google.android.gms
+--------- beginning of kernel
+12-30 19:25:27.534     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-30 19:25:27.368   543   893 D WindowManager: captureDisplay
+12-30 19:25:27.430   154   154 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-30 19:25:27.430  8105  8117 I Gralloc4: mapper 4.x is not supported
+12-30 19:25:27.615     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-30 19:25:27.476   543   638 D ActivityManager: freezing 907 com.google.android.permissioncontroller
+12-30 19:25:27.484  7614  7638 D EGL_emulation: app_time_stats: avg=105.56ms min=51.96ms max=154.15ms count=9
+12-30 19:25:27.564  8105  8191 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-30 19:25:27.565  8105  8191 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-30 19:25:27.567  8105  8191 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-30 19:25:27.610  8105  8191 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-30 19:25:28.563  7614  7638 D EGL_emulation: app_time_stats: avg=102.19ms min=64.06ms max=189.77ms count=10
+12-30 19:25:29.320     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8192 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-30 19:25:29.444     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8195 n tail=2000 logMask=10 pid=0 start=0ns deadline=0ns
+12-30 19:25:29.567     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8198 n tail=0 logMask=1 pid=0 start=0ns deadline=0ns
+12-30 19:25:29.650  7614  7638 D EGL_emulation: app_time_stats: avg=106.11ms min=70.54ms max=143.72ms count=10
+12-30 19:25:29.962   543   574 I ActivityManager: Force stopping dev.mobile.maestro appid=10197 user=-1: deletePackageX
+12-30 19:25:29.962   543   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877493/cgroup.freeze
+12-30 19:25:29.962   543   574 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-30 19:25:29.963   543   574 I ActivityManager: Killing 8119:dev.mobile.maestro/u0a197 (adj 0): stop dev.mobile.maestro due to deletePackageX
+12-30 19:25:29.964   543   574 W ActivityManager: Crash of app dev.mobile.maestro running instrumentation ComponentInfo{dev.mobile.maestro.test/androidx.test.runner.AndroidJUnitRunner}
+12-30 19:25:29.969   543   563 D DisplayManagerService: Drop pending events for gone uid 10197
+12-30 19:25:29.970   543   574 I ActivityManager: Force stopping dev.mobile.maestro appid=10197 user=0: finished inst
+12-30 19:25:29.976  8105  8105 I app_process: System.exit called, status: 0
+12-30 19:25:29.976  8105  8105 I AndroidRuntime: VM exiting with result code 0.
+12-30 19:25:29.977   543   574 D OomAdjuster: Not killing cached processes
+12-30 19:25:29.986   543   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877493/cgroup.freeze
+12-30 19:25:29.986   543   574 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-30 19:25:30.178     0     0 I servicemanager: Since 'artd' could not be found, trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-30 19:25:30.196     0     0 I init    : starting service 'artd'...
+12-30 19:25:30.227     0     0 I binder  : undelivered transaction 909552, process died.
+12-30 19:25:30.229     0     0 I binder_alloc: 8119: binder_alloc_buf, no vma
+12-30 19:25:30.230     0     0 I binder  : cannot allocate buffer: vma cleared, target dead or dying
+12-30 19:25:30.230     0     0 I binder  : 543:2761 transaction async to 8119:0 failed 909570/29189/-3, size 192-0 line 3406
+12-30 19:25:30.035   543  2761 E IPCThreadState: Binder transaction failure: 909570/29189/-3
+12-30 19:25:30.039  1773  1834 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-30 19:25:30.039  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:30.240     0     0 I init    : ... started service 'artd' has pid 8213
+12-30 19:25:30.245     0     0 I init    : Control message: Processed ctl.interface_start for 'aidl/artd' from pid: 153 (/system/bin/servicemanager)
+12-30 19:25:30.250     0     0 I init    : Untracked pid 8105 exited with status 0
+12-30 19:25:30.252     0     0 I init    : Untracked pid 8105 did not have an associated service entry and will not be reaped
+12-30 19:25:30.062  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:30.062  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:30.062  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:30.063  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:30.063  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:30.063  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:30.063  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:30.063  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 19:25:30.063  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 19:25:30.064   904   904 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 19:25:30.064   543   559 V ActivityManager: Got obituary of 8119:dev.mobile.maestro
+12-30 19:25:30.099   358   358 I Zygote  : Process 8119 exited due to signal 9 (Killed)
+12-30 19:25:30.140   543  2761 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-30 19:25:30.140   543  2761 V UiAutomationManager: UiAutomation service owner died
+12-30 19:25:30.141  8213  8213 I artd    : Starting artd
+12-30 19:25:30.142  8213  8213 I AidlLazyServiceRegistrar: Registering service artd
+12-30 19:25:30.143   543   543 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-30 19:25:30.345     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-30 19:25:30.350     0     0 I servicemanager: Notifying artd they do (previously: don't) have clients when service is guaranteed to be in use
+12-30 19:25:30.147  1930  2493 I A       : NGA enabled in interactor.
+12-30 19:25:30.147  1930  2493 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-30 19:25:30.151  8213  8215 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
+12-30 19:25:30.157  1788  3338 I A       : Initializing all components
+12-30 19:25:30.160  1788  3338 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-30 19:25:30.160  1788  3338 I A       : [Memory] eligibility: StashEligibility{6}
+12-30 19:25:30.187  1788  2449 I A       : onIsEnabledChanged, isEnabled: false
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 I A       : onOpaVisibilityChanged: false
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.187  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 I A       : Setting session to type: NO_SESSION
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:30.188  1788  2449 I A       : onDisabled. Registered: false
+12-30 19:25:30.191  1788  2449 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-30 19:25:30.192  1788  2449 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-30 19:25:30.192  1788  2454 I NgaEntryPointEventSendr: setupConnection
+12-30 19:25:30.200  1788  2449 I A       : onActiveStateChangeEvent: IDLE => IDLE
+12-30 19:25:30.201  1788  2449 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-30 19:25:30.207   904   945 W Looper  : Slow dispatch took 62ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda1@b3ac779 m=0
+12-30 19:25:30.503     0     0 I logd    : start watching /data/system/packages.list ...
+12-30 19:25:30.511     0     0 I logd    : ReadPackageList, total packages: 201
+12-30 19:25:30.317   543   562 W Looper  : Slow dispatch took 159ms android.fg h=android.os.Handler c=<recycled PooledLambda@3003dba> m=0
+12-30 19:25:30.321   543  1837 W system_server: Long monitor contention with owner android.fg (562) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 143ms
+12-30 19:25:30.321   543   559 W system_server: Long monitor contention with owner android.fg (562) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=3 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 111ms
+12-30 19:25:30.339   543  1837 W ProcessStats: Tracking association SourceState{6ed5c67 com.google.android.googlequicksearchbox:interactor/10132 BFgs #15749} whose proc state 4 is better than process ProcessState{56ed810 com.google.android.googlequicksearchbox:search/10132 pkg=com.google.android.googlequicksearchbox} proc state 14 (8 skipped)
+12-30 19:25:30.345  1788  2454 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-30 19:25:30.356  1788  2454 I A       : on opa visibility changed false
+12-30 19:25:30.362  1788  2449 I A       : Initialize
+12-30 19:25:30.370  1788  2454 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-30 19:25:30.371  1788  2454 I A       : on opa visibility changed false
+12-30 19:25:30.378   543   562 W Looper  : Slow delivery took 220ms android.fg h=android.os.Handler c=<recycled PooledLambda@61acaa4> m=0
+12-30 19:25:30.387  7614  7633 D EGL_emulation: app_time_stats: avg=28149.09ms min=28149.09ms max=28149.09ms count=1
+12-30 19:25:30.401   543   562 W Looper  : Drained
+12-30 19:25:30.404   543   597 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-30 19:25:30.404   543   597 D PackageManager: Clear ephemeral installer activity
+12-30 19:25:30.412   543  3573 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 19:25:30.422  1788  2449 I A       : Successfully initialized all components
+12-30 19:25:30.427  1930  1930 I A       : Creating pss binder().
+12-30 19:25:30.429  1788  2454 I NgaEntryPointEventSendr: onServiceConnected
+12-30 19:25:30.430  1930  2065 I A       : Calling beginBinderSession().
+12-30 19:25:30.430   543   597 I ActivityManager: Force stopping dev.mobile.maestro appid=10197 user=0: pkg removed
+12-30 19:25:30.431  1930  2065 I A       : beginBinderSession(): calling binder
+12-30 19:25:30.431  1788  2454 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-30 19:25:30.473  1136  1136 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro
+12-30 19:25:30.473  1136  1136 D CarrierSvcBindHelper: No carrier app for: 0
+12-30 19:25:30.483   543   831 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
+12-30 19:25:30.483   543   831 D WifiService: Remove settings for package:dev.mobile.maestro
+12-30 19:25:30.483   543   831 D WifiConfigManager: Remove all networks for app ApplicationInfo{b1824d4 dev.mobile.maestro}
+12-30 19:25:30.498   543   844 E AppOps  : attributionTag VCN not declared in manifest of android
+12-30 19:25:30.516   543   831 D WifiConfigStore: Writing to stores completed in 32 ms.
+12-30 19:25:30.516   543   831 I PasspointManager: No app ops listener found for dev.mobile.maestro
+12-30 19:25:30.518  1108  1108 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-30 19:25:30.523   543   659 V StorageManagerService: Package dev.mobile.maestro does not have legacy storage
+12-30 19:25:30.527  1108  1108 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-30 19:25:30.530   543   543 D ActivityManager: sync unfroze 2020 com.android.keychain for 10
+12-30 19:25:30.538   543   543 D ActivityManager: sync unfroze 5657 com.google.android.settings.intelligence for 10
+12-30 19:25:30.538   543   543 D ActivityManager: sync unfroze 6541 com.android.settings for 10
+12-30 19:25:30.539   543   543 D ActivityManager: sync unfroze 3748 com.android.dynsystem:dynsystem for 10
+12-30 19:25:30.539   543   543 D ActivityManager: sync unfroze 3695 com.android.dynsystem for 10
+12-30 19:25:30.540   543   543 D ActivityManager: sync unfroze 2536 com.android.localtransport for 10
+12-30 19:25:30.541   543   543 I Telecom : CarModeTracker: Package dev.mobile.maestro is not tracked.: SSH.oR@AZI🔒
+12-30 19:25:30.541   543   543 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AZI🔒
+12-30 19:25:30.541   543   543 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AZI🔒
+12-30 19:25:30.542   543   543 I ConditionProviders: Disallowing condition provider dev.mobile.maestro (userSet: true)
+12-30 19:25:30.545   543   632 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro
+12-30 19:25:30.550   543   831 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro
+12-30 19:25:30.550   543   831 D WifiService: Remove settings for package:dev.mobile.maestro
+12-30 19:25:30.553   543   831 D WifiConfigManager: Remove all networks for app ApplicationInfo{941463a dev.mobile.maestro}
+12-30 19:25:30.640   543   574 D ActivityManager: sync unfroze 3160 com.google.android.documentsui for 3
+12-30 19:25:30.643   543   831 D WifiConfigStore: Writing to stores completed in 88 ms.
+12-30 19:25:30.643   543   831 I PasspointManager: No app ops listener found for dev.mobile.maestro
+12-30 19:25:30.659   543   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-30 19:25:30.910     0     0 I logd    : start watching /data/system/packages.list ...
+12-30 19:25:30.912     0     0 I logd    : ReadPackageList, total packages: 200
+12-30 19:25:30.720   543   554 I system_server: Background concurrent copying GC freed 408440(17MB) AllocSpace objects, 25(1076KB) LOS objects, 47% free, 26MB/50MB, paused 94us,59us total 310.543ms
+12-30 19:25:30.726   543   639 I RoleService: Granting default roles...
+12-30 19:25:30.727   543   562 W Looper  : Slow dispatch took 124ms android.fg h=android.os.Handler c=<recycled PooledLambda@80e12cb> m=0
+12-30 19:25:30.736   543   573 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-30 19:25:30.741   543   597 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-30 19:25:30.741   543   597 D PackageManager: Clear ephemeral installer activity
+12-30 19:25:30.742  7614  7638 D EGL_emulation: app_time_stats: avg=135.83ms min=90.71ms max=207.49ms count=8
+12-30 19:25:30.744   543  3573 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-30 19:25:30.745  1756  1756 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-30 19:25:30.746   543   574 D ActivityManager: sync unfroze 2943 com.android.chrome for 3
+12-30 19:25:30.751   543   574 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10198 user=-1: deletePackageX
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.751   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.752   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.752   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.752   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.752   414   439 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:30.752   543   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877494/cgroup.freeze
+12-30 19:25:30.752   543   574 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-30 19:25:30.773   543   574 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877494/cgroup.freeze
+12-30 19:25:30.773   543   574 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-30 19:25:30.828   543   559 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=2 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 283ms
+12-30 19:25:30.837   904   972 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-30 19:25:30.838   543  1868 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=4 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiverWithFeature(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 281ms
+12-30 19:25:30.842   543   543 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=5 in void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int) for 281ms
+12-30 19:25:30.843   543   543 W Looper  : Slow dispatch took 282ms main h=android.app.ActivityThread$H c=null m=113
+12-30 19:25:30.847   543   543 W Looper  : Slow delivery took 220ms main h=android.app.PropertyInvalidatedCache$AutoCorker$1 c=null m=0
+12-30 19:25:30.847  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:30.848  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:30.848  1773  2469 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-30 19:25:30.849  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:30.849  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:30.849   543   562 W Looper  : Slow delivery took 246ms android.fg h=android.os.Handler c=<recycled PooledLambda@57f5049> m=0
+12-30 19:25:30.850   543   639 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=8 in int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int) for 124ms
+12-30 19:25:30.851   543   639 D ActivityManager: sync unfroze 907 com.google.android.permissioncontroller for 6
+12-30 19:25:30.851  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 19:25:30.851  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 19:25:30.853   543   981 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=9 in int com.android.server.am.ActivityManagerService.getMemoryTrimLevel() for 106ms
+12-30 19:25:30.858   543   561 W system_server: Long monitor contention with owner ActivityManager (574) at void com.android.server.am.ActivityManagerService$MainHandler.handleMessage(android.os.Message)(ActivityManagerService.java:1874) waiters=7 in void com.android.server.am.ActivityManagerService.monitor() for 152ms
+12-30 19:25:30.860   904   904 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 19:25:30.864   543   543 W Looper  : Drained
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-30 19:25:30.875  1930  2569 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 19:25:30.877  1930  2569 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-30 19:25:30.914   543  1868 D ActivityManager: sync unfroze 5906 com.google.android.gms for 6
+12-30 19:25:30.928   543   574 D ActivityManager: sync unfroze 2357 android.process.media for 3
+12-30 19:25:30.938  1756  2570 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-30 19:25:30.948   904   972 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-30 19:25:30.949  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:30.949  1930  2603 I A       : Merging legacy hotword config map with new proto.
+12-30 19:25:30.949  1930  2603 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-30 19:25:30.949  1930  2603 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-30 19:25:30.949  1930  2603 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-30 19:25:30.949  1930  2603 I A       : Skipping. Expected model: 2 Found: 1
+12-30 19:25:30.949  1930  2603 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-30 19:25:30.949   904   904 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 19:25:30.950  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:30.950  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:30.950  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:30.955   904   972 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-30 19:25:30.955   904   972 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-30 19:25:30.956   904   972 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-30 19:25:30.956   904   972 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-30 19:25:30.966   904   972 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-30 19:25:30.966   904   972 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-30 19:25:30.966   904   972 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-30 19:25:30.966   904   972 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-30 19:25:30.967   904   972 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-30 19:25:30.974   543   562 W Looper  : Drained
+12-30 19:25:31.009  1756  2570 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-30 19:25:31.010  1756  2570 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro. Reason: Package orphaned
+12-30 19:25:31.028  1756  2570 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-30 19:25:31.046  5906  5906 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 19:25:31.046  5906  5906 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 19:25:31.075  5906  5906 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 19:25:31.091   543  2650 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 19:25:31.091  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 111] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.092  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.092  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.092   543   597 I ActivityManager: Force stopping dev.mobile.maestro.test appid=10198 user=0: pkg removed
+12-30 19:25:31.092   543   597 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10198/cgroup.freeze
+12-30 19:25:31.092   543   597 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-30 19:25:31.092  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 105] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.092  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.092  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 107] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.092  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.095  1788  1788 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-30 19:25:31.116   543  2760 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-30 19:25:31.126   357   385 I netd    : tetherGetStats() -> {[]} <0.40ms>
+12-30 19:25:31.144  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.144  1930  2603 I MicroDetectionState: Should stop hotword detection immediately - true
+12-30 19:25:31.144  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.144  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.149  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:31.152  1930  2659 I PBSessionCacheImpl: Deleted sessionId[8490028424822450] from persistence.
+12-30 19:25:31.152  1930  2603 W SearchServiceCore: Abort, client detached.
+12-30 19:25:31.152  1930  2603 I MicroDetectionState: Should stop hotword detection immediately - true
+12-30 19:25:31.153  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:31.153  1930  2603 I A       : Using proto config with mendel
+12-30 19:25:31.210   907  8246 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-30 19:25:31.211   543   597 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_10198/cgroup.freeze
+12-30 19:25:31.211   543   597 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-30 19:25:31.217   907  8246 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-30 19:25:31.217   907  8246 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-30 19:25:31.218   907  8246 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-30 19:25:31.228  1108  1108 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-30 19:25:31.229  1108  1108 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-30 19:25:31.233   543   831 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
+12-30 19:25:31.233   543   831 D WifiService: Remove settings for package:dev.mobile.maestro.test
+12-30 19:25:31.233   543   831 D WifiConfigManager: Remove all networks for app ApplicationInfo{dc46b7e dev.mobile.maestro.test}
+12-30 19:25:31.234   543  2694 W system_server: Long monitor contention with owner PackageManager (597) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=4 in int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int) for 137ms
+12-30 19:25:31.234  1788  2454 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)
+12-30 19:25:31.235   543   659 V StorageManagerService: Package dev.mobile.maestro.test does not have legacy storage
+12-30 19:25:31.243   543   651 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-30 19:25:31.250   543   844 E AppOps  : attributionTag VCN not declared in manifest of android
+12-30 19:25:31.262   904   972 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-30 19:25:31.262   904   972 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-30 19:25:31.262   904   972 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-30 19:25:31.263   904   972 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-30 19:25:31.263   904   972 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-30 19:25:31.264   904   972 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-30 19:25:31.265   543  2396 W system_server: Long monitor contention with owner PackageManager (597) at int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], java.util.function.BiFunction, android.os.Bundle)(ActivityManagerService.java:18097) waiters=5 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String) for 167ms
+12-30 19:25:31.270   904   972 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-30 19:25:31.271   904   972 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-30 19:25:31.275   904   972 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-30 19:25:31.275   904   972 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-30 19:25:31.275   904   972 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-30 19:25:31.285  1136  1136 D CarrierSvcBindHelper: onPackageRemoved: dev.mobile.maestro.test
+12-30 19:25:31.285  1136  1136 D CarrierSvcBindHelper: No carrier app for: 0
+12-30 19:25:31.302   543   831 D WifiConfigStore: Writing to stores completed in 49 ms.
+12-30 19:25:31.302   543   831 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
+12-30 19:25:31.303  1756  1756 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-30 19:25:31.308  5906  5963 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-30 19:25:31.318   904   904 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-30 19:25:31.326   543   543 I Telecom : CarModeTracker: Package dev.mobile.maestro.test is not tracked.: SSH.oR@AZU🔒
+12-30 19:25:31.326   543   543 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AZU🔒
+12-30 19:25:31.327   543   543 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AZU🔒
+12-30 19:25:31.346   907   907 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro for u0
+12-30 19:25:31.386   543   543 I ConditionProviders: Disallowing condition provider dev.mobile.maestro.test (userSet: true)
+12-30 19:25:31.392   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.393   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.393   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.396   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.396   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.396   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.397   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.397   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.397   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.397   543   632 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=dev.mobile.maestro.test
+12-30 19:25:31.399   543   831 W WifiService: Couldn't get PackageInfo for package:dev.mobile.maestro.test
+12-30 19:25:31.402   543   831 D WifiService: Remove settings for package:dev.mobile.maestro.test
+12-30 19:25:31.402   543   831 D WifiConfigManager: Remove all networks for app ApplicationInfo{c5a1066 dev.mobile.maestro.test}
+12-30 19:25:31.404   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.408   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.408   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.408   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.409   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.409   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.409   414   414 D AF::TrackHandle: OpPlayAudio: track:55 usage:13 not muted
+12-30 19:25:31.414   543   831 D WifiConfigStore: Writing to stores completed in 11 ms.
+12-30 19:25:31.418   543   831 I PasspointManager: No app ops listener found for dev.mobile.maestro.test
+12-30 19:25:31.420   543  2762 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-30 19:25:31.422   543   573 I InputMethodManagerService: Input method uninstalled, disabling: ComponentInfo{dev.mobile.maestro/dev.mobile.maestro.input.MaestroInputMethodService}
+12-30 19:25:31.456  5906  5906 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 19:25:31.456  5906  5906 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 19:25:31.468  1756  2570 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-30 19:25:31.489  1756  2570 D MediaProvider: Deleted 0 Android/media items belonging to dev.mobile.maestro.test on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-30 19:25:31.497  8262  8262 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-30 19:25:31.497  8262  8262 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-30 19:25:31.502   357   385 I netd    : tetherGetStats() -> {[]} <0.28ms>
+12-30 19:25:31.522  1756  2570 D MediaGrants: Removed 0 media_grants for 0 user for dev.mobile.maestro.test. Reason: Package orphaned
+12-30 19:25:31.523   904   904 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
+12-30 19:25:31.528  1756  2570 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_FULLY_REMOVED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-30 19:25:31.530  5885  8265 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) dev.mobile.maestro
+12-30 19:25:31.532   907   907 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for dev.mobile.maestro.test for u0
+12-30 19:25:31.537  1182  1182 D Launcher.Model: package removed received dev.mobile.maestro
+12-30 19:25:31.539  1182  1235 D PackageUpdatedTask: Removing app icondev.mobile.maestro
+12-30 19:25:31.540  1773  1773 I AiAiEcho: AppFetcherImplV2 onPackageRemoved dev.mobile.maestro.
+12-30 19:25:31.556   543   639 I RoleService: Granting default roles...
+12-30 19:25:31.798     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-30 19:25:31.602  5906  5906 W gle.android.gms: Long monitor contention with owner GoogleApiHandler (5972) at boolean abnp.d(abno, android.content.ServiceConnection, java.lang.String, java.util.concurrent.Executor)(:com.google.android.gms@231818047@23.18.18 (190800-535401451):15) waiters=0 in void abnq.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 106ms
+12-30 19:25:31.607   154   154 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-30 19:25:31.607  8262  8278 I Gralloc4: mapper 4.x is not supported
+12-30 19:25:31.630  5906  7800 I ContentMaintenance: Internal cache bytes used: 0; limit: 100000000; download size: 0
+12-30 19:25:31.646  5906  7800 I RealtimeCacheCleanup: Beginning Realtime garbage collection.
+12-30 19:25:31.646  5906  7800 I RealtimeCacheCleanup: Finished Realtime garbage collection.
+12-30 19:25:31.652  5885  8264 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-30 19:25:31.653  5906  8255 I BlockstoreStorage: Clearing all the Blockstore Data for package dev.mobile.maestro [CONTEXT service_id=258 ]
+12-30 19:25:31.653  5906  8255 I BlockstoreStorage: Clearing all the Blockstore Data for 1 packages [CONTEXT service_id=258 ]
+12-30 19:25:31.664  5885  8275 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) dev.mobile.maestro.test
+12-30 19:25:31.669  5906  5906 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 19:25:31.674  5906  8254 I BlockstoreStorage: Clearing all the Blockstore Data for package dev.mobile.maestro.test [CONTEXT service_id=258 ]
+12-30 19:25:31.674  5906  8254 I BlockstoreStorage: Clearing all the Blockstore Data for 1 packages [CONTEXT service_id=258 ]
+12-30 19:25:31.679  1773  2051 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
+12-30 19:25:31.679  1773  2051 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
+12-30 19:25:31.692  5885  8265 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-30 19:25:31.733  1773  2158 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
+12-30 19:25:31.744   543   554 I system_server: Background concurrent copying GC freed 170632(9019KB) AllocSpace objects, 14(360KB) LOS objects, 43% free, 30MB/54MB, paused 3.590ms,172us total 1.001s
+12-30 19:25:31.774  7614  7638 D EGL_emulation: app_time_stats: avg=109.93ms min=83.25ms max=144.34ms count=9
+12-30 19:25:31.782  5906  8255 W SQLiteLog: (28) double-quoted string literal: "dev.mobile.maestro"
+12-30 19:25:31.795  1788  1788 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-30 19:25:31.812  1182  1235 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro] removedComponents=[]]
+12-30 19:25:31.816   904   904 D TileServices: Couldn't find tile for ComponentInfo{com.google.android.apps.wellbeing/com.google.android.apps.wellbeing.focusmode.quicksettings.FocusModeTileService}(0)
+12-30 19:25:31.877  5906  8282 W SQLiteLog: (28) double-quoted string literal: "dev.mobile.maestro.test"
+12-30 19:25:31.899  5906  5963 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-30 19:25:31.900  5906  5906 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 19:25:31.900  5906  5906 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-30 19:25:31.905  5906  6502 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-30 19:25:31.905  5906  6502 I Icing   : doRemovePackageData dev.mobile.maestro
+12-30 19:25:31.905  5906  6502 I Icing   : doRemovePackageData dev.mobile.maestro.test
+12-30 19:25:31.932   907  8246 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-30 19:25:31.936   907  8246 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-30 19:25:31.936   907  8246 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-30 19:25:31.938   907  8246 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-30 19:25:31.950  5906  6502 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-30 19:25:31.952  5906  6502 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 19:25:31.979  5906  6502 I Icing   : Indexing done com.google.android.gms-apps
+12-30 19:25:32.031  5906  5963 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-30 19:25:32.054   543   573 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-30 19:25:32.143  5906  6502 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-30 19:25:32.197  5906  6502 I Icing   : Indexing com.google.android.gms-apps from com.google.android.gms
+12-30 19:25:32.198  5906  6502 I Icing   : Indexing done com.google.android.gms-apps
+12-30 19:25:32.214  1773  1773 I AiAiEcho: AppFetcherImplV2 onPackageRemoved dev.mobile.maestro.test.
+12-30 19:25:32.232  1773  2158 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [28] widgets [reason=package removed for userId: 0]
+12-30 19:25:32.241  1182  1182 D Launcher.Model: package removed received dev.mobile.maestro.test
+12-30 19:25:32.243  1182  1235 D PackageUpdatedTask: Removing app icondev.mobile.maestro.test
+12-30 19:25:32.249  1773  2051 I AiAiEcho: [pnb-agg] Reload pnb aggregation on events deleted
+12-30 19:25:32.250  1773  2051 I AiAiEcho: [pnb-agg] pnb aggregation disabled.
+12-30 19:25:32.254  1182  1235 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[dev.mobile.maestro.test] removedComponents=[]]
+12-30 19:25:32.503  8304  8304 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 19:25:32.508  8304  8304 I AndroidRuntime: Using default boot image
+12-30 19:25:32.508  8304  8304 I AndroidRuntime: Leaving lock profiling enabled
+12-30 19:25:32.511  8304  8304 I app_process: Core platform API reporting enabled, enforcing=false
+12-30 19:25:32.511  8304  8304 I app_process: Using CollectorTypeCC GC.
+12-30 19:25:32.617  8304  8304 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-30 19:25:32.635  8304  8304 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 19:25:32.635  8304  8304 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-30 19:25:32.646  8304  8304 W app_process: Unexpected CPU variant for x86: x86_64.
+12-30 19:25:32.646  8304  8304 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-30 19:25:32.647  8304  8304 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-30 19:25:32.648  8304  8304 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-30 19:25:32.662  8304  8304 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-30 19:25:32.663  8304  8304 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-30 19:25:32.663  8304  8304 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-30 19:25:32.664  8304  8304 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 19:25:32.660  8304  8304 W main    : type=1400 audit(0.0:105): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-30 19:25:32.684  8304  8304 D UiAutomationConnection: Created on user UserHandle{0}
+12-30 19:25:32.685  8304  8304 I UiAutomation: Initialized for user 0 on display 0
+12-30 19:25:32.685  8304  8304 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-30 19:25:32.689   543  1346 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-30 19:25:32.689   543  1346 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-30 19:25:32.660  8304  8304 W main    : type=1400 audit(0.0:106): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-30 19:25:32.691   543  1346 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-30 19:25:32.695   543   543 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-30 19:25:32.696  8304  8320 V UiAutomation: Init UiAutomation@5729a3[id=16, displayId=0, flags=0]
+12-30 19:25:32.700   543  2761 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-30 19:25:32.709  1773  2469 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-30 19:25:32.710  1773  2469 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-30 19:25:32.710   543  1346 D SafetySourceDataValidator: No cert check requested for package com.google.android.permissioncontroller
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:32.710  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:32.711  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:32.711  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:32.711  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:32.711  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:32.711  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 19:25:32.711  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 19:25:32.711  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 19:25:32.711  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 19:25:32.660  8304  8304 W main    : type=1400 audit(0.0:107): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-30 19:25:32.727   904   904 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 19:25:32.727   904   904 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 19:25:32.734  1930  2490 I A       : NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-30 19:25:32.735  1930  2490 I A       : Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-30 19:25:32.747  1788  5350 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-30 19:25:32.747  1788  5350 I A       : [Memory] eligibility: StashEligibility{4}
+12-30 19:25:32.747  1788  2449 I A       : Unsubscribed to apa or classic variant change.
+12-30 19:25:32.787  7614  7633 D EGL_emulation: app_time_stats: avg=2400.54ms min=2400.54ms max=2400.54ms count=1
+12-30 19:25:32.895  7614  7638 D EGL_emulation: app_time_stats: avg=102.24ms min=71.41ms max=143.86ms count=10
+12-30 19:25:33.191  8213  8214 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-30 19:25:33.191  8213  8214 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-30 19:25:33.388     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-30 19:25:33.394     0     0 I servicemanager: Unregistering artd
+12-30 19:25:33.396     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-30 19:25:33.198  8213  8214 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-30 19:25:33.402     0     0 I init    : Service 'artd' (pid 8213) exited with status 0 oneshot service took 3.204000 seconds in background
+12-30 19:25:33.407     0     0 I init    : Sending signal 9 to service 'artd' (pid 8213) process group...
+12-30 19:25:33.418     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 8213 in 0ms
+12-30 19:25:33.826  8304  8304 W AccessibilityNodeInfoDumper: Fetch time: 9ms
+12-30 19:25:33.831   543  1346 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-30 19:25:33.831   543  1346 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-30 19:25:33.832   543   543 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-30 19:25:33.834  1773  1834 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-30 19:25:33.835  1930  2492 I A       : NGA enabled in interactor.
+12-30 19:25:33.835  1930  2492 I A       : Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-30 19:25:33.837  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:33.837  1788  1882 I A       : Initializing all components
+12-30 19:25:33.837  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:33.837  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:33.838  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:33.838  1773  2051 I AiAiEcho: Predicting[0]: 
+12-30 19:25:33.838  1788  1882 I A       : APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-30 19:25:33.838  1773  2051 I AiAiEcho: EchoTargets: 
+12-30 19:25:33.838  1773  2051 I AiAiEcho: Filtered by AiAi flag check: 
+12-30 19:25:33.838  1773  2051 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 19:25:33.841  8304  8304 D AndroidRuntime: Shutting down VM
+12-30 19:25:33.843  1788  1882 I A       : [Memory] eligibility: StashEligibility{6}
+12-30 19:25:33.843  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 19:25:33.843  1788  2454 I A       : onIsEnabledChanged, isEnabled: false
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.843  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 I A       : onOpaVisibilityChanged: false
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 I A       : Setting session to type: NO_SESSION
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.844  1788  2449 I A       : State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-30 19:25:33.844  1788  2449 I A       : Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-30 19:25:33.845  1788  2449 I A       : onActiveStateChangeEvent: IDLE => IDLE
+12-30 19:25:33.845  1788  2449 I A       : #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 I A       : setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-30 19:25:33.845  1788  2454 I A       : onDisabled. Registered: false
+12-30 19:25:33.846  1773  2051 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-30 19:25:33.852  1788  2449 I NgaEntryPointEventSendr: setupConnection
+12-30 19:25:33.853   904   904 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-30 19:25:33.861  7614  7633 D EGL_emulation: app_time_stats: avg=1074.10ms min=1074.10ms max=1074.10ms count=1
+12-30 19:25:33.879  1788  2454 I A       : Initialize
+12-30 19:25:33.880  1788  2454 I A       : stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-30 19:25:33.881  1930  1930 I A       : Creating pss binder().
+12-30 19:25:33.900  1788  2454 I A       : on opa visibility changed false
+12-30 19:25:33.910   904   945 W Looper  : Slow dispatch took 67ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda1@163fcbe m=0
+12-30 19:25:33.918  1788  2454 I A       : Successfully initialized all components
+12-30 19:25:33.934  1788  2449 I NgaEntryPointEventSendr: State changed: Disconnected => Connecting
+12-30 19:25:33.943  1788  2454 I A       : on opa visibility changed false
+12-30 19:25:33.948  1788  2454 I NgaEntryPointEventSendr: onServiceConnected
+12-30 19:25:33.949  1930  3072 I A       : Calling beginBinderSession().
+12-30 19:25:33.949  1930  3072 I A       : beginBinderSession(): calling binder
+12-30 19:25:33.949  1788  2454 I NgaEntryPointEventSendr: State changed: Connecting => Ready
+12-30 19:25:33.962   543  1346 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 19:25:33.991  7614  7638 D EGL_emulation: app_time_stats: avg=86.71ms min=52.53ms max=129.42ms count=12
+12-30 19:25:33.995  1930  2659 I PBSessionCacheImpl: Deleted sessionId[8490028424822453] from persistence.
+12-30 19:25:33.996  1930  2603 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-30 19:25:33.998  1930  2603 W SearchServiceCore: Abort, client detached.
+12-30 19:25:34.000  1788  2449 I NgaEntryPointEventSendr: State changed: Ready => Disconnected (onOpaDisconnected)

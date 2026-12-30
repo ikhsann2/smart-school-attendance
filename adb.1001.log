@@ -1,0 +1,17 @@
+--- adb starting (pid 6596) ---
+12-30 19:19:25.652  6596  6596 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
+12-30 19:19:25.652  6596  6596 I adb     : main.cpp:65 Version 37.0.3-16887417
+12-30 19:19:25.652  6596  6596 I adb     : main.cpp:65 Installed as /usr/local/lib/android/sdk/platform-tools/adb
+12-30 19:19:25.652  6596  6596 I adb     : main.cpp:65 Running on Linux 7.0.0-1024-azure (x86_64)
+12-30 19:19:25.652  6596  6596 I adb     : main.cpp:65 
+12-30 19:22:59.618  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:24:03.342  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:24:03.477  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:24:03.592  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:24:03.714  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:24:03.827  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:25:03.425  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:25:03.593  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:25:03.696  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:25:31.260  6596  6596 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+12-30 19:25:46.078  6596  6604 I adb     : transport.cpp:1226 emulator-5554: connection terminated: read failed
