@@ -59,7 +59,7 @@ class AdminShell extends ConsumerWidget {
     final menus = _menus.where((m) => m.perm == null || me.can(m.perm!)).toList();
     final id = ref.watch(adminTabProvider), current = menus.firstWhere((m) => m.id == id, orElse: () => menus.first);
     final wide = MediaQuery.sizeOf(context).width >= 1000;
-    final nav = ColoredBox(
+    final nav = Material(
       color: AppColors.light,
       child: SafeArea(
         child: ListView(padding: const EdgeInsets.all(12), children: [
@@ -82,6 +82,7 @@ class AdminShell extends ConsumerWidget {
     );
     final page = AnimatedSwitcher(
       duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 220),
+      layoutBuilder: (child, old) => Stack(fit: StackFit.expand, children: [...old, ?child]),
       child: KeyedSubtree(key: ValueKey('${current.id}-${ref.watch(schoolFilterProvider)}'), child: current.build()),
     );
     return Scaffold(

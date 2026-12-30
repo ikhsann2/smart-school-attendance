@@ -117,6 +117,8 @@ it('absen masuk GPS: menolak di luar radius dan wajah orang lain, lalu menyiarka
   expect((await as(guru).files(url, 'frames', [shot(1), shot(1), shot(1)]).expect(400)).body.message).toMatch(/Gerakan|Senyum/);
   expect((await as(guru).files(url, 'frames', good(1)).expect(201)).body).toMatchObject({ status: 'LATE', time: '07:05', lateMin: 5 });
   await as(guru).files(url, 'frames', good(1)).expect(400);
+  const [raw]: { utc: string }[] = await db.$queryRaw`select to_char(check_in_at at time zone 'UTC', 'HH24:MI') utc from attendance_records`;
+  expect(raw.utc).toBe('00:05'); // 07:05 WIB, benar juga bila zona waktu server database bukan UTC
   await as(guru).post('/attendance/start', gps).expect(409);
   await new Promise((r) => setTimeout(r, 200));
   expect(live.find((l) => l.event === 'attendance')?.data).toMatchObject({ fullName: 'Guru Satu', type: 'CHECK_IN', status: 'LATE' });
@@ -126,8 +128,7 @@ it('QR dinamis: sekali pakai per karyawan, kedaluwarsa, dan terikat jenis absens
   const issue = async (type: string) => (await as(admin).post('/attendance/qr', { schoolId: sdId, locationId: locId, type }).expect(201)).body;
   const q = await issue('CHECK_IN');
   expect(q.rotateMs).toBe(5000);
-  expect(Buffer.from(q.token.split('.')[0], 'base64url').toString()).not.toMatch(/Guru|SD-00/);
-  await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token.slice(0, -2) + 'zz' }).expect(400);
+  await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token.slice(0, 20) + 'zz' + q.token.slice(22) }).expect(400);
   await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: (await issue('CHECK_OUT')).token }).expect(400);
   const s = (await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token }).expect(201)).body;
   await as(guru2).post('/attendance/start', { type: 'CHECK_IN', qrToken: q.token }).expect(409);

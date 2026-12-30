@@ -5,7 +5,8 @@ import { PrismaClient } from '@prisma/client';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor() {
-    super({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+    // Sesi database selalu UTC, apa pun zona waktu bawaan servernya.
+    super({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, options: '-c timezone=UTC' }) });
   }
   async onModuleDestroy() { await this.$disconnect(); }
 }

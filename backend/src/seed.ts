@@ -25,6 +25,6 @@ export async function seed(db: PrismaClient) {
   }
 }
 if (require.main === module) {
-  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, options: '-c timezone=UTC' }) });
   seed(db).then(() => db.$disconnect()).catch((e) => { console.error(e); process.exit(1); });
 }

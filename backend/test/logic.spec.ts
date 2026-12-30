@@ -53,10 +53,11 @@ describe('jadwal', () => {
 
 describe('keamanan', () => {
   it('QR yang diubah ditolak', () => {
-    const t = signQr({ a: 1 }), [p, s] = t.split('.');
-    expect(verifyQr(t)).toEqual({ a: 1 });
-    expect(verifyQr(`${Buffer.from('{"a":2}').toString('base64url')}.${s}`)).toBeNull();
-    expect(verifyQr(`${p}.${s}x`)).toBeNull();
+    const id = '3f2b8c1a-0d4e-4f6a-9b7c-1234567890ab', t = signQr(id);
+    expect(t).toHaveLength(43);
+    expect(verifyQr(t)).toBe(id);
+    expect(verifyQr((t[0] === 'A' ? 'B' : 'A') + t.slice(1))).toBeNull();
+    expect(verifyQr(t.slice(0, 30) + (t[30] === 'A' ? 'B' : 'A') + t.slice(31))).toBeNull();
     expect(verifyQr('abc')).toBeNull();
   });
   it('enkripsi acak dan utuh', () => { const a = encryptText('rahasia'); expect(a).not.toBe(encryptText('rahasia')); expect(decryptText(a)).toBe('rahasia'); });

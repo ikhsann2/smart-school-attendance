@@ -14,7 +14,6 @@ import { bounds, computeTimes, resolveSchedule, windowError } from '../schedules
 export const QR_ROTATE_MS = 5000;
 /** Toleransi pengiriman jaringan setelah QR berganti. */
 export const QR_GRACE_MS = 3000;
-interface QrPayload { j: string; s: string; l: string; t: AttType; e: number; }
 export interface StartInput { type: AttType; latitude?: number; longitude?: number; accuracyM?: number; isMocked?: boolean; qrToken?: string; }
 
 @Injectable()
@@ -27,17 +26,16 @@ export class AttendanceService {
     if (!(await this.db.attendanceLocation.findFirst({ where: { id: locationId, schoolId, active: true } }))) throw new NotFoundException('Lokasi tidak ditemukan');
     const jti = randomUUID(), exp = this.now().getTime() + QR_ROTATE_MS;
     await this.db.qrToken.create({ data: { jti, schoolId, locationId, type, issuedBy: me.id, expiresAt: new Date(exp + QR_GRACE_MS) } });
-    const p: QrPayload = { j: jti, s: schoolId, l: locationId, t: type, e: exp };
-    return { token: signQr(p), expiresAt: new Date(exp), rotateMs: QR_ROTATE_MS };
+    return { token: signQr(jti), expiresAt: new Date(exp), rotateMs: QR_ROTATE_MS };
   }
   private async redeemQr(token: string, type: AttType, employeeId: string, schoolId: string) {
-    const p = verifyQr<QrPayload>(token);
-    if (!p) throw new BadRequestException('QR Code tidak sah');
-    if (p.s !== schoolId) throw new ForbiddenException('QR Code milik sekolah lain');
-    if (p.t !== type) throw new BadRequestException(`QR Code ini untuk absen ${p.t === 'CHECK_IN' ? 'masuk' : 'pulang'}`);
-    const row = await this.db.qrToken.findUnique({ where: { jti: p.j } });
+    const jti = verifyQr(token);
+    if (!jti) throw new BadRequestException('QR Code tidak sah');
+    const row = await this.db.qrToken.findUnique({ where: { jti } });
+    if (row && row.schoolId !== schoolId) throw new ForbiddenException('QR Code milik sekolah lain');
+    if (row && row.type !== type) throw new BadRequestException(`QR Code ini untuk absen ${row.type === 'CHECK_IN' ? 'masuk' : 'pulang'}`);
     if (!row || row.expiresAt < this.now()) throw new BadRequestException('QR Code sudah kedaluwarsa. Pindai yang terbaru');
-    const r = await this.db.qrRedemption.createMany({ data: [{ jti: p.j, employeeId }], skipDuplicates: true });
+    const r = await this.db.qrRedemption.createMany({ data: [{ jti, employeeId }], skipDuplicates: true });
     if (!r.count) throw new ConflictException('QR Code sudah Anda pakai. Pindai yang terbaru');
   }
 
