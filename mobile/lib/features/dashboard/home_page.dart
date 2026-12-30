@@ -181,6 +181,6 @@ class _ClockState extends State<_Clock> {
   Widget build(BuildContext context) {
     final n = DateTime.now().add(_offset).toLocal();
     String two(int v) => v.toString().padLeft(2, '0');
-    return Text('${two(n.hour)}.${two(n.minute)}', style: TextStyle(color: widget.color, fontSize: 46, height: 1.1, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]));
+    return Text('${two(n.hour)}:${two(n.minute)}', style: TextStyle(color: widget.color, fontSize: 46, height: 1.1, fontWeight: FontWeight.w800, fontFeatures: const [FontFeature.tabularFigures()]));
   }
 }

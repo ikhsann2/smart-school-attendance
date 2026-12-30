@@ -111,7 +111,7 @@ class _Slot extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: Column(children: [
           Text(label, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-          Text(time ?? '--.--', style: TextStyle(fontSize: 27, height: 1.25, fontWeight: FontWeight.w800, color: time == null ? AppColors.cardLine : AppColors.text, fontFeatures: const [FontFeature.tabularFigures()])),
+          Text(time ?? '--:--', style: TextStyle(fontSize: 27, height: 1.25, fontWeight: FontWeight.w800, color: time == null ? AppColors.cardLine : AppColors.text, fontFeatures: const [FontFeature.tabularFigures()])),
           SizedBox(height: 48, child: Center(child: stamp == null ? null : FittedBox(fit: BoxFit.scaleDown, child: Padding(padding: const EdgeInsets.all(5), child: stamp)))),
         ]),
       );
