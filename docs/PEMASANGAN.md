@@ -13,7 +13,17 @@ Semua dikerjakan lewat browser. Tidak perlu memasang Flutter, Android Studio, at
 
 Batas paket gratis Render: server tidur setelah 15 menit tanpa pengunjung, memori hanya 512 MB, dan **database gratis kedaluwarsa setelah 30 hari**. Cocok untuk mencoba, bukan untuk pemakaian sekolah sehari-hari.
 
-### Pilihan B: Server sendiri (VPS)
+Render bisa meminta kartu pembayaran untuk verifikasi, termasuk untuk paket gratis.
+
+### Pilihan B: Railway (percobaan tanpa kartu)
+
+1. Buat proyek di https://railway.com, tambahkan **PostgreSQL**, lalu tambahkan repo ini lewat alamat GitHub-nya. File `railway.json` mengatur sisanya.
+2. Pasang **volume** di `/data` pada layanan server. Kunci rahasia dibuat otomatis di sana.
+3. Isi variabel: `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `RAILWAY_RUN_UID=0`, `PORT=3000`.
+4. Di **Settings > Networking**, tekan **Generate Domain** dengan port 3000.
+5. Kata sandi awal `superadmin` tampil sekali di log pemasangan pertama.
+
+### Pilihan C: Server sendiri (VPS)
 
 ```bash
 git clone https://github.com/ikhsann2/smart-school-attendance && cd smart-school-attendance
