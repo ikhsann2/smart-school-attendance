@@ -38,9 +38,15 @@ class FakeApi extends Api {
         '/schedules/mine' => [{'date': '2026-12-07', 'isWorkday': true, 'startTime': '07:00', 'endTime': '14:00'}],
         '/monitoring/today' => {'summary': {'total': 2, 'present': 1, 'late': 1, 'leave': 0, 'sick': 0, 'notYet': 1, 'off': 0, 'working': 1, 'pct': 50}, 'items': [{'employeeId': 'a', 'fullName': 'Guru Satu', 'employeeNo': 'SD-001', 'level': 'SD', 'position': 'Guru', 'kind': 'TEACHER', 'status': 'LATE', 'checkIn': '07:05', 'checkOut': null, 'method': 'GPS', 'distanceM': 12, 'review': 'NONE'}, {'employeeId': 'b', 'fullName': 'Staff Dua', 'employeeNo': 'SD-002', 'level': 'SD', 'position': 'Tata Usaha', 'kind': 'STAFF', 'status': 'PENDING', 'checkIn': null, 'checkOut': null, 'method': null, 'distanceM': null, 'review': 'NONE'}]},
         '/monitoring/trend' => {'daily': [for (var i = 10; i < 24; i++) {'date': '2026-12-$i', 'onTime': i - 10, 'late': 1}], 'levels': [{'level': 'SD', 'present': 9}]},
+        '/reports/employees/a' => recap,
         _ => <dynamic>[],
       };
 }
+
+final Json recap = {
+      'workdays': 2, 'present': 1, 'late': 1, 'sick': 0, 'leave': 0, 'absent': 1, 'workedMin': 415, 'overtimeMin': 0, 'lateMin': 5, 'attendancePct': 50, 'previous': {'attendancePct': null, 'late': 0},
+      'days': [for (var i = 1; i <= 31; i++) {'date': '2026-12-${'$i'.padLeft(2, '0')}', 'status': i == 1 ? 'LATE' : i == 2 ? 'ABSENT' : 'OFF', 'checkIn': i == 1 ? '07:05' : null, 'checkOut': null}],
+};
 
 Json user(String role, {bool change = false}) => {
       'id': 'u', 'username': 'x', 'role': role, 'mustChangePassword': change, 'mfaEnabled': false, 'permissions': role == 'ADMIN' ? ['attendance.view', 'ai.use', 'employee.view'] : <String>[],
@@ -141,10 +147,7 @@ void main() {
   });
 
   testWidgets('kalender rekap', (t) async {
-    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: SingleChildScrollView(child: RecapView({
-      'workdays': 2, 'present': 1, 'late': 1, 'sick': 0, 'leave': 0, 'absent': 1, 'workedMin': 415, 'overtimeMin': 0, 'lateMin': 5, 'attendancePct': 50, 'previous': {'attendancePct': null, 'late': 0},
-      'days': [for (var i = 1; i <= 31; i++) {'date': '2026-12-${'$i'.padLeft(2, '0')}', 'status': i == 1 ? 'LATE' : i == 2 ? 'ABSENT' : 'OFF', 'checkIn': i == 1 ? '07:05' : null, 'checkOut': null}],
-    })))));
+    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: SingleChildScrollView(child: RecapView(recap))));
     expect(find.text('50% hadir'), findsOneWidget);
     expect(find.text('31'), findsOneWidget);
     expect(t.takeException(), isNull);
