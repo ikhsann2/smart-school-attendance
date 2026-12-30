@@ -147,7 +147,7 @@ void main() {
   });
 
   testWidgets('kalender rekap', (t) async {
-    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: SingleChildScrollView(child: RecapView(recap))));
+    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: SingleChildScrollView(child: RecapView(recap)))));
     expect(find.text('50% hadir'), findsOneWidget);
     expect(find.text('31'), findsOneWidget);
     expect(t.takeException(), isNull);
