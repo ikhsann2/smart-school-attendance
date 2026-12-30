@@ -13,7 +13,8 @@ Color statusColor(String? s) => switch (s) {
       'PRESENT' || 'APPROVED' || 'PAID' => AppColors.success,
       'LATE' || 'NEEDS_FIX' || 'NEEDS_REVIEW' || 'PENDING_APPROVAL' || 'WAITING' => AppColors.warning,
       'LEAVE' => AppColors.primary,
-      'SICK' || 'REJECTED' || 'ABSENT' => AppColors.danger,
+      'SICK' || 'REJECTED' => AppColors.danger,
+      'ABSENT' => AppColors.absent,
       _ => AppColors.neutral,
     };
 const requestLabel = {'PENDING': 'Menunggu', 'APPROVED': 'Disetujui', 'REJECTED': 'Ditolak', 'NEEDS_FIX': 'Perlu perbaikan'};

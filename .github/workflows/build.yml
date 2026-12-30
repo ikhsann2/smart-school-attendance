@@ -60,7 +60,14 @@ jobs:
         working-directory: mobile
       # Kunci tanda tangan disimpan di cache agar pembaruan APK bisa dipasang di atas versi lama.
       - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: android-signing-v1 }
+        with: { path: ~/signing/debug.keystore, key: android-signing-v2 }
+      - name: Siapkan kunci tanda tangan
+        env: { SIGNING_KEYSTORE: "${{ secrets.SIGNING_KEYSTORE }}" }
+        run: |
+          mkdir -p ~/signing
+          if [ -n "$SIGNING_KEYSTORE" ]; then echo "$SIGNING_KEYSTORE" | base64 -d > ~/signing/debug.keystore; fi
+          [ -f ~/signing/debug.keystore ] || keytool -genkeypair -keystore ~/signing/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Smart School Attendance"
+          echo "ANDROID_USER_HOME=$HOME/signing" >> "$GITHUB_ENV"
       - name: Bangun APK
         working-directory: mobile
         env:

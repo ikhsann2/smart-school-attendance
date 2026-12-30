@@ -64,7 +64,7 @@ class _Day extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: plain ? Colors.white : statusColor(s).withValues(alpha: .2),
-          border: Border.all(color: plain ? AppColors.line : statusColor(s), style: s == 'ABSENT' ? BorderStyle.solid : BorderStyle.solid, width: s == 'ABSENT' ? 2 : 1),
+          border: Border.all(color: plain ? AppColors.line : statusColor(s), width: s == 'ABSENT' ? 2 : 1),
           borderRadius: BorderRadius.circular(9),
         ),
         child: Text('$n', style: TextStyle(fontWeight: FontWeight.w600, color: plain ? AppColors.muted : AppColors.text)),

@@ -10,6 +10,8 @@ class AppColors {
   static const success = Color(0xFF16A36A);
   static const warning = Color(0xFFE5A000);
   static const danger = Color(0xFFE5484D);
+  /// Tanpa keterangan; dibedakan dari merah milik status sakit.
+  static const absent = Color(0xFF475467);
   static const line = Color(0xFFDCE8F2);
   static const neutral = Color(0xFF98A2B3);
 }
