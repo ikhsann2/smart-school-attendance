@@ -92,7 +92,8 @@ class _SchoolSceneState extends State<SchoolScene> with SingleTickerProviderStat
         constraints: BoxConstraints(minHeight: widget.height),
         child: Stack(children: [
           Positioned.fill(child: ExcludeSemantics(child: RepaintBoundary(child: ClipRect(child: CustomPaint(painter: _ScenePainter(_c, widget.time.hour + widget.time.minute / 60)))))),
-          if (widget.child != null) widget.child!,
+          SizedBox(height: widget.height, width: double.infinity),
+          ?widget.child,
         ]),
       );
 }
