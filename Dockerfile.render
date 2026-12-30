@@ -1,4 +1,4 @@
-# Versi ringan untuk Render: dashboard web diambil dari rilis GitHub, jadi server tidak perlu memasang Flutter.
+# Versi ringan untuk Render dan Railway: dashboard web diambil dari rilis GitHub, jadi server tidak perlu memasang Flutter.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates unzip && rm -rf /var/lib/apt/lists/*
@@ -11,7 +11,7 @@ RUN mkdir -p public && unzip -q /tmp/web.zip -d public
 
 FROM node:22-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production NODE_OPTIONS=--max-old-space-size=220
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /app ./
 USER node
