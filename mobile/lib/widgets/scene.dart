@@ -110,7 +110,8 @@ class _ScenePainter extends CustomPainter {
 
     // Matahari bergerak dari timur ke barat antara 05.30 dan 18.30; di luar itu bulan.
     final sunUp = hour >= 5.5 && hour < 18.5, p = sunUp ? (hour - 5.5) / 13 : ((hour + 5.5) % 24) / 11;
-    final orb = Offset(w * (.1 + .8 * p), ground - 24 - (h * .62) * math.sin(math.pi * p.clamp(0.0, 1.0)));
+    // Lintasannya di sisi kanan supaya tidak menabrak tulisan di kiri atas.
+    final orb = Offset(w * (.56 + .37 * p), ground - 34 - (h - 96) * math.sin(math.pi * p.clamp(0.0, 1.0)));
     if (sunUp) {
       canvas.drawCircle(orb, 17, Paint()..color = const Color(0xFFFFD25E));
       for (var i = 0; i < 9; i++) {
