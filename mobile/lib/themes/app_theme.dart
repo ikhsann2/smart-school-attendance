@@ -29,12 +29,13 @@ ThemeData buildTheme() {
   final radius = BorderRadius.circular(12);
   return ThemeData(
     colorScheme: scheme,
+    fontFamily: 'PlusJakartaSans',
     scaffoldBackgroundColor: Colors.white,
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.white,
       foregroundColor: AppColors.text,
       surfaceTintColor: Colors.transparent,
-      titleTextStyle: TextStyle(color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w700),
+      titleTextStyle: TextStyle(fontFamily: 'PlusJakartaSans', color: AppColors.text, fontSize: 19, fontWeight: FontWeight.w700),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: const Size(64, 48), shape: RoundedRectangleBorder(borderRadius: radius)),

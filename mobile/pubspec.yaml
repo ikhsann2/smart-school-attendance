@@ -31,3 +31,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    # Plus Jakarta Sans, lisensi SIL Open Font License 1.1
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans_400Regular.ttf
+        - { asset: assets/fonts/PlusJakartaSans_600SemiBold.ttf, weight: 600 }
+        - { asset: assets/fonts/PlusJakartaSans_700Bold.ttf, weight: 700 }
+        - { asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf, weight: 800 }
