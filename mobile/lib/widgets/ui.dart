@@ -48,7 +48,7 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.line)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: AppColors.line)),
         clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: padding,
@@ -63,19 +63,19 @@ class Panel extends StatelessWidget {
       );
 }
 
-/// Muncul halus sekali; diam bila pengguna memilih gerakan minimal.
-class Appear extends StatelessWidget {
-  const Appear({super.key, required this.child, this.index = 0});
+/// Baris baru didorong masuk dari atas, seperti kertas diselipkan ke tumpukan. Hanya untuk data yang benar-benar baru.
+class SlipIn extends StatelessWidget {
+  const SlipIn({super.key, required this.child, this.fresh = true});
   final Widget child;
-  final int index;
+  final bool fresh;
   @override
   Widget build(BuildContext context) {
-    if (reduceMotion(context)) return child;
+    if (!fresh || reduceMotion(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 280 + 50 * index.clamp(0, 6)),
-      curve: Curves.easeOutCubic,
-      builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 14 * (1 - v)), child: c)),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutQuart,
+      builder: (_, v, c) => ClipRect(child: Align(alignment: Alignment.bottomCenter, heightFactor: v, child: ColoredBox(color: Color.lerp(AppColors.sky, Colors.white, v)!, child: c))),
       child: child,
     );
   }

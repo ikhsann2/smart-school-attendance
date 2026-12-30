@@ -137,8 +137,8 @@ class LiveList extends ConsumerWidget {
       if (rows.isEmpty) return const EmptyState('Belum ada yang absen hari ini.', icon: Icons.hourglass_empty);
       return Column(children: [
         for (final r in rows.take(limit))
-          Appear(
-            key: ValueKey('${r['employeeId']}${r['type']}'),
+          SlipIn(
+            key: ValueKey('${r['employeeId']}${r['type']}'), fresh: live.contains(r),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(children: [

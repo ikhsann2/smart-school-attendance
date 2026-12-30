@@ -46,6 +46,8 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 | Unduh slip gaji | Gaji otomatis dengan persetujuan terpisah |
 | Hapus data wajah kapan saja | Asisten tanya jawab, deteksi pola janggal, audit log |
 
+Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMPILAN.md).
+
 ## Teknologi
 
 | Bagian | Yang dipakai |

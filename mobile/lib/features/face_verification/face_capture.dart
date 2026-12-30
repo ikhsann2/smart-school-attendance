@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../themes/app_theme.dart';
+import '../../widgets/scene.dart';
 import '../../widgets/ui.dart';
 
 const faceSteps = {
@@ -38,7 +41,7 @@ class _FaceCaptureState extends State<FaceCapture> with SingleTickerProviderStat
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    reduceMotion(context) ? _scan.stop() : _scan.repeat(reverse: true);
+    reduceMotion(context) ? _scan.stop() : _scan.repeat();
   }
 
   Future<void> _open() async {
@@ -112,7 +115,7 @@ class _FaceCaptureState extends State<FaceCapture> with SingleTickerProviderStat
               child: SizedBox(width: cam.value.previewSize?.height ?? 480, height: cam.value.previewSize?.width ?? 640, child: CameraPreview(cam)),
             ),
           ),
-          AnimatedBuilder(animation: _scan, builder: (_, _) => CustomPaint(painter: _OvalPainter(_scan.value, running || _sending))),
+          CustomPaint(painter: _ChalkPainter(_scan, step: _sending ? widget.steps.length : math.max(0, _step), total: widget.steps.length, kind: running && !_sending ? widget.steps[_step] : null)),
           if (running && !_sending && _count > 0)
             Center(child: Text('$_count', style: const TextStyle(fontSize: 84, fontWeight: FontWeight.w800, color: Colors.white, shadows: [Shadow(blurRadius: 14)]))),
         ]),
@@ -129,13 +132,11 @@ class _FaceCaptureState extends State<FaceCapture> with SingleTickerProviderStat
                 Icon(_sending ? Icons.verified_user_outlined : info.$3, color: AppColors.deep, size: 34),
                 const Gap(),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_sending ? 'Memeriksa wajah' : info.$1, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  Text(_sending ? 'Mencocokkan wajah' : info.$1, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
                   Text(_sending ? 'Tunggu sebentar' : info.$2, style: const TextStyle(color: AppColors.muted)),
                 ])),
               ]),
             ),
-            const Gap(14),
-            LinearProgressIndicator(value: _sending ? null : (running ? (_step + 1) / widget.steps.length : 0), borderRadius: BorderRadius.circular(9), minHeight: 6, color: AppColors.primary, backgroundColor: AppColors.light),
             const Gap(14),
             FilledButton(onPressed: running || _sending ? null : _start, child: Text(running || _sending ? 'Ikuti petunjuk di atas' : 'Mulai')),
           ]),
@@ -145,23 +146,32 @@ class _FaceCaptureState extends State<FaceCapture> with SingleTickerProviderStat
   }
 }
 
-class _OvalPainter extends CustomPainter {
-  _OvalPainter(this.t, this.active);
-  final double t;
-  final bool active;
+/// Bingkai kapur. Tiap gerakan yang selesai menebalkan bagiannya, dan arah berikutnya digambar di kamera.
+class _ChalkPainter extends CustomPainter {
+  _ChalkPainter(this.t, {required this.step, required this.total, required this.kind}) : super(repaint: t);
+  final Animation<double> t;
+  final int step, total;
+  final String? kind;
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width * .68, oval = Rect.fromCenter(center: size.center(Offset(0, -size.height * .02)), width: w, height: (w * 1.32).clamp(0.0, size.height * .86));
-    canvas.drawPath(Path()..fillType = PathFillType.evenOdd..addRect(Offset.zero & size)..addOval(oval), Paint()..color = const Color(0x99102A43));
-    canvas.drawOval(oval, Paint()..style = PaintingStyle.stroke..strokeWidth = 4..color = active ? AppColors.primary : Colors.white);
-    if (!active) return;
-    canvas.save();
-    canvas.clipPath(Path()..addOval(oval));
-    final y = oval.top + oval.height * t;
-    canvas.drawRect(Rect.fromLTWH(oval.left, y - 26, oval.width, 26), Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x0038A7F5), Color(0x9938A7F5)]).createShader(Rect.fromLTWH(oval.left, y - 26, oval.width, 26)));
-    canvas.restore();
+    final w = math.min(size.width * .7, size.height * .62), oval = Rect.fromCenter(center: size.center(Offset(0, -size.height * .02)), width: w, height: w * 1.3);
+    canvas.drawPath(Path()..fillType = PathFillType.evenOdd..addRect(Offset.zero & size)..addOval(oval), Paint()..color = const Color(0x8C17324A));
+    const top = -math.pi / 2;
+    pencil(canvas, arc(oval, top, 2 * math.pi, 40), Colors.white.withValues(alpha: .8), width: 3, seed: 11);
+    if (step > 0) pencil(canvas, arc(oval, top, 2 * math.pi * step / total, 40), const Color(0xFFFFD25E), width: 7, seed: 14);
+    // Dua ayunan lalu jeda, seperti orang menunjuk.
+    final k = t.value < .7 ? math.sin(t.value / .7 * 2 * math.pi).abs() : 0.0;
+    const chalk = Color(0xFFFFF3D0);
+    if (kind == 'TURN_LEFT' || kind == 'TURN_RIGHT') {
+      final s = kind == 'TURN_LEFT' ? -1.0 : 1.0, y = oval.top - 20, x = oval.center.dx + s * (16 + 20 * k);
+      final tip = Offset(x + s * 34, y);
+      pencil(canvas, [Offset(x - s * 34, y + 7), Offset(x, y - 5), tip], chalk, width: 6, seed: 3);
+      pencil(canvas, [tip + Offset(-s * 15, -13), tip, tip + Offset(-s * 13, 14)], chalk, width: 6, seed: 5);
+    } else if (kind == 'SMILE') {
+      pencil(canvas, arc(Rect.fromCenter(center: Offset(oval.center.dx, oval.top - 38), width: 66, height: 34 + 16 * k), .25, math.pi - .5), chalk, width: 6, seed: 8);
+    }
   }
 
   @override
-  bool shouldRepaint(_OvalPainter old) => old.t != t || old.active != active;
+  bool shouldRepaint(_ChalkPainter old) => old.step != step || old.kind != kind;
 }

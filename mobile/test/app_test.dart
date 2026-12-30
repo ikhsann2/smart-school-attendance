@@ -13,6 +13,8 @@ import 'package:smart_school_attendance/main.dart';
 import 'package:smart_school_attendance/providers/providers.dart';
 import 'package:smart_school_attendance/services/api.dart';
 import 'package:smart_school_attendance/themes/app_theme.dart';
+import 'package:smart_school_attendance/widgets/scene.dart';
+import 'package:smart_school_attendance/widgets/stamp.dart';
 
 /// Server tiruan di memori; jawaban meniru bentuk API asli.
 class FakeApi extends Api {
@@ -161,7 +163,7 @@ void main() {
     for (final tab in ['Riwayat', 'Pengajuan', 'Profil']) {
       await t.tapAt(const Offset(200, 40));
       await settle(t);
-      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+      await t.tap(find.descendant(of: find.byType(PencilNav), matching: find.text(tab)));
       await settle(t);
       expect(t.takeException(), isNull);
     }
@@ -188,6 +190,32 @@ void main() {
     await t.tap(find.byTooltip('Open navigation menu').evaluate().isNotEmpty ? find.byTooltip('Open navigation menu') : find.byIcon(Icons.menu));
     await settle(t);
     expect(find.text('Data karyawan'), findsOneWidget);
+  });
+
+  testWidgets('layar sempit dengan huruf besar, siang dan malam, tidak meluap', (t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    for (final hour in [6, 12, 17, 22]) {
+      await t.pumpWidget(MaterialApp(theme: buildTheme(), home: MediaQuery(data: const MediaQueryData(size: Size(360, 740), textScaler: TextScaler.linear(1.3)), child: Scaffold(body: ListView(children: [
+        SchoolScene(time: DateTime(2026, 12, 7, hour, 20)),
+        const TimeCard(title: 'Senin', checkIn: '07:05', checkOut: '14:02', status: 'LATE'),
+        PushButton(label: 'Absen Masuk', icon: Icons.login, onPressed: () {}),
+        const StepPath(2),
+      ])))));
+      await t.pump(const Duration(seconds: 1));
+      expect(t.takeException(), isNull);
+    }
+    expect(find.text('TERLAMBAT'), findsOneWidget);
+  });
+
+  testWidgets('tanpa animasi: cap langsung di posisi akhir dan tidak ada gerakan berjalan', (t) async {
+    await t.pumpWidget(MaterialApp(theme: buildTheme(), home: MediaQuery(data: const MediaQueryData(disableAnimations: true), child: Scaffold(body: Column(children: [
+      SchoolScene(time: DateTime(2026, 12, 7, 8)),
+      StampDrop(builder: (_, stamped) => stamped(StampMark.of('PRESENT'))),
+    ])))));
+    await t.pumpAndSettle();
+    expect(find.text('HADIR'), findsOneWidget);
   });
 
   testWidgets('kalender rekap', (t) async {

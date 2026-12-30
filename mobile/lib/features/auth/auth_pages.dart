@@ -7,6 +7,8 @@ import '../../config/app_config.dart';
 import '../../providers/providers.dart';
 import '../../services/api.dart';
 import '../../themes/app_theme.dart';
+import '../../widgets/scene.dart';
+import '../../widgets/stamp.dart';
 import '../../widgets/ui.dart';
 
 class LoadingPage extends ConsumerWidget {
@@ -28,36 +30,41 @@ class LoadingPage extends ConsumerWidget {
 }
 
 class AuthFrame extends StatelessWidget {
-  const AuthFrame({required this.title, required this.subtitle, required this.child});
+  const AuthFrame({super.key, required this.title, required this.subtitle, required this.child, this.step});
   final String title, subtitle;
+  final int? step;
   final Widget child;
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.light,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+        body: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SchoolScene(
+              time: DateTime.now(), height: 220 + MediaQuery.paddingOf(context).top,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+                  child: Text('Smart School\nAttendance', style: TextStyle(fontSize: 23, height: 1.15, fontWeight: FontWeight.w800, color: skyIsDark(DateTime.now()) ? Colors.white : AppColors.text)),
+                ),
+              ),
+            ),
+            Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Appear(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [
-                      Container(width: 44, height: 44, decoration: BoxDecoration(color: AppColors.deep, borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.how_to_reg, color: Colors.white)),
-                      const Gap(),
-                      const Expanded(child: Text('Smart School\nAttendance', style: TextStyle(fontWeight: FontWeight.w700, height: 1.15))),
-                    ]),
-                    const Gap(28),
-                    Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-                    const Gap(6),
+                    if (step != null) ...[StepPath(step!), const Gap(18)],
+                    Text(title, style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800)),
+                    const Gap(4),
                     Text(subtitle, style: const TextStyle(color: AppColors.muted)),
                     const Gap(20),
-                    Panel(child: child),
+                    child,
                   ]),
                 ),
               ),
             ),
-          ),
+          ]),
         ),
       );
 }
