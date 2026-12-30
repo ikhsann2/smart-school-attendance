@@ -32,6 +32,8 @@ Unduh dari halaman Releases di ponsel, lalu izinkan pemasangan dari browser. Saa
 
 Agar alamat server terisi otomatis: di GitHub buka **Settings > Secrets and variables > Actions > Variables**, buat `API_URL` berisi alamat server, lalu jalankan ulang workflow.
 
+Kunci tanda tangan APK disimpan di cache GitHub, yang bisa terhapus bila lama tidak ada build. Kalau itu terjadi, versi lama harus dihapus dari ponsel sebelum memasang versi baru. Sebelum dipakai resmi, buat keystore tetap (alias `androiddebugkey`, kata sandi `android`) dan simpan isinya dalam base64 sebagai secret `SIGNING_KEYSTORE`.
+
 ## 3. Urutan pengaturan awal
 
 1. Super Admin: buat sekolah, lalu akun admin dan kepala sekolah.

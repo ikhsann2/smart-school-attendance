@@ -13,6 +13,8 @@ Tes backend memakai PostgreSQL asli:
 
 Alur absensi pada tes memakai pembaca wajah tiruan. Model wajah asli diuji terpisah dengan beberapa foto contoh.
 
+Aplikasi Flutter diuji dengan tes tampilan, lalu versi webnya dijalankan bersama server asli dan data contoh untuk memeriksa layar admin dan karyawan. APK diperiksa isi, izin, dan tanda tangannya, tetapi belum dijalankan di ponsel.
+
 ## Belum diuji
 
 - Akurasi wajah (FAR, FRR) dan bias pada karyawan nyata

@@ -15,6 +15,12 @@ Aplikasi absensi, pemantauan, dan penggajian karyawan untuk TK, SD, dan SMP dala
 
 </div>
 
+<div align="center">
+<img src="docs/gambar/dashboard.png" width="58%" alt="Dashboard admin dengan persentase kehadiran dan grafik 14 hari"> <img src="docs/gambar/karyawan.png" width="38%" alt="Beranda karyawan dan kalender absensi">
+
+<sub>Nama dan angka pada gambar adalah data contoh.</sub>
+</div>
+
 ## Apa masalah yang diselesaikan?
 
 Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan gaji rawan salah. Di sini karyawan absen dari ponsel, sistem memastikan **orangnya benar** dan **tempatnya benar**, lalu datanya mengalir sendiri sampai ke slip gaji.
@@ -25,6 +31,8 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 2. 🙂 **Pastikan orangnya.** Kamera meminta gerakan acak, misalnya menoleh lalu tersenyum, supaya foto cetak tidak bisa dipakai.
 3. ⚡ **Langsung tercatat.** Nama muncul di layar admin saat itu juga.
 4. 📊 **Akhir bulan tinggal unduh.** Rekap PDF dan Excel siap, gaji terhitung, dan menunggu persetujuan kepala sekolah.
+
+<div align="center"><img src="docs/gambar/qr.png" width="80%" alt="QR Code yang berganti tiap 5 detik di samping daftar hadir"></div>
 
 ## Fitur
 
