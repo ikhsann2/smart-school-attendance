@@ -98,5 +98,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: apk }
-      - run: gh release create "build-$GITHUB_RUN_NUMBER" smart-school-attendance.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Smart School Attendance build $GITHUB_RUN_NUMBER" --notes "Unduh smart-school-attendance.apk lalu buka di ponsel Android (minimal Android 7)."
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: web }
+      - run: cd web && zip -qr ../dashboard-web.zip .
+      - run: gh release create "build-$GITHUB_RUN_NUMBER" smart-school-attendance.apk dashboard-web.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Smart School Attendance build $GITHUB_RUN_NUMBER" --notes "Unduh smart-school-attendance.apk lalu buka di ponsel Android (minimal Android 7)."
         env: { GH_TOKEN: "${{ github.token }}" }
