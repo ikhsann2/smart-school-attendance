@@ -89,7 +89,6 @@ jobs:
 
   emulator:
     name: Uji di emulator Android
-    permissions: { contents: write }
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -158,10 +157,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: hasil-emulator, path: hasil }
-      - if: always()
-        run: |
-          cd hasil && git init -q -b hasil-uji && git add -A && git -c user.name=uji -c user.email=uji@example.com commit -qm hasil
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-uji
 
   docker:
     name: Server dan dashboard web
