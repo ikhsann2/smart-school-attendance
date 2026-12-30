@@ -109,7 +109,9 @@ class _Today extends StatelessWidget {
     final rec = d['record'] == null ? null : asJson(d['record']), sched = d['schedule'] == null ? null : asJson(d['schedule']);
     final hasIn = rec?['checkIn'] != null, hasOut = rec?['checkOut'] != null, face = d['faceStatus'] as String?;
     final Widget action;
-    if (face != 'APPROVED') {
+    if (d['approval'] == 'PENDING' && face != null) {
+      action = const Row(children: [Icon(Icons.hourglass_top, color: Colors.white), Gap(), Expanded(child: Text('Pendaftaran terkirim. Anda bisa absen setelah admin menyetujui.', style: TextStyle(color: Colors.white)))]);
+    } else if (face != 'APPROVED') {
       action = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(face == 'PENDING' ? 'Pendaftaran wajah sedang diperiksa admin.' : face == 'REJECTED' ? 'Pendaftaran wajah ditolak. Silakan ulangi.' : 'Daftarkan wajah dulu untuk mulai absen.', style: const TextStyle(color: Colors.white)),
         if (face != 'PENDING') ...[const Gap(), FilledButton(style: _white, onPressed: () => context.go('/enroll'), child: const Text('Daftar wajah'))],

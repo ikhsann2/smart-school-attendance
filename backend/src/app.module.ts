@@ -19,6 +19,7 @@ import { NotificationController, NotificationService } from './modules/notificat
 import { OrganizationController } from './modules/organization/organization';
 import { PayrollController } from './modules/payroll/payroll';
 import { RecapService } from './modules/reports/recap';
+import { RegistrationController, RegisterController } from './modules/employees/registration';
 import { ReportsController } from './modules/reports/reports';
 import { SchedulesController } from './modules/schedules/schedules';
 import { RealtimeGateway } from './websocket/realtime.gateway';
@@ -28,7 +29,7 @@ import { RealtimeGateway } from './websocket/realtime.gateway';
 class SessionThrottlerGuard extends ThrottlerGuard {
   protected async getTracker(req: { ip: string; path: string; headers: Record<string, string | undefined> }) {
     const a = req.headers.authorization;
-    return a && !/\/auth\/(login|refresh)\/?$/i.test(req.path) ? sha256(a) : req.ip;
+    return a && !/\/auth\/(login|refresh|register)(\/|$)/i.test(req.path) ? sha256(a) : req.ip;
   }
 }
 
@@ -51,7 +52,7 @@ class HealthController {
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 240 }]),
   ],
   controllers: [
-    HealthController, AuthController, OrganizationController, EmployeesController, FaceController, SchedulesController, AttendanceController,
+    HealthController, AuthController, OrganizationController, EmployeesController, RegisterController, RegistrationController, FaceController, SchedulesController, AttendanceController,
     LeaveController, ReportsController, PayrollController, AiController, NotificationController, AuditController,
   ],
   providers: [

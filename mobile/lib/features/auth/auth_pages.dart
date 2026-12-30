@@ -27,8 +27,8 @@ class LoadingPage extends ConsumerWidget {
   }
 }
 
-class _Frame extends StatelessWidget {
-  const _Frame({required this.title, required this.subtitle, required this.child});
+class AuthFrame extends StatelessWidget {
+  const AuthFrame({required this.title, required this.subtitle, required this.child});
   final String title, subtitle;
   final Widget child;
   @override
@@ -95,7 +95,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) => _Frame(
+  Widget build(BuildContext context) => AuthFrame(
         title: 'Masuk',
         subtitle: 'Gunakan ID karyawan atau ID admin dari sekolah Anda.',
         child: Form(
@@ -128,6 +128,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ],
               const Gap(18),
               BusyButton(label: 'Masuk', onPressed: _submit),
+              const Gap(10),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final server = AppConfig.normalizeServer(_server.text);
+                  if (server == null) return toast(context, 'Isi alamat server dulu', error: true);
+                  await ref.read(apiProvider).setServer(server);
+                  if (context.mounted) context.go('/register');
+                },
+                icon: const Icon(Icons.person_add_alt), label: const Text('Daftar akun karyawan'),
+              ),
               if (!_editServer) TextButton(onPressed: () => setState(() => _editServer = true), child: const Text('Ganti alamat server')),
             ]),
           ),
@@ -162,7 +172,7 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
   }
 
   @override
-  Widget build(BuildContext context) => _Frame(
+  Widget build(BuildContext context) => AuthFrame(
         title: 'Ganti kata sandi',
         subtitle: 'Buat kata sandi baru, minimal 10 karakter.',
         child: Form(

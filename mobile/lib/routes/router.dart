@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/admin/admin_shell.dart';
 import '../features/attendance/attend_page.dart';
 import '../features/auth/auth_pages.dart';
+import '../features/auth/register_page.dart';
 import '../features/dashboard/employee_shell.dart';
 import '../features/face_verification/enroll_page.dart';
 import '../features/profile/notifications_page.dart';
@@ -37,10 +38,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (state.isLoading && !state.hasValue) return at == '/loading' ? null : '/loading';
       if (state.hasError) return at == '/loading' ? null : '/loading';
       final me = state.valueOrNull;
-      if (me == null) return at == '/login' ? null : '/login';
+      if (me == null) return at == '/login' || at == '/register' ? null : '/login';
       if (me.mustChangePassword) return at == '/password' ? null : '/password';
       final home = me.isAdmin ? '/admin' : '/home';
-      if (at == '/' || at == '/loading' || at == '/login') return home;
+      if (at == '/' || at == '/loading' || at == '/login' || at == '/register') {
+        // Pendaftar baru langsung diarahkan merekam wajah.
+        final e = me.employee;
+        return e != null && e['approval'] == 'PENDING' && e['faceStatus'] == null ? '/enroll' : home;
+      }
       if (at.startsWith('/admin') && !me.isAdmin) return home;
       if ((at == '/home' || at.startsWith('/attend') || at == '/enroll') && me.isAdmin) return home;
       return null;
@@ -49,6 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       page('/', (_) => const LoadingPage()),
       page('/loading', (_) => const LoadingPage()),
       page('/login', (_) => const LoginPage()),
+      page('/register', (_) => const RegisterPage()),
       page('/password', (_) => const ChangePasswordPage()),
       page('/home', (_) => const EmployeeShell()),
       page('/attend/:type/:method', (s) => AttendPage(type: s.pathParameters['type']!, method: s.pathParameters['method']!)),

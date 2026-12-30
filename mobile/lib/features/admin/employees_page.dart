@@ -48,6 +48,7 @@ class _EmployeesPageState extends ConsumerState<EmployeesPage> {
     return AdminPage(
       actions: [if (manage) FilledButton.icon(onPressed: () => showForm<void>(context, 'Tambah karyawan', const EmployeeForm()), icon: const Icon(Icons.person_add_alt), label: const Text('Tambah karyawan'))],
       children: [
+        if (manage) ...[const _SchoolCode(), const _Registrations()],
         if (manage)
           Fetch(withSchool(ref, '/faces/pending'), lines: 1, builder: (_, d) {
             final l = asList(d);
@@ -100,6 +101,72 @@ class _EmployeesPageState extends ConsumerState<EmployeesPage> {
   }
 
   Future<void> _review(String id, bool ok) => run(context, ref, () => ref.read(apiProvider).post('/faces/$id/review', {'approve': ok}), ok: ok ? 'Wajah disetujui' : 'Wajah ditolak');
+}
+
+/// Kode yang dibagikan ke karyawan agar bisa mendaftar sendiri.
+class _SchoolCode extends ConsumerWidget {
+  const _SchoolCode();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final school = activeSchool(ref);
+    if (school == null) return const Padding(padding: EdgeInsets.only(bottom: 14), child: Text('Pilih satu sekolah di bagian atas untuk melihat kode pendaftarannya.', style: TextStyle(color: AppColors.muted)));
+    Future<void> set(bool on, String ok) => run(context, ref, () => ref.read(apiProvider).post('/schools/$school/registration-code', {'enabled': on}), ok: ok);
+    return Fetch('/reference', lines: 1, builder: (_, d) {
+      final code = asList(asJson(d)['schools']).where((s) => s['id'] == school).map((s) => s['registrationCode'] as String?).firstOrNull;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Panel(
+          title: 'Kode pendaftaran sekolah',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(code == null ? 'Pendaftaran sendiri sedang ditutup.' : 'Bagikan hanya ke karyawan. Mereka memilih "Daftar akun karyawan" di aplikasi lalu memasukkan kode ini.', style: const TextStyle(color: AppColors.muted)),
+            const Gap(10),
+            if (code != null) SelectableText(code, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 4)),
+            const Gap(10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              if (code == null) FilledButton(onPressed: () => set(true, 'Pendaftaran dibuka'), child: const Text('Buka pendaftaran')),
+              if (code != null) ...[
+                FilledButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: code)); toast(context, 'Kode disalin'); }, icon: const Icon(Icons.copy), label: const Text('Salin')),
+                OutlinedButton(onPressed: () => set(true, 'Kode diganti, kode lama tidak berlaku'), child: const Text('Ganti kode')),
+                OutlinedButton(onPressed: () => set(false, 'Pendaftaran ditutup'), child: const Text('Tutup')),
+              ],
+            ]),
+          ]),
+        ),
+      );
+    });
+  }
+}
+
+class _Registrations extends ConsumerWidget {
+  const _Registrations();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Fetch(withSchool(ref, '/registrations'), lines: 1, builder: (_, d) {
+        final l = asList(d);
+        if (l.isEmpty) return const SizedBox.shrink();
+        Future<void> decide(Json r, bool ok) => run(context, ref, () => ref.read(apiProvider).post('/registrations/${r['id']}/decide', {'approve': ok}), ok: ok ? 'Akun dan wajah aktif' : 'Pendaftaran ditolak');
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Panel(
+            color: AppColors.light, title: 'Pendaftaran akun menunggu',
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Pastikan orangnya benar, misalnya dengan bertemu langsung, sebelum menyetujui.', style: TextStyle(color: AppColors.muted)),
+              for (final r in l) ...[
+                const Gap(14),
+                Text('${r['fullName']} (${r['employeeNo']})', style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('${asJson(r['position'])['name']}${r['className'] != null ? ' ${r['className']}' : ''}, ${asJson(r['school'])['name']}, ${r['phone'] ?? '-'}'),
+                const Gap(8),
+                Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  if (r['face'] != null) FilledButton(onPressed: () => decide(r, true), child: const Text('Setujui')) else const Pill('Belum rekam wajah', AppColors.neutral),
+                  OutlinedButton(
+                    onPressed: () async { if (await confirm(context, 'Tolak pendaftaran?', 'Akun dan data wajah ${r['fullName']} dihapus.', 'Tolak', danger: true)) await decide(r, false); },
+                    child: const Text('Tolak'),
+                  ),
+                ]),
+              ],
+            ]),
+          ),
+        );
+      });
 }
 
 class _Actions extends ConsumerWidget {

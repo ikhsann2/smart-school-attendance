@@ -48,6 +48,10 @@ export class AuthService {
       if (!used.count) throw new UnauthorizedException('Kode verifikasi sudah dipakai');
     }
     await this.db.user.update({ where: { id: u.id }, data: { failedLogins: 0, lockedUntil: null } });
+    return this.open(u);
+  }
+  /** Membuka sesi baru untuk akun yang identitasnya sudah dipastikan. */
+  async open(u: Pick<User, 'id' | 'username' | 'schoolId'>) {
     const secret = randomToken();
     const s = await this.db.userSession.create({ data: { userId: u.id, tokenHash: sha256(secret), expiresAt: new Date(Date.now() + 30 * DAY) } });
     await this.audit.log(u, 'LOGIN', 'user', u.id, u.schoolId);
@@ -113,7 +117,7 @@ export class AuthController {
       school: u.school && { id: u.school.id, name: u.school.name, level: u.school.level.code, timezone: u.school.timezone },
       employee: u.employee && {
         id: u.employee.id, employeeNo: u.employee.employeeNo, fullName: u.employee.fullName, position: u.employee.position.name,
-        className: u.employee.className, phone: u.employee.phone, email: u.employee.email, faceStatus: u.employee.face?.status ?? null,
+        className: u.employee.className, phone: u.employee.phone, email: u.employee.email, faceStatus: u.employee.face?.status ?? null, approval: u.employee.approval,
       },
     };
   }

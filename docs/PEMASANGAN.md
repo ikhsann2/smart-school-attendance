@@ -49,8 +49,8 @@ Kunci tanda tangan APK disimpan di cache GitHub, yang bisa terhapus bila lama ti
 1. Super Admin: buat sekolah, lalu akun admin dan kepala sekolah.
 2. Aktifkan verifikasi dua langkah di Pengaturan.
 3. Admin: tambah titik GPS (berdiri di sekolah, tekan "Pakai lokasi saya sekarang"), pilih metode, buat jadwal.
-4. Admin: tambah karyawan dan berikan kata sandi awalnya.
-5. Karyawan: masuk, ganti kata sandi, daftar wajah. Admin menyetujui setelah memastikan orangnya.
+4. Admin: bagikan kode pendaftaran dari menu Data karyawan. Karyawan mendaftar sendiri di aplikasi dan merekam wajah.
+5. Admin: setujui pendaftar setelah memastikan orangnya. Admin juga tetap bisa menambah karyawan sendiri.
 
 ## Cadangan database
 

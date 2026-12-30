@@ -65,6 +65,12 @@ class Api {
     return true;
   }
 
+  /// Tanpa login: memeriksa kode sekolah dan mengambil pilihan jabatan.
+  Future<Map<String, dynamic>> registerInfo(String code) async => Map<String, dynamic>.from((await _raw('GET', '/auth/register?code=${Uri.encodeQueryComponent(code)}')).data as Map);
+
+  /// Membuat akun karyawan dan langsung membuka sesinya, untuk lanjut merekam wajah.
+  Future<void> register(Map<String, dynamic> body) async => _save(Map<String, dynamic>.from((await _raw('POST', '/auth/register', data: body)).data as Map));
+
   Future<void> logout() async {
     try {
       await post('/auth/logout');
@@ -99,7 +105,7 @@ class Api {
       return await _dio.request<dynamic>(
         '$server/api$path',
         data: data,
-        options: Options(method: method, responseType: type, headers: {if (_access != null && !path.startsWith('/auth/login') && !path.startsWith('/auth/refresh')) 'Authorization': 'Bearer $_access'}),
+        options: Options(method: method, responseType: type, headers: {if (_access != null && !path.startsWith('/auth/login') && !path.startsWith('/auth/refresh') && !path.startsWith('/auth/register')) 'Authorization': 'Bearer $_access'}),
       );
     } on DioException catch (e) {
       final body = e.response?.data;

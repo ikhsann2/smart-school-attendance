@@ -85,12 +85,12 @@ export class AiController {
   /** Rekomendasi tindak lanjut; tidak ada keputusan yang dijalankan otomatis. */
   @Get('recommendations') @Perm('ai.use') async recommendations(@Me() me: AuthUser, @Query() q: SchoolQuery) {
     const schoolId = scopeSchool(me, q.schoolId);
-    const [sick, leave, review, corr, face] = await Promise.all([
+    const [sick, leave, review, corr, face, reg] = await Promise.all([
       this.db.leaveRequest.count({ where: { schoolId, status: 'PENDING', type: 'SICK' } }), this.db.leaveRequest.count({ where: { schoolId, status: 'PENDING', type: 'LEAVE' } }),
       this.db.attendanceRecord.count({ where: { schoolId, review: 'NEEDS_REVIEW' } }), this.db.attendanceCorrection.count({ where: { schoolId, status: 'PENDING' } }),
-      this.db.employeeFace.count({ where: { status: 'PENDING', employee: { schoolId } } }),
+      this.db.employeeFace.count({ where: { status: 'PENDING', employee: { schoolId, approval: 'APPROVED' } } }), this.db.employee.count({ where: { schoolId, approval: 'PENDING', deletedAt: null } }),
     ]);
-    return [[sick, 'pengajuan sakit belum diperiksa', 'sick'], [leave, 'pengajuan izin belum diperiksa', 'leave'], [review, 'absensi perlu diverifikasi', 'review'], [corr, 'koreksi absensi menunggu', 'correction'], [face, 'pendaftaran wajah menunggu', 'face']]
+    return [[sick, 'pengajuan sakit belum diperiksa', 'sick'], [leave, 'pengajuan izin belum diperiksa', 'leave'], [review, 'absensi perlu diverifikasi', 'review'], [corr, 'koreksi absensi menunggu', 'correction'], [face, 'pendaftaran wajah menunggu', 'face'], [reg, 'pendaftaran akun menunggu', 'face']]
       .filter(([n]) => n).map(([n, text, target]) => ({ text: `${n} ${text}`, target }));
   }
 }
@@ -110,7 +110,7 @@ export class ReminderJob {
     try {
       for (const school of await this.db.school.findMany({ where: { active: true, deletedAt: null } })) {
         const date = localDate(now, school.timezone), scheds = await this.db.workSchedule.findMany({ where: { schoolId: school.id } });
-        const emps = await this.db.employee.findMany({ where: { schoolId: school.id, active: true, deletedAt: null }, include: { records: { where: { date: dbDate(date) } }, leaves: { where: { status: 'APPROVED', startTime: null, startDate: { lte: dbDate(date) }, endDate: { gte: dbDate(date) } } } } });
+        const emps = await this.db.employee.findMany({ where: { schoolId: school.id, active: true, deletedAt: null, approval: 'APPROVED' }, include: { records: { where: { date: dbDate(date) } }, leaves: { where: { status: 'APPROVED', startTime: null, startDate: { lte: dbDate(date) }, endDate: { gte: dbDate(date) } } } } });
         for (const e of emps) {
           const s = resolveSchedule(scheds, e, date);
           if (!s || s.isHoliday || e.leaves.length) continue;

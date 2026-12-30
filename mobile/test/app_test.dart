@@ -54,6 +54,19 @@ Json user(String role, {bool change = false}) => {
       'employee': role == 'EMPLOYEE' ? {'id': 'a', 'employeeNo': 'SD-001', 'fullName': 'Siti Aminah', 'position': 'Guru', 'faceStatus': 'APPROVED'} : null,
     };
 
+class RegisterApi extends FakeApi {
+  Json? current;
+  Map<String, dynamic>? body;
+  @override
+  bool get hasSession => current != null;
+  @override
+  Future<Map<String, dynamic>> registerInfo(String code) async => code == 'KODE2345' ? {'school': 'SD Uji', 'level': 'SD', 'positions': [{'id': 'p1', 'name': 'Guru'}]} : throw ApiException('Kode sekolah salah atau pendaftaran sedang ditutup', 404);
+  @override
+  Future<void> register(Map<String, dynamic> b) async { body = b; current = user('EMPLOYEE')..['employee'] = {...asJson(user('EMPLOYEE')['employee']), 'faceStatus': null, 'approval': 'PENDING'}; }
+  @override
+  Future<dynamic> get(String path) async => path == '/auth/me' ? current : super.get(path);
+}
+
 Future<void> settle(WidgetTester t) async {
   for (var i = 0; i < 12; i++) {
     await t.pump(const Duration(milliseconds: 150));
@@ -98,6 +111,37 @@ void main() {
     await t.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await settle(t);
     expect(find.text('ID atau kata sandi salah'), findsOneWidget);
+  });
+
+  testWidgets('daftar akun: kode sekolah, data diri, lalu rekam wajah', (t) async {
+    t.view.physicalSize = const Size(400, 1400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final api = RegisterApi()..server = 'https://absen.sekolah.id';
+    await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const SmartSchoolApp()));
+    await settle(t);
+    await t.tap(find.text('Daftar akun karyawan'));
+    await settle(t);
+    await t.enterText(find.byType(TextFormField), 'SALAH');
+    await t.tap(find.text('Lanjut'));
+    await settle(t);
+    expect(find.textContaining('Kode sekolah salah'), findsOneWidget);
+    await t.enterText(find.byType(TextFormField), 'KODE2345');
+    await t.tap(find.text('Lanjut'));
+    await settle(t);
+    expect(find.text('SD Uji'), findsOneWidget);
+    for (final f in {'Nama lengkap': 'Guru Baru', 'ID karyawan atau NIP': 'SD-900', 'Nomor telepon': '081234567890', 'Buat kata sandi': 'kata-sandi-uji', 'Ulangi kata sandi': 'kata-sandi-uji'}.entries) {
+      await t.enterText(find.widgetWithText(TextFormField, f.key), f.value);
+    }
+    await t.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Jabatan'));
+    await settle(t);
+    await t.tap(find.text('Guru').last);
+    await settle(t);
+    await t.tap(find.text('Lanjut rekam wajah'));
+    await settle(t);
+    expect(api.body?['employeeNo'], 'SD-900');
+    expect(api.body?['positionId'], 'p1');
+    expect(find.text('Persetujuan data wajah'), findsOneWidget);
   });
 
   testWidgets('kata sandi awal wajib diganti', (t) async {
