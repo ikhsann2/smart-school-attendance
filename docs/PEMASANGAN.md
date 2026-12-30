@@ -1,0 +1,50 @@
+# Panduan pemasangan
+
+Semua dikerjakan lewat browser. Tidak perlu memasang Flutter, Android Studio, atau Android SDK.
+
+## 1. Server
+
+### Pilihan A: Render (paling mudah)
+
+1. Buat akun di https://render.com dan hubungkan GitHub.
+2. **New > Blueprint**, pilih repo ini. File `render.yaml` mengatur semuanya.
+3. Saat diminta `SEED_ADMIN_PASSWORD`, isi kata sandi awal Super Admin. ID-nya `superadmin`.
+4. Tunggu selesai, lalu salin alamatnya, misalnya `https://smart-school-attendance.onrender.com`.
+
+Batas paket gratis Render: server tidur setelah 15 menit tanpa pengunjung, memori hanya 512 MB, dan **database gratis kedaluwarsa setelah 30 hari**. Cocok untuk mencoba, bukan untuk pemakaian sekolah sehari-hari.
+
+### Pilihan B: Server sendiri (VPS)
+
+```bash
+git clone https://github.com/ikhsann2/smart-school-attendance && cd smart-school-attendance
+printf 'POSTGRES_PASSWORD=%s\nJWT_SECRET=%s\nDATA_KEY=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
+docker compose up -d --build
+docker compose logs app | grep "Super Admin"
+```
+
+Aplikasi Android hanya menerima alamat `https://`, jadi pasang reverse proxy dengan sertifikat (misalnya Caddy) di depan port 3000.
+
+**Simpan salinan `DATA_KEY`.** Bila hilang, data wajah dan lampiran tidak bisa dibuka lagi.
+
+## 2. APK
+
+Unduh dari halaman Releases di ponsel, lalu izinkan pemasangan dari browser. Saat masuk pertama kali, isi alamat server.
+
+Agar alamat server terisi otomatis: di GitHub buka **Settings > Secrets and variables > Actions > Variables**, buat `API_URL` berisi alamat server, lalu jalankan ulang workflow.
+
+## 3. Urutan pengaturan awal
+
+1. Super Admin: buat sekolah, lalu akun admin dan kepala sekolah.
+2. Aktifkan verifikasi dua langkah di Pengaturan.
+3. Admin: tambah titik GPS (berdiri di sekolah, tekan "Pakai lokasi saya sekarang"), pilih metode, buat jadwal.
+4. Admin: tambah karyawan dan berikan kata sandi awalnya.
+5. Karyawan: masuk, ganti kata sandi, daftar wajah. Admin menyetujui setelah memastikan orangnya.
+
+## Cadangan database
+
+```bash
+docker compose exec -T db pg_dump -U app -Fc app > cadangan-$(date +%F).dump
+docker compose exec -T db pg_restore -U app -d app --clean < cadangan-2026-12-30.dump
+```
+
+Dokumentasi API ada di `/api/docs` pada alamat server.
