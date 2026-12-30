@@ -176,6 +176,8 @@ model Employee {
   user         User      @relation(fields: [userId], references: [id])
   schoolId     String    @map("school_id") @db.Uuid
   school       School    @relation(fields: [schoolId], references: [id])
+  /// Nomor urut otomatis; dasar dari employeeNo.
+  seq          Int       @unique @default(autoincrement())
   employeeNo   String    @unique @map("employee_no")
   fullName     String    @map("full_name")
   nip          String?

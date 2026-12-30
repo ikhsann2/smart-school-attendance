@@ -69,7 +69,12 @@ class Api {
   Future<Map<String, dynamic>> registerInfo(String code) async => Map<String, dynamic>.from((await _raw('GET', '/auth/register?code=${Uri.encodeQueryComponent(code)}')).data as Map);
 
   /// Membuat akun karyawan dan langsung membuka sesinya, untuk lanjut merekam wajah.
-  Future<void> register(Map<String, dynamic> body) async => _save(Map<String, dynamic>.from((await _raw('POST', '/auth/register', data: body)).data as Map));
+  /// Mengembalikan ID karyawan yang dibuat server.
+  Future<String> register(Map<String, dynamic> body) async {
+    final r = Map<String, dynamic>.from((await _raw('POST', '/auth/register', data: body)).data as Map);
+    await _save(r);
+    return r['employeeNo'] as String;
+  }
 
   Future<void> logout() async {
     try {

@@ -10,10 +10,10 @@ import '../../themes/app_theme.dart';
 import '../../widgets/scene.dart';
 import '../../widgets/stamp.dart';
 import '../../widgets/ui.dart';
+import '../leave/leave_page.dart';
 
 class HomePage extends ConsumerWidget {
-  const HomePage({super.key, required this.onTab});
-  final ValueChanged<int> onTab;
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,11 +29,7 @@ class HomePage extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => onTab(2), icon: const Icon(Icons.medical_services_outlined), label: const Text('Sakit'))),
-              const Gap(),
-              Expanded(child: OutlinedButton.icon(onPressed: () => onTab(2), icon: const Icon(Icons.event_note_outlined), label: const Text('Izin'))),
-            ]),
+            const LeaveButtons(),
             const Gap(26),
             const Text('Jadwal minggu ini', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             const Gap(6),

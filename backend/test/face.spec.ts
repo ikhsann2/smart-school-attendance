@@ -16,6 +16,11 @@ it('orang yang sama cocok, orang berbeda ditolak', async () => {
   expect(bestDistance(a2.descriptor, [a.descriptor])).toBeLessThan(matchThreshold());
   expect(bestDistance(b.descriptor, [a.descriptor])).toBeGreaterThan(matchThreshold());
 });
+it('wajah yang dekat dan memenuhi foto tetap terbaca', async () => {
+  const far = await engine.read(await crop('sample3.jpg', 485, 270, 400));
+  const near = await engine.read(await crop('sample3.jpg', 555, 330, 260));
+  expect(bestDistance(near.descriptor, [far.descriptor])).toBeLessThan(matchThreshold());
+});
 it('foto gelap dan foto tanpa wajah ditolak', async () => {
   const solid = (v: number) => sharp({ create: { width: 400, height: 400, channels: 3, background: { r: v, g: v, b: v } } }).jpeg().toBuffer();
   await expect(engine.read(await solid(5))).rejects.toThrow('gelap');

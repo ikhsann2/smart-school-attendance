@@ -34,7 +34,7 @@ GPS dan QR hanya membuktikan *tempat*. Wajah membuktikan *orang*. Keduanya selal
 ### 4.1 Daftar (wajib, sekali)
 
 1. Karyawan memilih **Daftar akun karyawan** dan memasukkan **kode sekolah** dari admin.
-2. Mengisi nama, ID karyawan atau NIP, jabatan, telepon, dan kata sandi.
+2. Mengisi nama, jabatan, telepon, dan kata sandi. Sistem membuat ID karyawan (misalnya SD-0007) yang dipakai untuk masuk.
 3. Membaca dan menyetujui pemrosesan data wajah.
 4. Merekam wajah: lurus, toleh kiri, toleh kanan, senyum.
 5. Status menjadi **menunggu persetujuan**. Karyawan sudah bisa masuk, tetapi belum bisa absen.
@@ -72,7 +72,7 @@ Pengajuan sakit dan izin dengan foto bukti, koreksi bila lupa absen, kalender bu
 | F4 | Absen GPS + wajah | Di luar radius atau wajah orang lain ditolak |
 | F5 | Absen QR + wajah | QR berganti 5 detik, sekali pakai per karyawan, terikat sekolah dan jenis absen |
 | F6 | Jam kerja | Pulang lewat jadwal dicatat terpisah, bukan lembur otomatis |
-| F7 | Izin dan sakit | Lampiran diperiksa isinya; keputusan bercatatan |
+| F7 | Izin dan sakit | Lampiran diperiksa isinya; keputusan bercatatan. Ditutup untuk hari yang sudah diabsen, di aplikasi dan di server |
 | F8 | Pemantauan langsung | Absen baru muncul di layar admin tanpa muat ulang |
 | F9 | Rekap dan gaji | PDF dan Excel; gaji yang disetujui tidak berubah |
 | F10 | Isolasi sekolah | Admin tidak bisa membaca data sekolah lain |

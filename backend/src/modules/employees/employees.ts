@@ -9,11 +9,13 @@ import { SchoolQuery } from '../../common/dto';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../audit/audit';
 import { hashPassword } from '../auth/auth';
+import { nextEmployeeNo } from './employee-no';
 
 export const EMPLOYMENT = ['TETAP', 'KONTRAK', 'HONORER', 'MAGANG'];
 class EmployeeDto {
   @IsUUID() schoolId: string;
-  @Matches(/^[A-Za-z0-9.-]{3,30}$/, { message: 'ID karyawan: 3-30 huruf, angka, titik, atau strip' }) employeeNo: string;
+  /** Diabaikan: ID dibuat sistem. Dibiarkan agar aplikasi versi lama tidak gagal. */
+  @IsOptional() @IsString() @MaxLength(30) employeeNo?: string;
   @IsString() @MinLength(3) @MaxLength(120) fullName: string;
   @IsUUID() positionId: string;
   @IsOptional() @IsUUID() departmentId?: string;
@@ -55,18 +57,17 @@ export class EmployeesController {
 
   @Post() @Perm('employee.manage') async create(@Me() me: AuthUser, @Body() d: EmployeeDto) {
     assertSchool(me, d.schoolId);
-    const username = d.employeeNo.toLowerCase();
-    if (await this.db.user.findUnique({ where: { username } })) throw new BadRequestException('ID karyawan sudah dipakai');
     const temporaryPassword = randomToken(9);
     const passwordHash = await hashPassword(temporaryPassword);
     const e = await this.db.$transaction(async (tx) => {
-      const user = await tx.user.create({ data: { username, passwordHash, role: 'EMPLOYEE', schoolId: d.schoolId } });
+      const id = await nextEmployeeNo(tx, d.schoolId);
+      const user = await tx.user.create({ data: { username: id.username, passwordHash, role: 'EMPLOYEE', schoolId: d.schoolId } });
       return tx.employee.create({
-        data: { ...d, userId: user.id, payrollSetting: { create: {} }, assignments: { create: { schoolId: d.schoolId, positionId: d.positionId, className: d.className } } }, include,
+        data: { ...d, seq: id.seq, employeeNo: id.employeeNo, userId: user.id, payrollSetting: { create: {} }, assignments: { create: { schoolId: d.schoolId, positionId: d.positionId, className: d.className } } }, include,
       });
     });
     await this.audit.log(me, 'CREATE', 'employee', e.id, e.schoolId, { employeeNo: e.employeeNo });
-    return { ...e, username, temporaryPassword };
+    return { ...e, username: e.employeeNo.toLowerCase(), temporaryPassword };
   }
 
   @Patch('me') async profile(@Me() me: AuthUser, @Body() d: ProfileDto) {

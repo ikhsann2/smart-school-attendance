@@ -1,0 +1,9 @@
+appId: id.smartschool.smart_school_attendance
+---
+- tapOn: "Selesai"
+- extendedWaitUntil: { visible: "(?s).*Ditutup karena Anda sudah absen hari ini.*", timeout: 20000 }
+- takeScreenshot: 07-sakit-izin-tertutup
+- assertVisible: { text: "Sakit", enabled: false }
+- assertVisible: { text: "Izin", enabled: false }
+- tapOn: "Absen Pulang"
+- tapOn: "Lokasi GPS"

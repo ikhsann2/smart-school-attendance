@@ -15,11 +15,7 @@ class LeavePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ListView(padding: const EdgeInsets.all(18), children: [
         const Text('Pengajuan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         const Gap(14),
-        Row(children: [
-          Expanded(child: FilledButton.icon(onPressed: () => showForm<void>(context, 'Pengajuan sakit', const LeaveForm(type: 'SICK')), icon: const Icon(Icons.medical_services_outlined), label: const Text('Sakit'))),
-          const Gap(),
-          Expanded(child: OutlinedButton.icon(onPressed: () => showForm<void>(context, 'Pengajuan izin', const LeaveForm(type: 'LEAVE')), icon: const Icon(Icons.event_note_outlined), label: const Text('Izin'))),
-        ]),
+        const LeaveButtons(),
         const Gap(18),
         Fetch('/leaves/mine', builder: (_, d) {
           final l = asList(d);
@@ -44,15 +40,41 @@ class LeavePage extends ConsumerWidget {
       ]);
 }
 
+/// Sudah absen hari ini berarti tidak sakit dan tidak izin, jadi keduanya ditutup. Server menolak hal yang sama.
+bool attendedToday(dynamic today) => today is Map && today['record'] is Map && (today['record'] as Map)['checkIn'] != null;
+
+class LeaveButtons extends ConsumerWidget {
+  const LeaveButtons({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(fetchProvider('/attendance/today')), closed = !today.hasValue || attendedToday(today.value);
+    void open(String type, {bool later = false}) => showForm<void>(context, type == 'SICK' ? 'Pengajuan sakit' : 'Pengajuan izin', LeaveForm(type: type, later: later));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(child: OutlinedButton.icon(onPressed: closed ? null : () => open('SICK'), icon: const Icon(Icons.medical_services_outlined), label: const Text('Sakit'))),
+        const Gap(),
+        Expanded(child: OutlinedButton.icon(onPressed: closed ? null : () => open('LEAVE'), icon: const Icon(Icons.event_note_outlined), label: const Text('Izin'))),
+      ]),
+      if (attendedToday(today.value)) ...[
+        const Gap(8),
+        const Text('Ditutup karena Anda sudah absen hari ini.', style: TextStyle(color: AppColors.muted)),
+        Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => open('LEAVE', later: true), child: const Text('Ajukan izin untuk hari lain'))),
+      ],
+    ]);
+  }
+}
+
 class LeaveForm extends ConsumerStatefulWidget {
-  const LeaveForm({super.key, required this.type});
+  const LeaveForm({super.key, required this.type, this.later = false});
   final String type;
+  final bool later; // hari ini sudah absen, mulai dari besok
   @override
   ConsumerState<LeaveForm> createState() => _LeaveFormState();
 }
 
 class _LeaveFormState extends ConsumerState<LeaveForm> {
-  DateTimeRange _range = DateTimeRange(start: DateTime.now(), end: DateTime.now());
+  late final _first = DateUtils.dateOnly(DateTime.now()).add(Duration(days: widget.later ? 1 : -30));
+  late DateTimeRange _range = widget.later ? DateTimeRange(start: _first, end: _first) : DateTimeRange(start: DateTime.now(), end: DateTime.now());
   TimeOfDay? _from, _to;
   Uint8List? _photo;
   final _form = GlobalKey<FormState>(), _reason = TextEditingController(), _note = TextEditingController();
@@ -90,7 +112,7 @@ class _LeaveFormState extends ConsumerState<LeaveForm> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         OutlinedButton.icon(
           onPressed: () async {
-            final r = await showDateRangePicker(context: context, initialDateRange: _range, firstDate: DateTime.now().subtract(const Duration(days: 30)), lastDate: DateTime.now().add(const Duration(days: 365)));
+            final r = await showDateRangePicker(context: context, initialDateRange: _range, firstDate: _first, lastDate: DateTime.now().add(const Duration(days: 365)));
             if (r != null) setState(() { _range = r; if (!DateUtils.isSameDay(r.start, r.end)) { _from = null; _to = null; } });
           },
           icon: const Icon(Icons.date_range), label: Text(one ? tanggal(_range.start) : '${ymd(_range.start)} s.d. ${ymd(_range.end)} ($days hari)'),

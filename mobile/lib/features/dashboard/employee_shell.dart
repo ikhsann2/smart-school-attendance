@@ -19,7 +19,7 @@ class _EmployeeShellState extends ConsumerState<EmployeeShell> {
   @override
   Widget build(BuildContext context) {
     ref.watch(liveProvider); // menjaga sambungan notifikasi tetap hidup
-    final pages = [HomePage(onTab: (i) => setState(() => _tab = i)), const HistoryPage(), const LeavePage(), const ProfilePage()];
+    final pages = const [HomePage(), HistoryPage(), LeavePage(), ProfilePage()];
     return Scaffold(
       body: SafeArea(top: _tab != 0, child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: pages[_tab]))),
       bottomNavigationBar: PencilNav(index: _tab, onTap: (i) => setState(() => _tab = i), items: const [(Icons.home_outlined, 'Beranda'), (Icons.calendar_month_outlined, 'Riwayat'), (Icons.description_outlined, 'Pengajuan'), (Icons.person_outline, 'Profil')]),

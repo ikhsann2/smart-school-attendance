@@ -51,7 +51,7 @@ beforeAll(async () => {
   await app.listen(0);
   db = app.get(PrismaService);
   const tables: { t: string }[] = await db.$queryRaw`select tablename as t from pg_tables where schemaname='public' and tablename not like '\_prisma%'`;
-  await db.$executeRawUnsafe(`TRUNCATE ${tables.map((x) => `"${x.t}"`).join(',')} CASCADE`);
+  await db.$executeRawUnsafe(`TRUNCATE ${tables.map((x) => `"${x.t}"`).join(',')} RESTART IDENTITY CASCADE`);
   process.env.SEED_ADMIN_PASSWORD = 'awal-super-admin';
   await seed(db); await seed(db);
   jest.spyOn(app.get(AttendanceService), 'now').mockImplementation(() => new Date(clock));
@@ -67,7 +67,7 @@ it('menyiapkan sekolah, admin, karyawan, dan jadwal', async () => {
   admin = await mk('admin.sd', 'ADMIN', sdId); admin2 = await mk('admin.tk', 'ADMIN', tkId); head = await mk('kepsek.sd', 'PRINCIPAL', sdId);
   e1 = (await as(admin).post('/employees', { schoolId: sdId, employeeNo: 'SD-001', fullName: 'Guru Satu', positionId: pos('Guru') }).expect(201)).body;
   e2 = (await as(admin).post('/employees', { schoolId: sdId, employeeNo: 'SD-002', fullName: 'Guru Dua', positionId: pos('Guru') }).expect(201)).body;
-  guru = await first('sd-001', e1.temporaryPassword); guru2 = await first('sd-002', e2.temporaryPassword);
+  guru = await first('sd-0001', e1.temporaryPassword); guru2 = await first('sd-0002', e2.temporaryPassword);
   await as(admin).post('/schedules', { schoolId: sdId, name: 'Guru SD', weekdays: [0, 1, 2, 3, 4, 5, 6], startTime: '07:00', endTime: '14:00', lateToleranceMin: 0 }).expect(201);
   locId = (await as(admin).post('/locations', { schoolId: sdId, name: 'Gerbang', latitude: -6.2, longitude: 106.8, radiusM: 100 }).expect(201)).body.id;
 });
@@ -174,6 +174,18 @@ it('izin dan sakit: bukti wajib, isi file diperiksa, diputuskan admin', async ()
   expect(Buffer.from(doc.data).includes('gambar')).toBe(false);
 });
 
+it('sakit dan izin ditutup untuk hari yang sudah diabsen', async () => {
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('x')]);
+  for (const type of ['SICK', 'LEAVE']) {
+    const r = await as(guru).files('/leaves', 'file', [jpg], { type, startDate: today, endDate: today, reason: 'Mendadak sakit' }).expect(400);
+    expect(r.body.message).toMatch('sudah absen');
+  }
+  // Diajukan sebelum absen, lalu orangnya tetap masuk: tidak bisa disetujui lagi.
+  const l = await db.leaveRequest.create({ data: { employeeId: e1.id, schoolId: sdId, type: 'LEAVE', startDate: dbDate(today), endDate: dbDate(today), reason: 'Urusan keluarga' } });
+  expect((await as(admin).post(`/leaves/${l.id}/decide`, { status: 'APPROVED' }).expect(400)).body.message).toMatch('sudah absen');
+  await as(admin).post(`/leaves/${l.id}/decide`, { status: 'REJECTED', note: 'Sudah hadir' }).expect(200);
+});
+
 it('koreksi absensi mengubah catatan hanya setelah disetujui', async () => {
   const c = (await as(guru2).post('/attendance/corrections', { date: today, checkOut: '14:00', reason: 'Lupa absen pulang' }).expect(201)).body;
   expect((await db.attendanceRecord.findFirstOrThrow({ where: { employeeId: e2.id } })).checkOutAt).toBeNull();
@@ -186,7 +198,7 @@ it('monitoring, rekap, PDF, dan Excel', async () => {
   expect((await as(admin).get('/monitoring/today').expect(200)).body.summary).toMatchObject({ total: 2, present: 2, late: 1, working: 0 });
   await as(admin).get('/monitoring/trend').expect(200);
   const r = (await as(admin).get(`/reports/recap?year=${Y}&month=${M}`).expect(200)).body;
-  expect(r.find((x: any) => x.employeeNo === 'SD-001')).toMatchObject({ present: 1, late: 1, overtimeMin: 60, lateMin: 5 });
+  expect(r.find((x: any) => x.employeeNo === 'SD-0001')).toMatchObject({ present: 1, late: 1, overtimeMin: 60, lateMin: 5 });
   const bin = (r2: request.Test) => r2.buffer().parse((res, cb) => { const p: Buffer[] = []; res.on('data', (d) => p.push(d)); res.on('end', () => cb(null, Buffer.concat(p))); });
   expect((await bin(as(admin).get(`/reports/recap/export?year=${Y}&month=${M}&format=pdf`)).expect(200)).body.subarray(0, 5).toString()).toBe('%PDF-');
   expect((await bin(as(admin).get(`/reports/recap/export?year=${Y}&month=${M}&format=xlsx`)).expect(200)).body.subarray(0, 2).toString()).toBe('PK');
@@ -230,9 +242,9 @@ it('daftar sendiri: kode sekolah, rekam wajah, lalu persetujuan admin', async ()
   expect(info.school).toBe('SD Uji');
   const body = { code, employeeNo: 'SD-900', fullName: 'Guru Baru', positionId: info.positions[0].id, phone: '081234567890', password: PASS };
   await http().post('/api/auth/register').send({ ...body, password: 'pendek' }).expect(400);
-  await http().post('/api/auth/register').send({ ...body, employeeNo: 'SD-001' }).expect(400);
   await http().post('/api/auth/register').send({ ...body, role: 'SUPER_ADMIN' }).expect(400);
-  const t = (await http().post('/api/auth/register').send(body).expect(201)).body.accessToken;
+  const made = (await http().post('/api/auth/register').send(body).expect(201)).body, t = made.accessToken;
+  expect(made.employeeNo).toBe('SD-0003'); // melanjutkan nomor urut, bukan SD-900 yang dikirim
   expect((await as(t).get('/attendance/today').expect(200)).body.approval).toBe('PENDING');
   await as(t).post('/attendance/corrections', { date: today, checkIn: '07:00', reason: 'mencoba curang' }).expect(403);
   const [r] = (await as(admin).get('/registrations').expect(200)).body;
@@ -247,17 +259,18 @@ it('daftar sendiri: kode sekolah, rekam wajah, lalu persetujuan admin', async ()
   await as(admin).post(`/registrations/${r.id}/decide`, { approve: true }).expect(200);
   const s = (await as(t).post('/attendance/start', { type: 'CHECK_IN', latitude: -6.2, longitude: 106.8, accuracyM: 5 }).expect(201)).body;
   await as(t).files(`/attendance/sessions/${s.sessionId}/complete`, 'frames', [shot(9), ...s.challenges.map((c: string) => frame(9, c))]).expect(201);
-  await http().post('/api/auth/register').send({ ...body, employeeNo: 'SD-901' }).expect(201);
-  const [x] = (await as(admin).get('/registrations')).body;
-  await as(admin).post(`/registrations/${x.id}/decide`, { approve: false }).expect(200);
-  await http().post('/api/auth/login').send({ username: 'sd-901', password: PASS }).expect(401);
+  // Nama sama, didaftarkan bersamaan: ID tetap berbeda.
+  const same = await Promise.all([1, 2, 3].map(() => http().post('/api/auth/register').send(body).expect(201)));
+  expect(new Set(same.map((x) => x.body.employeeNo)).size).toBe(3);
+  for (const x of (await as(admin).get('/registrations')).body) await as(admin).post(`/registrations/${x.id}/decide`, { approve: false }).expect(200);
+  await http().post('/api/auth/login').send({ username: same[0].body.employeeNo, password: PASS }).expect(401);
   await as(admin).post(`/schools/${sdId}/registration-code`, { enabled: false }).expect(200);
   await http().get(`/api/auth/register?code=${code}`).expect(404);
 });
 
 it('sesi: rotasi refresh token, deteksi pemakaian ulang, MFA, penguncian, pencabutan', async () => {
   const log = (b: object) => http().post('/api/auth/login').send(b), ref = (t: string) => http().post('/api/auth/refresh').send({ refreshToken: t });
-  const a = (await log({ username: 'sd-002', password: PASS }).expect(200)).body, b = (await ref(a.refreshToken).expect(200)).body;
+  const a = (await log({ username: 'sd-0002', password: PASS }).expect(200)).body, b = (await ref(a.refreshToken).expect(200)).body;
   await ref(a.refreshToken).expect(401);
   await ref(b.refreshToken).expect(401);
   await as(b.accessToken).get('/auth/me').expect(401);

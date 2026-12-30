@@ -7,6 +7,7 @@ import { SchoolQuery } from '../../common/dto';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../audit/audit';
 import { AuthService, hashPassword } from '../auth/auth';
+import { nextEmployeeNo } from './employee-no';
 import { NotificationService } from '../notifications/notifications';
 
 /** 8 karakter tanpa huruf dan angka yang mirip (0/O, 1/I/L), agar mudah dibacakan. */
@@ -16,7 +17,7 @@ export const newSchoolCode = () => Array.from({ length: 8 }, () => ALPHABET[rand
 class CodeQuery { @IsString() @MaxLength(20) code: string; }
 class RegisterDto {
   @IsString() @MaxLength(20) code: string;
-  @Matches(/^[A-Za-z0-9.-]{3,30}$/, { message: 'ID karyawan: 3-30 huruf, angka, titik, atau strip' }) employeeNo: string;
+  @IsOptional() @IsString() @MaxLength(30) employeeNo?: string; // diabaikan, ID dibuat sistem
   @IsString() @MinLength(3, { message: 'Nama minimal 3 huruf' }) @MaxLength(120) fullName: string;
   @IsUUID() positionId: string;
   @IsOptional() @IsString() @MaxLength(40) className?: string;
@@ -41,23 +42,23 @@ export class RegisterController {
     return { school: s.name, level: s.level.code, positions: await this.db.position.findMany({ where: { kind: { not: 'PRINCIPAL' } }, orderBy: { name: 'asc' }, select: { id: true, name: true } }) };
   }
   @Public() @Throttle({ default: { limit: 10, ttl: 60_000 } }) @Post() async register(@Body() d: RegisterDto) {
-    const s = await this.school(d.code), username = d.employeeNo.toLowerCase();
-    if (await this.db.user.findUnique({ where: { username } })) throw new BadRequestException('ID karyawan ini sudah terdaftar. Silakan masuk atau hubungi admin');
+    const s = await this.school(d.code);
     if ((await this.db.employee.count({ where: { schoolId: s.id, approval: 'PENDING', deletedAt: null } })) >= 100) throw new BadRequestException('Terlalu banyak pendaftaran menunggu. Hubungi admin sekolah');
     const passwordHash = await hashPassword(d.password);
     const user = await this.db.$transaction(async (tx) => {
-      const u = await tx.user.create({ data: { username, passwordHash, role: 'EMPLOYEE', schoolId: s.id, mustChangePassword: false } });
+      const id = await nextEmployeeNo(tx, s.id);
+      const u = await tx.user.create({ data: { username: id.username, passwordHash, role: 'EMPLOYEE', schoolId: s.id, mustChangePassword: false } });
       await tx.employee.create({
         data: {
-          userId: u.id, schoolId: s.id, employeeNo: d.employeeNo, fullName: d.fullName.trim(), positionId: d.positionId, className: d.className, phone: d.phone, approval: 'PENDING',
+          userId: u.id, schoolId: s.id, seq: id.seq, employeeNo: id.employeeNo, fullName: d.fullName.trim(), positionId: d.positionId, className: d.className, phone: d.phone, approval: 'PENDING',
           payrollSetting: { create: {} }, assignments: { create: { schoolId: s.id, positionId: d.positionId, className: d.className } },
         },
       });
       return u;
     });
-    await this.audit.log(user, 'REGISTER', 'employee', null, s.id, { employeeNo: d.employeeNo });
-    await this.notif.send(await this.notif.holders(s.id, 'employee.manage'), { title: 'Pendaftaran akun baru', body: `${d.fullName} (${d.employeeNo})`, kind: 'REGISTER' });
-    return this.auth.open(user);
+    await this.audit.log(user, 'REGISTER', 'employee', null, s.id, { employeeNo: user.username.toUpperCase() });
+    await this.notif.send(await this.notif.holders(s.id, 'employee.manage'), { title: 'Pendaftaran akun baru', body: `${d.fullName} (${user.username.toUpperCase()})`, kind: 'REGISTER' });
+    return { ...(await this.auth.open(user)), employeeNo: user.username.toUpperCase() };
   }
 }
 
