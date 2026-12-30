@@ -1,3 +1,4 @@
+import './secrets';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, PositionKind, Role } from '@prisma/client';
 import { randomToken } from './common/crypto';
