@@ -76,10 +76,92 @@ jobs:
       - run: cp mobile/build/app/outputs/flutter-apk/app-release.apk smart-school-attendance.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: smart-school-attendance.apk, if-no-files-found: error }
+      # Kode yang sama, tetapi menghubungi server uji. Dipasang di emulator sebelum APK boleh terbit.
+      - name: Bangun APK untuk emulator
+        working-directory: mobile
+        run: flutter build apk --release --target-platform android-x64 --dart-define=API_URL=http://localhost:3000 && cp build/app/outputs/flutter-apk/app-release.apk ../smart-school-uji.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-uji, path: smart-school-uji.apk, retention-days: 3 }
       - run: flutter build web --release --no-web-resources-cdn
         working-directory: mobile
       - uses: actions/upload-artifact@v4
         with: { name: web, path: mobile/build/web, retention-days: 7 }
+
+  emulator:
+    name: Uji di emulator Android
+    permissions: { contents: write }
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: app }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://app:app@localhost:5432/app
+      SEED_ADMIN_PASSWORD: awal-super-admin
+      JWT_SECRET: uji-emulator-uji-emulator-uji-emulator-uji
+      DATA_KEY: uji-emulator-uji-emulator-uji-emulator-uji
+      OUT: ${{ github.workspace }}/hasil
+      APK: ${{ github.workspace }}/smart-school-uji.apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk-uji }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - name: Jalankan server uji
+        working-directory: backend
+        run: |
+          npm ci && npm run build && npx prisma migrate deploy && node dist/seed.js
+          nohup node dist/main.js > /tmp/server.log 2>&1 &
+          for i in $(seq 40); do curl -fsS localhost:3000/api/health && break; sleep 1; done
+          echo "KODE=$(node ../uji/emulator/siapkan.mjs awal)" >> "$GITHUB_ENV"
+      # Kamera virtual: orang sungguhan yang menoleh dan tersenyum, bergantian dengan layar QR sekolah.
+      - name: Siapkan kamera virtual
+        run: |
+          date; sudo apt-get update -q && time sudo apt-get install -yq ffmpeg v4l2loopback-dkms v4l-utils "linux-headers-$(uname -r)" >/dev/null
+          sudo apt-get install -yq "linux-modules-extra-$(uname -r)" >/dev/null || true
+          sudo modprobe videodev || find "/lib/modules/$(uname -r)" -name 'videodev*'
+          sudo modprobe v4l2loopback video_nr=0,1 card_label=depan,belakang exclusive_caps=1,1
+          sudo chmod 666 /dev/video0 /dev/video1
+          pip install -q qrcode pillow --break-system-packages
+          time curl -fsSL -o /tmp/wajah.mp4 https://github.com/intel-iot-devkit/sample-videos/raw/master/head-pose-face-detection-female.mp4
+          C="scale=1152:648,crop=640:480:401:0"
+          time ffmpeg -v error -y -i /tmp/wajah.mp4 -filter_complex "[0:v]split=4[a][b][c][d];[a]trim=49:51.5,setpts=PTS-STARTPTS,$C[a1];[b]trim=41.2:48.4,setpts=3*(PTS-STARTPTS),$C[b1];[c]trim=49:51,setpts=PTS-STARTPTS,$C[c1];[d]trim=70.5:75,setpts=PTS-STARTPTS,$C[d1];[a1][b1][c1][d1]concat=n=4,fps=15" -an -pix_fmt yuv420p /tmp/gerak.mp4
+          nohup node uji/emulator/siapkan.mjs qr /tmp/qr.txt > /tmp/qr.log 2>&1 &
+          (python3 uji/emulator/kamera.py /tmp/gerak.mp4 /tmp/qr.txt | nohup ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 640x480 -r 15 -i - -pix_fmt yuyv422 -f v4l2 /dev/video0 -pix_fmt yuyv422 -f v4l2 /dev/video1 > /tmp/k0.log 2>&1) &
+          sleep 4; v4l2-ctl --list-devices; cat /tmp/k0.log /tmp/qr.log
+      - name: Pasang Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front webcam1 -camera-back webcam0
+          script: bash uji/emulator/jalankan.sh
+      - if: always()
+        run: cp /tmp/server.log "$OUT/" ; cp /tmp/*.log "$OUT/" ; true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: hasil-emulator, path: hasil }
+      - if: always()
+        run: |
+          cd hasil && git init -q -b hasil-uji && git add -A && git -c user.name=uji -c user.email=uji@example.com commit -qm hasil
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-uji
 
   docker:
     name: Server dan dashboard web
@@ -116,7 +198,7 @@ jobs:
 
   release:
     name: Terbitkan APK
-    needs: [backend, app]
+    needs: [backend, app, emulator]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

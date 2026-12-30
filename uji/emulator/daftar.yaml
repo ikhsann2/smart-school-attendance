@@ -1,0 +1,38 @@
+appId: id.smartschool.smart_school_attendance
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- extendedWaitUntil: { visible: "Daftar akun karyawan", timeout: 60000 }
+- takeScreenshot: 01-masuk
+- tapOn: "Daftar akun karyawan"
+- extendedWaitUntil: { visible: "Kode sekolah.*", timeout: 20000 }
+- tapOn: "Kode sekolah.*"
+- inputText: ${KODE}
+- hideKeyboard
+- tapOn: "Lanjut"
+- extendedWaitUntil: { visible: "Nama lengkap.*", timeout: 20000 }
+- assertNotVisible: "ID karyawan.*"
+- tapOn: "Nama lengkap.*"
+- inputText: "Guru Uji"
+- hideKeyboard
+- tapOn: "Jabatan.*"
+- tapOn: "Guru"
+- scrollUntilVisible: { element: "Nomor telepon.*" }
+- tapOn: "Nomor telepon.*"
+- inputText: "081234567890"
+- hideKeyboard
+- scrollUntilVisible: { element: "Buat kata sandi.*" }
+- tapOn: "Buat kata sandi.*"
+- inputText: "kata-sandi-uji"
+- hideKeyboard
+- scrollUntilVisible: { element: "Ulangi kata sandi.*" }
+- tapOn: "Ulangi kata sandi.*"
+- inputText: "kata-sandi-uji"
+- hideKeyboard
+- scrollUntilVisible: { element: "Lanjut rekam wajah" }
+- tapOn: "Lanjut rekam wajah"
+- extendedWaitUntil: { visible: "SD-0001", timeout: 20000 }
+- takeScreenshot: 02-id-otomatis
+- tapOn: "Lanjut"
+- scrollUntilVisible: { element: "Buka kamera" }
+- tapOn: "Saya setuju data wajah.*"
+- tapOn: "Buka kamera"

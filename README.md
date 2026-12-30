@@ -65,12 +65,14 @@ Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMP
 
 | Kebutuhan | Algoritma | Penjelasan singkat |
 |---|---|---|
+| Memilih saat memotret | Google ML Kit di ponsel | Foto diambil otomatis hanya saat wajah lurus, tajam, terang, dan jaraknya pas; layar ikut menerangi wajah |
 | Menemukan wajah | Tiny Face Detector (CNN) | Mencari letak wajah di foto |
 | Mengenali orang | ResNet-34, 128 angka per wajah | Wajah diubah menjadi 128 angka, lalu dibandingkan jaraknya (Euclidean) |
 | Mencegah foto palsu | Tantangan gerak acak + 68 titik wajah | Arah kepala dan senyum dihitung dari titik wajah |
 | Cek lokasi | Rumus Haversine | Menghitung jarak ponsel ke sekolah dalam meter |
 | QR sekali pakai | HMAC-SHA256 + masa berlaku | QR tidak bisa dibuat orang luar atau dipakai ulang |
 | Kata sandi | Argon2id | Kata sandi tidak pernah disimpan apa adanya |
+| ID karyawan otomatis | Sequence PostgreSQL | Nomor urut seperti SD-0007, tidak mungkin kembar walau nama sama |
 | Data wajah dan lampiran | AES-256-GCM | Dienkripsi sebelum masuk database |
 | Verifikasi dua langkah | TOTP (RFC 6238) | Kode 6 angka dari aplikasi autentikator |
 | Pola janggal | Median dan MAD | Membandingkan karyawan dengan kebiasaannya sendiri |
@@ -81,7 +83,7 @@ Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMP
 1. **Pasang server.** Ikuti [panduan pemasangan](docs/PEMASANGAN.md). Aplikasi membutuhkan server agar data semua karyawan terkumpul.
 2. **Unduh APK** di ponsel, lalu isi alamat server saat pertama masuk.
 3. Masuk sebagai Super Admin dan buat: sekolah, akun admin, titik GPS, dan jadwal.
-4. Bagikan **kode sekolah** (menu Data karyawan). Karyawan memilih **Daftar akun karyawan**, mengisi data, merekam wajah, lalu menunggu persetujuan admin.
+4. Bagikan **kode sekolah** (menu Data karyawan). Karyawan memilih **Daftar akun karyawan**, mengisi data, mendapat ID otomatis, merekam wajah, lalu menunggu persetujuan admin.
 
 ## Susunan proyek
 

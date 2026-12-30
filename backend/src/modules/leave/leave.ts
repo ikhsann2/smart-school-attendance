@@ -46,6 +46,7 @@ export class LeaveController {
     if (!file && (d.type === 'SICK' ? e.school.requireProofSick : e.school.requireProofLeave)) throw new BadRequestException('Bukti pendukung wajib dilampirkan');
     const clash = await this.db.leaveRequest.findFirst({ where: { employeeId: e.id, status: { in: ['PENDING', 'APPROVED'] }, startDate: { lte: dbDate(d.endDate) }, endDate: { gte: dbDate(d.startDate) } } });
     if (clash) throw new BadRequestException('Sudah ada pengajuan pada tanggal tersebut');
+    await this.notAttended(e.id, dbDate(d.startDate), dbDate(d.endDate), 'Anda');
     const mime = file ? sniff(file.buffer) : null;
     if (file && !mime) throw new BadRequestException('Lampiran harus JPG, PNG, atau PDF');
     const r = await this.db.leaveRequest.create({
@@ -57,6 +58,11 @@ export class LeaveController {
     await this.audit.log(me, 'CREATE', 'leave_request', r.id, e.schoolId, { type: d.type });
     await this.notif.send(await this.notif.holders(e.schoolId, 'leave.decide'), { title: d.type === 'SICK' ? 'Pengajuan sakit' : 'Pengajuan izin', body: `${e.fullName}, ${d.startDate}`, kind: 'LEAVE' });
     return this.view(r);
+  }
+  /** Hari yang sudah diabsen tidak bisa sekaligus menjadi hari sakit atau izin. */
+  private async notAttended(employeeId: string, from: Date, to: Date, who: string) {
+    const r = await this.db.attendanceRecord.findFirst({ where: { employeeId, date: { gte: from, lte: to }, checkInAt: { not: null }, review: { not: 'REJECTED' } }, orderBy: { date: 'asc' } });
+    if (r) throw new BadRequestException(`${who} sudah absen pada ${isoDate(r.date)}, jadi sakit dan izin untuk tanggal itu ditutup`);
   }
   private view<T extends { startDate: Date; endDate: Date }>(r: T) { return { ...r, startDate: isoDate(r.startDate), endDate: isoDate(r.endDate) }; }
 
@@ -76,6 +82,7 @@ export class LeaveController {
     assertSchool(me, r.schoolId);
     if (r.employee.userId === me.id) throw new BadRequestException('Tidak dapat memutuskan pengajuan sendiri');
     if (d.status !== 'APPROVED' && !d.note) throw new BadRequestException('Catatan wajib diisi');
+    if (d.status === 'APPROVED' && !r.startTime) await this.notAttended(r.employeeId, r.startDate, r.endDate, 'Karyawan ini');
     const u = await this.db.leaveRequest.updateMany({ where: { id, status: 'PENDING' }, data: { status: d.status, decisionNote: d.note, decidedBy: me.id, decidedAt: new Date() } });
     if (!u.count) throw new BadRequestException('Pengajuan sudah diputuskan');
     await this.audit.log(me, `LEAVE_${d.status}`, 'leave_request', id, r.schoolId, { note: d.note });

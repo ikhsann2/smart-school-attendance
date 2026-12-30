@@ -225,7 +225,7 @@ class _PushButtonState extends State<PushButton> {
   @override
   Widget build(BuildContext context) {
     const depth = 7.0;
-    return Semantics(
+    return Semantics(container: true, 
       button: true, label: widget.label, excludeSemantics: true, onTap: widget.onPressed,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,

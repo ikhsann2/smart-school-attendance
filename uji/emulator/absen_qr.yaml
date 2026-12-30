@@ -1,0 +1,7 @@
+appId: id.smartschool.smart_school_attendance
+---
+- launchApp: { stopApp: true, permissions: { all: allow } }
+- extendedWaitUntil: { visible: "Absen Masuk", timeout: 60000 }
+- takeScreenshot: 04-beranda-sebelum-absen
+- tapOn: "Absen Masuk"
+- tapOn: "Pindai QR Code"

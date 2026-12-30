@@ -17,14 +17,14 @@ class RegisterPage extends ConsumerStatefulWidget {
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _codeForm = GlobalKey<FormState>(), _form = GlobalKey<FormState>();
-  final _code = TextEditingController(), _no = TextEditingController(), _name = TextEditingController(), _class = TextEditingController(), _phone = TextEditingController(), _pass = TextEditingController(), _again = TextEditingController();
+  final _code = TextEditingController(), _name = TextEditingController(), _class = TextEditingController(), _phone = TextEditingController(), _pass = TextEditingController(), _again = TextEditingController();
   Json? _info;
   String? _position;
   bool _hide = true;
 
   @override
   void dispose() {
-    for (final c in [_code, _no, _name, _class, _phone, _pass, _again]) {
+    for (final c in [_code, _name, _class, _phone, _pass, _again]) {
       c.dispose();
     }
     super.dispose();
@@ -43,10 +43,26 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     try {
-      await ref.read(apiProvider).register({
-        'code': _code.text.trim(), 'employeeNo': _no.text.trim(), 'fullName': _name.text.trim(), 'positionId': _position, 'phone': _phone.text.trim(), 'password': _pass.text,
+      final id = await ref.read(apiProvider).register({
+        'code': _code.text.trim(), 'fullName': _name.text.trim(), 'positionId': _position, 'phone': _phone.text.trim(), 'password': _pass.text,
         if (_class.text.trim().isNotEmpty) 'className': _class.text.trim(),
       });
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context, barrierDismissible: false,
+        builder: (c) => AlertDialog(
+          title: const Text('ID karyawan Anda'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SelectableText(id, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
+            const Gap(8),
+            const Text('Catat ID ini. Anda memakainya bersama kata sandi untuk masuk.'),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Clipboard.setData(ClipboardData(text: id)), child: const Text('Salin')),
+            FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Lanjut')),
+          ],
+        ),
+      );
       await ref.read(sessionProvider.notifier).reload();
     } catch (e) {
       if (mounted) toast(context, '$e', error: true);
@@ -78,8 +94,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 Row(children: [const Icon(Icons.school_outlined, color: AppColors.deep), const Gap(10), Expanded(child: Text(info['school'] as String, style: const TextStyle(fontWeight: FontWeight.w700))), TextButton(onPressed: () => setState(() => _info = null), child: const Text('Ganti'))]),
                 const Gap(),
                 TextFormField(controller: _name, textCapitalization: TextCapitalization.words, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Nama lengkap'), validator: (v) => (v ?? '').trim().length < 3 ? 'Minimal 3 huruf' : null),
-                const Gap(),
-                TextFormField(controller: _no, autocorrect: false, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'ID karyawan atau NIP', helperText: 'Dipakai untuk masuk'), validator: (v) => RegExp(r'^[A-Za-z0-9.-]{3,30}$').hasMatch((v ?? '').trim()) ? null : '3-30 huruf, angka, titik, atau strip'),
                 const Gap(),
                 DropdownButtonFormField<String>(
                   initialValue: _position, isExpanded: true, decoration: const InputDecoration(labelText: 'Jabatan'), validator: (v) => v == null ? 'Pilih jabatan' : null, onChanged: (v) => _position = v,

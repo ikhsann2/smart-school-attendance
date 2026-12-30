@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Alur nyata di emulator: daftar -> rekam wajah -> disetujui -> absen QR (kamera belakang lalu depan) -> absen pulang GPS.
+set -uo pipefail
+cd "$(dirname "$0")"; OUT=${OUT:-/tmp/hasil}; mkdir -p "$OUT"; export MAESTRO_CLI_NO_ANALYTICS=1
+APP=id.smartschool.smart_school_attendance
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+fail() { echo "GAGAL: $1"; shot gagal; screen > "$OUT/gagal.xml"; adb logcat -d > "$OUT/logcat.txt"; exit 1; }
+flow() { (cd "$OUT" && maestro test --no-ansi "$OLDPWD/$1" "${@:2}") || fail "$1"; }
+screen() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml 2>/dev/null; }
+# Memotret layar tiap beberapa detik sampai teks yang ditunggu muncul.
+until_text() { local end=$((SECONDS + $3)) i=0; while [ $SECONDS -lt $end ]; do [ $i -lt 8 ] && shot "$2-$i"; i=$((i+1)); X=$(screen); echo "$X" | grep -oE 'content-desc="[^"]+"' | tail -4 | tr '\n' ' ' >> "$OUT/teks.txt"; echo >> "$OUT/teks.txt"; if echo "$X" | grep -qE "$1"; then echo "OK: $1 (${SECONDS}s)"; shot "$2-selesai"; return 0; fi; sleep 1; done; fail "tidak muncul: $1"; }
+
+adb wait-for-device; adb logcat -G 8M; adb logcat -c
+adb reverse tcp:3000 tcp:3000; adb emu geo fix 106.8 -6.2
+adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_brightness 40; sleep 15
+adb install -r "$APK" || fail pasang
+flow daftar.yaml -e KODE="$KODE"
+until_text 'Tunggu verifikasi admin|Pendaftaran terkirim' 03-rekam-wajah 150
+adb shell dumpsys display | grep -iE 'brightness' | grep -iE 'override|mWindowManagerBrightness' | head -5
+node siapkan.mjs setujui || fail setujui
+touch /tmp/qr.txt.tampil
+flow absen_qr.yaml
+until_text 'Lihat lurus|Toleh|Tersenyum|Mencocokkan|Absen masuk tercatat' 05-pindai-qr 60
+rm /tmp/qr.txt.tampil
+until_text 'Absen masuk tercatat|Tercatat terlambat' 06-wajah-setelah-qr 150
+(while true; do adb emu geo fix 106.8 -6.2 >/dev/null; sleep 1; done) >/dev/null 2>&1 & GEO=$!; trap 'kill $GEO' EXIT
+flow absen_gps.yaml
+until_text 'Absen pulang tercatat' 08-wajah-gps 150
+adb logcat -d > "$OUT/logcat.txt"
+grep -E 'FATAL EXCEPTION' "$OUT/logcat.txt" && fail crash
+echo SEMUA LULUS

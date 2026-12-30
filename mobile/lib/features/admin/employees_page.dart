@@ -215,7 +215,7 @@ class EmployeeForm extends ConsumerStatefulWidget {
 
 class _EmployeeFormState extends ConsumerState<EmployeeForm> {
   final _form = GlobalKey<FormState>();
-  late final _c = {for (final k in ['employeeNo', 'fullName', 'nip', 'className', 'phone', 'email']) k: TextEditingController(text: widget.old?[k] as String?)};
+  late final _c = {for (final k in ['fullName', 'nip', 'className', 'phone', 'email']) k: TextEditingController(text: widget.old?[k] as String?)};
   late String? _school = widget.old?['schoolId'] as String?, _position = widget.old?['positionId'] as String?;
   late String _status = widget.old?['employmentStatus'] as String? ?? 'TETAP';
   @override
@@ -238,7 +238,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DropdownButtonFormField<String>(initialValue: _school, isExpanded: true, decoration: const InputDecoration(labelText: 'Sekolah'), validator: (v) => v == null ? 'Pilih sekolah' : null, onChanged: (v) => _school = v, items: [for (final s in asList(r['schools'])) DropdownMenuItem(value: s['id'] as String, child: Text(s['name'] as String))]),
           const Gap(),
-          _field('employeeNo', 'ID karyawan', check: wajib, enabled: widget.old == null),
+          Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(widget.old == null ? 'ID karyawan dibuat otomatis setelah disimpan.' : 'ID karyawan: ${widget.old!['employeeNo']}', style: const TextStyle(color: AppColors.muted))),
           _field('fullName', 'Nama lengkap', check: (v) => (v ?? '').trim().length < 3 ? 'Minimal 3 huruf' : null),
           DropdownButtonFormField<String>(initialValue: _position, isExpanded: true, decoration: const InputDecoration(labelText: 'Jabatan'), validator: (v) => v == null ? 'Pilih jabatan' : null, onChanged: (v) => _position = v, items: [for (final s in asList(r['positions'])) DropdownMenuItem(value: s['id'] as String, child: Text(s['name'] as String))]),
           const Gap(),

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import * as path from 'path';
 import sharp, { type OutputInfo, type Stats } from 'sharp';
 
@@ -20,7 +20,7 @@ export function checkChallenges(front: FaceReading, frames: FaceReading[], chall
   for (let i = 0; i < challenges.length; i++) {
     const f = frames[i];
     if (challenges[i] === 'SMILE') {
-      if (f.smile < 0.6 || f.smile - front.smile < 0.3) return 'Senyum tidak terdeteksi. Mulai dengan wajah netral, lalu tersenyum';
+      if (f.smile < 0.5 || f.smile - front.smile < 0.25) return 'Senyum tidak terdeteksi. Mulai dengan wajah netral, lalu tersenyum';
       continue;
     }
     const d = f.yaw - front.yaw;
@@ -33,10 +33,23 @@ export function checkChallenges(front: FaceReading, frames: FaceReading[], chall
 }
 
 @Injectable()
-export class FaceEngine {
+export class FaceEngine implements OnApplicationBootstrap {
   private log = new Logger('FaceEngine');
   private ready?: Promise<any>;
   private queue: Promise<unknown> = Promise.resolve();
+
+  /** Model dimuat dan dipanaskan saat server menyala, supaya orang pertama yang absen tidak menunggu. */
+  onApplicationBootstrap() {
+    this.queue = this.load().then(async ({ tf, api }) => {
+      const t = tf.zeros([320, 320, 3], 'int32');
+      try {
+        await api.detectAllFaces(t, new api.TinyFaceDetectorOptions({ inputSize: 320 })).withFaceLandmarks().withFaceExpressions().withFaceDescriptors();
+        await api.nets.faceRecognitionNet.computeFaceDescriptor(t);
+        await api.nets.faceExpressionNet.predictExpressions(t);
+        await api.nets.faceLandmark68Net.detectLandmarks(t);
+      } finally { t.dispose(); }
+    }).catch((e) => this.log.error(e));
+  }
 
   private load() {
     return (this.ready ??= (async () => {
@@ -64,6 +77,11 @@ export class FaceEngine {
     return job;
   }
 
+  private padded(raw: { data: Buffer; info: OutputInfo }, pad: number) {
+    const { width, height } = raw.info, p = Math.round(Math.min(width, height) * pad);
+    return sharp(raw.data, { raw: { width, height, channels: 3 } }).extend({ top: p, bottom: p, left: p, right: p, extendWith: 'copy' }).raw().toBuffer({ resolveWithObject: true });
+  }
+
   protected async analyze(image: Buffer): Promise<FaceReading> {
     let raw: { data: Buffer; info: OutputInfo };
     let stats: Stats;
@@ -77,11 +95,17 @@ export class FaceEngine {
     if (light > 225) throw new BadRequestException('Foto terlalu terang. Hindari cahaya langsung');
 
     const { tf, api } = await this.load();
-    const t = tf.tensor3d(new Uint8Array(raw.data), [raw.info.height, raw.info.width, 3], 'int32');
-    let faces: any[];
-    try {
-      faces = await api.detectAllFaces(t, new api.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceExpressions().withFaceDescriptors();
-    } finally { t.dispose(); }
+    let faces: any[] = [];
+    // Detektor ini peka terhadap ukuran wajah dan jaraknya ke tepi. Bila belum ketemu, dicoba lagi pada gambar
+    // yang lebih kecil dan dengan ruang tambahan di tepi (wajah dekat atau dagu mepet bingkai).
+    for (const [pad, inputSize, scoreThreshold] of [[0, 320, 0.5], [0, 224, 0.4], [0.25, 224, 0.4], [0.25, 160, 0.35]]) {
+      const { data, info } = pad ? await this.padded(raw, pad) : raw;
+      const t = tf.tensor3d(new Uint8Array(data), [info.height, info.width, 3], 'int32');
+      try {
+        faces = await api.detectAllFaces(t, new api.TinyFaceDetectorOptions({ inputSize, scoreThreshold })).withFaceLandmarks().withFaceExpressions().withFaceDescriptors();
+      } finally { t.dispose(); }
+      if (faces.length) break;
+    }
     if (!faces.length) throw new BadRequestException('Wajah tidak terdeteksi');
     if (faces.length > 1) throw new BadRequestException('Pastikan hanya ada satu wajah di kamera');
     const f = faces[0];

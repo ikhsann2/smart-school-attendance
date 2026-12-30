@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,8 @@ import 'package:smart_school_attendance/features/admin/dashboard_page.dart';
 import 'package:smart_school_attendance/features/attendance/attend_page.dart';
 import 'package:smart_school_attendance/features/auth/auth_pages.dart';
 import 'package:smart_school_attendance/features/dashboard/home_page.dart';
+import 'package:image/image.dart' as img;
+import 'package:smart_school_attendance/features/face_verification/face_guide.dart';
 import 'package:smart_school_attendance/features/history/recap_view.dart';
 import 'package:smart_school_attendance/main.dart';
 import 'package:smart_school_attendance/providers/providers.dart';
@@ -18,8 +22,8 @@ import 'package:smart_school_attendance/widgets/stamp.dart';
 
 /// Server tiruan di memori; jawaban meniru bentuk API asli.
 class FakeApi extends Api {
-  FakeApi({this.me});
-  final Json? me;
+  FakeApi({this.me, this.record});
+  final Json? me, record;
   final sent = <String>[];
   @override
   bool get hasSession => me != null;
@@ -36,7 +40,7 @@ class FakeApi extends Api {
   @override
   Future<dynamic> get(String path) async => switch (path.split('?').first) {
         '/auth/me' => me,
-        '/attendance/today' => {'date': '2026-12-07', 'serverTime': '2026-12-07T00:00:00.000Z', 'schedule': {'startTime': '07:00', 'endTime': '14:00'}, 'method': 'EITHER', 'faceStatus': 'APPROVED', 'record': null},
+        '/attendance/today' => {'date': '2026-12-07', 'serverTime': '2026-12-07T00:00:00.000Z', 'schedule': {'startTime': '07:00', 'endTime': '14:00'}, 'method': 'EITHER', 'faceStatus': 'APPROVED', 'record': record},
         '/schedules/mine' => [{'date': '2026-12-07', 'isWorkday': true, 'startTime': '07:00', 'endTime': '14:00'}],
         '/monitoring/today' => {'summary': {'total': 2, 'present': 1, 'late': 1, 'leave': 0, 'sick': 0, 'notYet': 1, 'off': 0, 'working': 1, 'pct': 50}, 'items': [{'employeeId': 'a', 'fullName': 'Guru Satu', 'employeeNo': 'SD-001', 'level': 'SD', 'position': 'Guru', 'kind': 'TEACHER', 'status': 'LATE', 'checkIn': '07:05', 'checkOut': null, 'method': 'GPS', 'distanceM': 12, 'review': 'NONE'}, {'employeeId': 'b', 'fullName': 'Staff Dua', 'employeeNo': 'SD-002', 'level': 'SD', 'position': 'Tata Usaha', 'kind': 'STAFF', 'status': 'PENDING', 'checkIn': null, 'checkOut': null, 'method': null, 'distanceM': null, 'review': 'NONE'}]},
         '/monitoring/trend' => {'daily': [for (var i = 10; i < 24; i++) {'date': '2026-12-$i', 'onTime': i - 10, 'late': 1}], 'levels': [{'level': 'SD', 'present': 9}]},
@@ -64,7 +68,7 @@ class RegisterApi extends FakeApi {
   @override
   Future<Map<String, dynamic>> registerInfo(String code) async => code == 'KODE2345' ? {'school': 'SD Uji', 'level': 'SD', 'positions': [{'id': 'p1', 'name': 'Guru'}]} : throw ApiException('Kode sekolah salah atau pendaftaran sedang ditutup', 404);
   @override
-  Future<void> register(Map<String, dynamic> b) async { body = b; current = user('EMPLOYEE')..['employee'] = {...asJson(user('EMPLOYEE')['employee']), 'faceStatus': null, 'approval': 'PENDING'}; }
+  Future<String> register(Map<String, dynamic> b) async { body = b; current = user('EMPLOYEE')..['employee'] = {...asJson(user('EMPLOYEE')['employee']), 'faceStatus': null, 'approval': 'PENDING'}; return 'SD-0007'; }
   @override
   Future<dynamic> get(String path) async => path == '/auth/me' ? current : super.get(path);
 }
@@ -75,11 +79,11 @@ Future<void> settle(WidgetTester t) async {
   }
 }
 
-Future<FakeApi> open(WidgetTester t, Json? me, {Size size = const Size(400, 860)}) async {
+Future<FakeApi> open(WidgetTester t, Json? me, {Size size = const Size(400, 860), Json? record}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final api = FakeApi(me: me);
+  final api = FakeApi(me: me, record: record);
   await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const SmartSchoolApp()));
   await settle(t);
   return api;
@@ -132,7 +136,7 @@ void main() {
     await t.tap(find.text('Lanjut'));
     await settle(t);
     expect(find.text('SD Uji'), findsOneWidget);
-    for (final f in {'Nama lengkap': 'Guru Baru', 'ID karyawan atau NIP': 'SD-900', 'Nomor telepon': '081234567890', 'Buat kata sandi': 'kata-sandi-uji', 'Ulangi kata sandi': 'kata-sandi-uji'}.entries) {
+    for (final f in {'Nama lengkap': 'Guru Baru', 'Nomor telepon': '081234567890', 'Buat kata sandi': 'kata-sandi-uji', 'Ulangi kata sandi': 'kata-sandi-uji'}.entries) {
       await t.enterText(find.widgetWithText(TextFormField, f.key), f.value);
     }
     await t.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Jabatan'));
@@ -141,7 +145,10 @@ void main() {
     await settle(t);
     await t.tap(find.text('Lanjut rekam wajah'));
     await settle(t);
-    expect(api.body?['employeeNo'], 'SD-900');
+    expect(api.body?.containsKey('employeeNo'), isFalse);
+    expect(find.text('SD-0007'), findsOneWidget);
+    await t.tap(find.text('Lanjut'));
+    await settle(t);
     expect(api.body?['positionId'], 'p1');
     expect(find.text('Persetujuan data wajah'), findsOneWidget);
   });
@@ -166,6 +173,58 @@ void main() {
       await t.tap(find.descendant(of: find.byType(PencilNav), matching: find.text(tab)));
       await settle(t);
       expect(t.takeException(), isNull);
+    }
+  });
+
+  testWidgets('sakit dan izin tertutup setelah absen, terbuka sebelum absen', (t) async {
+    OutlinedButton button(String s) => t.widget<OutlinedButton>(find.ancestor(of: find.text(s), matching: find.bySubtype<OutlinedButton>()));
+    await open(t, user('EMPLOYEE'));
+    expect(button('Sakit').onPressed, isNotNull);
+    await t.pumpWidget(const SizedBox());
+    await open(t, user('EMPLOYEE'), record: {'status': 'PRESENT', 'checkIn': '06:55', 'checkOut': null, 'review': 'NONE', 'lateMin': 0});
+    expect(button('Sakit').onPressed, isNull);
+    expect(button('Izin').onPressed, isNull);
+    expect(find.text('Ditutup karena Anda sudah absen hari ini.'), findsOneWidget);
+  });
+
+  test('panduan wajah hanya memotret saat posisi pas', () {
+    final g = FaceGuide();
+    String? see(String step, LiveFace f, {double light = 120}) { g.check(step, [f], light); return g.check(step, [f], light); }
+    expect(g.check('FRONT', const [], 120), contains('bingkai'));
+    expect(see('FRONT', const LiveFace(yaw: 0), light: 20), contains('gelap'));
+    expect(see('FRONT', const LiveFace(yaw: 0, size: .15)), 'Dekatkan ponsel');
+    expect(see('FRONT', const LiveFace(yaw: 18)), contains('lurus'));
+    expect(see('FRONT', const LiveFace(yaw: 0, smile: .9)), contains('netral'));
+    g.next();
+    expect(g.check('FRONT', const [LiveFace(yaw: 2)], 120), 'Tahan sebentar');
+    expect(g.check('FRONT', const [LiveFace(yaw: 2)], 120), isNull);
+    g.next();
+    expect(see('TURN_LEFT', const LiveFace(yaw: 10)), contains('sedikit lagi'));
+    g.next();
+    expect(see('TURN_LEFT', const LiveFace(yaw: 28)), isNull);
+    g.next();
+    expect(see('TURN_RIGHT', const LiveFace(yaw: 28)), contains('sebaliknya'));
+    expect(see('TURN_RIGHT', const LiveFace(yaw: -28)), isNull);
+    expect(see('SMILE', const LiveFace(yaw: 0, smile: .2)), contains('Tersenyum'));
+    expect(see('SMILE', const LiveFace(yaw: 0, smile: .95)), isNull);
+  });
+
+  test('potongan wajah tegak untuk semua arah sensor', () {
+    // Gambar tegak 40x60 dengan kotak terang di kiri atas, lalu diputar seperti keluaran sensor.
+    const upW = 40, upH = 60;
+    for (final r in [0, 90, 180, 270]) {
+      final w = r % 180 == 0 ? upW : upH, h = r % 180 == 0 ? upH : upW, b = Uint8List(w * h * 3 ~/ 2)..fillRange(w * h, w * h * 3 ~/ 2, 128);
+      for (var y = 0; y < 20; y++) {
+        for (var x = 0; x < 20; x++) {
+          final (sx, sy) = switch (r) { 90 => (y, h - 1 - x), 180 => (w - 1 - x, h - 1 - y), 270 => (w - 1 - y, x), _ => (x, y) };
+          b[sy * w + sx] = 240;
+        }
+      }
+      final out = img.decodeJpg(cropFace((nv21: b, width: w, height: h, stride: w, rotation: r, left: 0, top: 0, size: 40)))!;
+      expect((out.width, out.height), (40, 40));
+      expect(out.getPixel(5, 5).r, greaterThan(200), reason: 'rotasi $r');
+      expect(out.getPixel(35, 5).r, lessThan(60), reason: 'rotasi $r');
+      expect(out.getPixel(5, 35).r, lessThan(60), reason: 'rotasi $r');
     }
   });
 
