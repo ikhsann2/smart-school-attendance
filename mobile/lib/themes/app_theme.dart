@@ -13,6 +13,10 @@ class AppColors {
   /// Tanpa keterangan; dibedakan dari merah milik status sakit.
   static const absent = Color(0xFF475467);
   static const line = Color(0xFFDCE8F2);
+  /// Tinta cap dan merah bendera.
+  static const ink = Color(0xFFC8343C);
+  static const paper = Color(0xFFFFFBF1);
+  static const cardLine = Color(0xFFD9CDB4);
   static const neutral = Color(0xFF98A2B3);
 }
 

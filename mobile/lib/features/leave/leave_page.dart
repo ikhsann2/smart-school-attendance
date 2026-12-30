@@ -25,12 +25,10 @@ class LeavePage extends ConsumerWidget {
           final l = asList(d);
           if (l.isEmpty) return const EmptyState('Belum ada pengajuan sakit atau izin.');
           return Column(children: [
-            for (final (i, r) in l.indexed)
+            for (final r in l)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Appear(
-                  index: i,
-                  child: Panel(
+                child: Panel(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [Expanded(child: Text(r['type'] == 'SICK' ? 'Sakit' : 'Izin', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))), Pill.request(r['status'] as String)]),
                       const Gap(6),
@@ -40,7 +38,6 @@ class LeavePage extends ConsumerWidget {
                       if (r['decisionNote'] != null) Text('Catatan: ${r['decisionNote']}'),
                     ]),
                   ),
-                ),
               ),
           ]);
         }),

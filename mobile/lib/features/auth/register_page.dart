@@ -57,8 +57,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   Widget build(BuildContext context) {
     final info = _info;
     return AuthFrame(
-      title: 'Daftar akun',
-      subtitle: info == null ? 'Langkah 1 dari 3. Minta kode sekolah ke admin.' : 'Langkah 2 dari 3. Setelah ini wajah Anda direkam untuk absen.',
+      title: 'Daftar akun', step: info == null ? 1 : 2,
+      subtitle: info == null ? 'Minta kode sekolah ke admin.' : 'Setelah ini wajah Anda direkam. Wajah itu dipakai setiap kali absen.',
       child: info == null
           ? Form(
               key: _codeForm,

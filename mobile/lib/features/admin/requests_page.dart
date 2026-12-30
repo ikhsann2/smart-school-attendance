@@ -43,10 +43,10 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
           final l = asList(d);
           if (l.isEmpty) return const EmptyState('Tidak ada pengajuan di sini.', icon: Icons.task_alt);
           return Column(children: [
-            for (final (i, r) in l.indexed)
+            for (final r in l)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Appear(index: i, child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [Expanded(child: Text(asJson(r['employee'])['fullName'] as String, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))), Pill.request(r['status'] as String)]),
                   Text(r['startDate'] == r['endDate'] ? '${tanggalIso(r['startDate'] as String)}${r['startTime'] != null ? ', ${r['startTime']} - ${r['endTime']}' : ''}' : '${tanggalIso(r['startDate'] as String)} s.d. ${tanggalIso(r['endDate'] as String)}'),
                   const Gap(4), Text(r['reason'] as String), if (r['note'] != null) Text(r['note'] as String, style: const TextStyle(color: AppColors.muted)),
@@ -60,7 +60,7 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
                       OutlinedButton(onPressed: () => _decide(r, 'REJECTED', 'Tolak pengajuan'), child: const Text('Tolak')),
                     ],
                   ]),
-                ]))),
+                ])),
               ),
           ]);
         }),

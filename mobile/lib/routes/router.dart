@@ -22,11 +22,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, s) => CustomTransitionPage(
           key: s.pageKey,
           child: build(s),
-          transitionDuration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 240),
-          transitionsBuilder: (_, a, _, child) => FadeTransition(
-            opacity: a,
-            child: SlideTransition(position: Tween(begin: const Offset(.03, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)).animate(a), child: child),
-          ),
+          transitionDuration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 320),
+          // Lembar baru digeser menutupi lembar lama.
+          transitionsBuilder: (_, a, _, child) => SlideTransition(position: Tween(begin: const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutQuart)).animate(a), child: child),
         ),
       );
 
