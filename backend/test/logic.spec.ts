@@ -12,7 +12,7 @@ import { computeTimes, resolveSchedule, Sched, windowError } from '../src/module
 const JKT = 'Asia/Jakarta', D = '2026-12-07'; // Senin
 const at = (h: string) => atLocal(D, h, JKT);
 const sched = (x: Partial<Sched> = {}): Sched => ({
-  employeeId: null, positionId: null, weekday: 1, date: null, isHoliday: false, startTime: '07:00', endTime: '14:00', lateToleranceMin: 10, openBeforeMin: 60,
+  employeeId: null, positionId: null, levelId: null, weekday: 1, date: null, isHoliday: false, startTime: '07:00', endTime: '14:00', lateToleranceMin: 10, openBeforeMin: 60,
   closeAfterStartMin: 180, checkOutUntilMin: 240, breakMin: 0, effectiveFrom: dbDate('2026-01-01'), effectiveTo: null, createdAt: new Date(0), name: 's', ...x,
 });
 const base = { scheduledStart: at('07:00'), scheduledEnd: at('14:00'), breakMin: 0, toleranceMin: 10 };
@@ -30,12 +30,17 @@ describe('perhitungan jam kerja', () => {
 });
 
 describe('jadwal', () => {
-  const emp = { id: 'e', positionId: 'p' };
+  const emp = { id: 'e', positionId: 'p', levelId: 'sd' };
   it('karyawan > jabatan > sekolah, dan tanggal khusus paling kuat', () => {
     const all = [sched({ name: 'school' }), sched({ name: 'pos', positionId: 'p' }), sched({ name: 'emp', employeeId: 'e' })];
     expect(resolveSchedule(all, emp, D)?.name).toBe('emp');
-    expect(resolveSchedule(all, { id: 'x', positionId: 'p' }, D)?.name).toBe('pos');
+    expect(resolveSchedule(all, { id: 'x', positionId: 'p', levelId: 'sd' }, D)?.name).toBe('pos');
     expect(resolveSchedule([...all, sched({ name: 'libur', weekday: null, date: dbDate(D), isHoliday: true })], emp, D)?.name).toBe('libur');
+  });
+  it('jadwal jenjang hanya untuk jenjang itu, dan kalah dari jabatan', () => {
+    const all = [sched({ name: 'school' }), sched({ name: 'tk', levelId: 'tk' }), sched({ name: 'sma', levelId: 'sma' }), sched({ name: 'pos', positionId: 'p' }), sched({ name: 'pos-tk', positionId: 'p', levelId: 'tk' })];
+    const who = (positionId: string, levelId: string) => resolveSchedule(all, { id: 'x', positionId, levelId }, D)?.name;
+    expect([who('q', 'sd'), who('q', 'tk'), who('q', 'sma'), who('p', 'sma'), who('p', 'tk')]).toEqual(['school', 'tk', 'sma', 'pos', 'pos-tk']);
   });
   it('versi lama tetap berlaku untuk tanggal lama', () => {
     const all = [sched({ name: 'lama', effectiveTo: dbDate('2026-12-07') }), sched({ name: 'baru', effectiveFrom: dbDate('2026-12-08') })];
@@ -85,13 +90,21 @@ describe('liveness', () => {
 });
 
 describe('payroll', () => {
-  it('rumus dasar', () => {
-    const r = calculatePay({ baseSalary: 3_000_000, attendanceAllowancePerDay: 20_000, overtimePerHour: 30_000, latePerMinute: 500, absentPerDay: 100_000 },
-      [{ name: 'Jabatan', kind: 'ALLOWANCE', amount: 500_000 }, { name: 'Koperasi', kind: 'DEDUCTION', amount: 50_000 }], { present: 20, absent: 1, lateMin: 30, overtimeMin: 90 });
-    expect(r).toMatchObject({ allowance: 900_000, overtime: 45_000, deduction: 165_000, net: 3_780_000 });
+  const none = { attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0 }, worked = (workedMin: number, x = {}) => ({ workedMin, present: 1, absent: 0, lateMin: 0, overtimeMin: 0, ...x });
+  it.each([[60, 15_000], [120, 30_000], [90, 22_500], [160 * 60, 2_400_000], [0, 0]])('%i menit kerja x Rp15.000 per jam = Rp%i', (min, want) => {
+    expect(calculatePay({ hourlyRate: 15_000, ...none }, [], worked(min)).net).toBe(want);
+  });
+  it('lembur disetujui memakai tarif per jam yang sama, kecuali tarif lembur diisi', () => {
+    expect(calculatePay({ hourlyRate: 15_000, ...none }, [], worked(60, { overtimeMin: 60 })).net).toBe(30_000);
+    expect(calculatePay({ hourlyRate: 15_000, ...none, overtimePerHour: 20_000 }, [], worked(60, { overtimeMin: 60 })).net).toBe(35_000);
+  });
+  it('tunjangan dan potongan', () => {
+    const r = calculatePay({ hourlyRate: 15_000, attendanceAllowancePerDay: 20_000, overtimePerHour: 30_000, latePerMinute: 500, absentPerDay: 100_000 },
+      [{ name: 'Jabatan', kind: 'ALLOWANCE', amount: 500_000 }, { name: 'Koperasi', kind: 'DEDUCTION', amount: 50_000 }], { workedMin: 6000, present: 20, absent: 1, lateMin: 30, overtimeMin: 90 });
+    expect(r).toMatchObject({ base: 1_500_000, allowance: 900_000, overtime: 45_000, deduction: 165_000, net: 2_280_000 });
   });
   it('tanpa pengaturan tidak ada potongan sepihak', () => {
-    expect(calculatePay({ baseSalary: 1000, attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0 }, [], { present: 1, absent: 9, lateMin: 999, overtimeMin: 60 }).net).toBe(1000);
+    expect(calculatePay({ hourlyRate: 15_000, ...none }, [], worked(60, { absent: 9, lateMin: 999 })).net).toBe(15_000);
   });
 });
 
@@ -104,6 +117,7 @@ describe('asisten', () => {
     ['Berapa total gaji seluruh staff bulan ini?', { intent: 'PAYROLL', kind: 'STAFF' }],
     ['Siapa yang belum melakukan check-out hari ini?', { intent: 'NO_CHECKOUT', today: true }],
     ['siapa yang telat bulan lalu', { intent: 'LATE', month: 11 }],
+    ['Berapa guru SMK yang sakit bulan ini', { intent: 'SICK', level: 'SMK' }],
     ['resep nasi goreng', { intent: 'UNKNOWN' }],
   ])('%s', (s, want) => expect(q(s)).toMatchObject(want));
   it('anomali: sering terlambat ditandai, yang normal tidak', () => {

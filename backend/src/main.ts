@@ -28,7 +28,7 @@ async function main() {
   if (process.env.REDIS_URL) app.useWebSocketAdapter(new RedisIoAdapter(app));
   configure(app);
   if (process.env.SWAGGER !== 'off') {
-    SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('Smart School Attendance API').setVersion('0.1').addBearerAuth().build()));
+    SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('NexaPresensi API').setVersion('0.1').addBearerAuth().build()));
   }
   // Dashboard web (hasil `flutter build web`) disajikan dari server yang sama.
   const web = process.env.WEB_DIR ?? path.join(process.cwd(), 'public');

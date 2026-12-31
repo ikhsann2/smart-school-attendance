@@ -13,7 +13,8 @@ import { nextEmployeeNo } from './employee-no';
 
 export const EMPLOYMENT = ['TETAP', 'KONTRAK', 'HONORER', 'MAGANG'];
 class EmployeeDto {
-  @IsUUID() schoolId: string;
+  @IsOptional() @IsUUID() schoolId?: string; // hanya ada satu sekolah, diisi server
+  @IsUUID('all', { message: 'Pilih jenjang' }) levelId: string;
   /** Diabaikan: ID dibuat sistem. Dibiarkan agar aplikasi versi lama tidak gagal. */
   @IsOptional() @IsString() @MaxLength(30) employeeNo?: string;
   @IsString() @MinLength(3) @MaxLength(120) fullName: string;
@@ -33,9 +34,10 @@ class ProfileDto {
 class ListQuery extends SchoolQuery {
   @IsOptional() @IsString() @MaxLength(80) q?: string;
   @IsOptional() @IsEnum(PositionKind) kind?: PositionKind;
+  @IsOptional() @IsUUID() levelId?: string;
   @Type(() => Number) @IsInt() @Min(1) page = 1;
 }
-const include = { position: true, department: true, school: { include: { level: true } }, face: { select: { status: true, consentAt: true, samples: true } } } as const;
+const include = { position: true, department: true, level: true, face: { select: { status: true, consentAt: true, samples: true } } } as const;
 
 export function searchWhere(q?: string): Prisma.EmployeeWhereInput {
   return q ? { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { employeeNo: { contains: q, mode: 'insensitive' } }] } : {};
@@ -47,7 +49,7 @@ export class EmployeesController {
 
   @Get() @Perm('employee.view') async list(@Me() me: AuthUser, @Query() q: ListQuery) {
     const where: Prisma.EmployeeWhereInput = {
-      schoolId: scopeSchool(me, q.schoolId), deletedAt: null, approval: 'APPROVED', ...searchWhere(q.q), position: q.kind ? { kind: q.kind } : undefined,
+      schoolId: scopeSchool(me, q.schoolId), deletedAt: null, approval: 'APPROVED', ...searchWhere(q.q), position: q.kind ? { kind: q.kind } : undefined, levelId: q.levelId,
     };
     const [total, items] = await Promise.all([
       this.db.employee.count({ where }), this.db.employee.findMany({ where, include, orderBy: { fullName: 'asc' }, take: 50, skip: (q.page - 1) * 50 }),
@@ -56,14 +58,15 @@ export class EmployeesController {
   }
 
   @Post() @Perm('employee.manage') async create(@Me() me: AuthUser, @Body() d: EmployeeDto) {
-    assertSchool(me, d.schoolId);
+    const schoolId = d.schoolId ?? me.schoolId ?? (await this.db.mainSchool()).id;
+    assertSchool(me, schoolId);
     const temporaryPassword = randomToken(9);
     const passwordHash = await hashPassword(temporaryPassword);
     const e = await this.db.$transaction(async (tx) => {
-      const id = await nextEmployeeNo(tx, d.schoolId);
-      const user = await tx.user.create({ data: { username: id.username, passwordHash, role: 'EMPLOYEE', schoolId: d.schoolId } });
+      const id = await nextEmployeeNo(tx, d.levelId);
+      const user = await tx.user.create({ data: { username: id.username, passwordHash, role: 'EMPLOYEE', schoolId } });
       return tx.employee.create({
-        data: { ...d, seq: id.seq, employeeNo: id.employeeNo, userId: user.id, payrollSetting: { create: {} }, assignments: { create: { schoolId: d.schoolId, positionId: d.positionId, className: d.className } } }, include,
+        data: { ...d, schoolId, seq: id.seq, employeeNo: id.employeeNo, userId: user.id, payrollSetting: { create: {} }, assignments: { create: { schoolId, positionId: d.positionId, className: d.className } } }, include,
       });
     });
     await this.audit.log(me, 'CREATE', 'employee', e.id, e.schoolId, { employeeNo: e.employeeNo });

@@ -82,17 +82,19 @@ model SchoolLevel {
   id      String   @id @default(uuid()) @db.Uuid
   code    String   @unique
   name    String
-  schools School[]
+  employees Employee[]
+  schedules WorkSchedule[]
   @@map("school_levels")
 }
 
+/// Aplikasi ini untuk satu sekolah. Jenjang (TK sampai SMK) melekat pada karyawan, bukan pada sekolah.
 model School {
   id        String    @id @default(uuid()) @db.Uuid
   name      String
   address   String?
   timezone  String    @default("Asia/Jakarta")
-  levelId   String    @map("level_id") @db.Uuid
-  level     SchoolLevel @relation(fields: [levelId], references: [id])
+  /// Gaji per jam kerja untuk semua karyawan, kecuali yang diatur sendiri di PayrollSetting.
+  hourlyRate Int      @default(15000) @map("hourly_rate")
   /// Dibagikan sekolah ke karyawan untuk mendaftar sendiri. null = pendaftaran ditutup.
   registrationCode  String? @unique @map("registration_code")
   requireProofSick  Boolean @default(true) @map("require_proof_sick")
@@ -176,6 +178,8 @@ model Employee {
   user         User      @relation(fields: [userId], references: [id])
   schoolId     String    @map("school_id") @db.Uuid
   school       School    @relation(fields: [schoolId], references: [id])
+  levelId      String    @map("level_id") @db.Uuid
+  level        SchoolLevel @relation(fields: [levelId], references: [id])
   /// Nomor urut otomatis; dasar dari employeeNo.
   seq          Int       @unique @default(autoincrement())
   employeeNo   String    @unique @map("employee_no")
@@ -247,6 +251,8 @@ model WorkSchedule {
   employee    Employee? @relation(fields: [employeeId], references: [id])
   positionId  String?   @map("position_id") @db.Uuid
   position    Position? @relation(fields: [positionId], references: [id])
+  levelId     String?   @map("level_id") @db.Uuid
+  level       SchoolLevel? @relation(fields: [levelId], references: [id])
   name        String
   weekday     Int?      // 0 = Minggu ... 6 = Sabtu
   date        DateTime? @db.Date
@@ -429,6 +435,9 @@ model SupportingDocument {
 model PayrollSetting {
   employeeId String   @id @map("employee_id") @db.Uuid
   employee   Employee @relation(fields: [employeeId], references: [id])
+  /// null = ikut tarif sekolah.
+  hourlyRate Int?     @map("hourly_rate")
+  /// Tidak dipakai lagi sejak gaji dihitung per jam; disimpan sebagai riwayat.
   baseSalary Int      @default(0) @map("base_salary")
   attendanceAllowancePerDay Int @default(0) @map("attendance_allowance_per_day")
   overtimePerHour    Int @default(0) @map("overtime_per_hour")

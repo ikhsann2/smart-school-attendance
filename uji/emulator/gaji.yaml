@@ -1,0 +1,7 @@
+appId: id.smartschool.smart_school_attendance
+---
+- tapOn: "Selesai"
+- tapOn: "Riwayat"
+- scrollUntilVisible: { element: "(?s).*Perkiraan gaji bulan ini.*" }
+- assertVisible: "(?s).*x Rp 15.000.*"
+- takeScreenshot: 09-perkiraan-gaji

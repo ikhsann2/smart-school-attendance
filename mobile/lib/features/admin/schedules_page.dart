@@ -13,12 +13,11 @@ class SchedulesPage extends ConsumerWidget {
   const SchedulesPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final school = activeSchool(ref), edit = ref.watch(sessionProvider).valueOrNull!.can('schedule.manage');
-    if (school == null) return const NeedSchool();
+    final school = schoolId(ref), edit = ref.watch(sessionProvider).valueOrNull!.can('schedule.manage');
     return AdminPage(
       actions: [if (edit) FilledButton.icon(onPressed: () => showForm<void>(context, 'Buat jadwal', ScheduleForm(school)), icon: const Icon(Icons.add), label: const Text('Buat jadwal'))],
       children: [
-        const Text('Jadwal karyawan mengalahkan jadwal jabatan, dan jadwal jabatan mengalahkan jadwal sekolah. Tanggal khusus selalu diutamakan. Perubahan berlaku mulai hari ini.', style: TextStyle(color: AppColors.muted)),
+        const Text('Yang lebih khusus diutamakan: karyawan, lalu jabatan, lalu jenjang, lalu seluruh sekolah. Tanggal khusus mengalahkan semuanya. Perubahan berlaku mulai hari ini.', style: TextStyle(color: AppColors.muted)),
         const Gap(14),
         Fetch('/schedules?schoolId=$school', builder: (_, d) {
           final l = asList(d);
@@ -27,7 +26,7 @@ class SchedulesPage extends ConsumerWidget {
             for (final s in l) ...[
               ListTile(
                 title: Text('${s['name']}, ${s['date'] != null ? tanggalIso((s['date'] as String).substring(0, 10)) : _days[s['weekday'] as int]}', style: TextStyle(fontWeight: FontWeight.w600, color: s['effectiveTo'] == null ? AppColors.text : AppColors.muted)),
-                subtitle: Text('${s['isHoliday'] == true ? 'Libur' : '${s['startTime']} - ${s['endTime']}, toleransi ${s['lateToleranceMin']} menit, istirahat ${s['breakMin']} menit'}\nUntuk ${s['employee'] != null ? asJson(s['employee'])['fullName'] : s['position'] != null ? asJson(s['position'])['name'] : 'seluruh sekolah'}${s['effectiveTo'] != null ? ', berakhir ${(s['effectiveTo'] as String).substring(0, 10)}' : ''}'),
+                subtitle: Text('${s['isHoliday'] == true ? 'Libur' : '${s['startTime']} - ${s['endTime']}, toleransi ${s['lateToleranceMin']} menit, istirahat ${s['breakMin']} menit'}\nUntuk ${s['employee'] != null ? asJson(s['employee'])['fullName'] : s['position'] != null ? asJson(s['position'])['name'] : s['level'] != null ? 'jenjang ${asJson(s['level'])['code']}' : 'seluruh sekolah'}${s['effectiveTo'] != null ? ', berakhir ${(s['effectiveTo'] as String).substring(0, 10)}' : ''}'),
                 isThreeLine: true,
                 trailing: edit && s['effectiveTo'] == null ? IconButton(tooltip: 'Akhiri', icon: const Icon(Icons.event_busy), onPressed: () async {
                   if (await confirm(context, 'Akhiri jadwal?', 'Jadwal berhenti mulai hari ini. Laporan lama tidak berubah.', 'Akhiri') && context.mounted) await run(context, ref, () => ref.read(apiProvider).post('/schedules/${s['id']}/end'), ok: 'Jadwal diakhiri');
@@ -52,7 +51,7 @@ class ScheduleForm extends ConsumerStatefulWidget {
 class _ScheduleFormState extends ConsumerState<ScheduleForm> {
   final _form = GlobalKey<FormState>(), _name = TextEditingController(text: 'Jadwal reguler'), _late = TextEditingController(text: '0'), _break = TextEditingController(text: '0'), _open = TextEditingController(text: '90'), _closeIn = TextEditingController(text: '240'), _closeOut = TextEditingController(text: '360');
   String _target = 'SCHOOL';
-  String? _position;
+  String? _position, _level;
   final _employees = <String>{};
   final _week = <int>{1, 2, 3, 4, 5};
   bool _special = false, _holiday = false;
@@ -76,10 +75,11 @@ class _ScheduleFormState extends ConsumerState<ScheduleForm> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     if (!_special && _week.isEmpty) return toast(context, 'Pilih minimal satu hari', error: true);
+    if (_target == 'LEVEL' && _level == null) return toast(context, 'Pilih jenjang', error: true);
     if (_target == 'POSITION' && _position == null) return toast(context, 'Pilih jabatan', error: true);
     if (_target == 'EMPLOYEE' && _employees.isEmpty) return toast(context, 'Pilih karyawan', error: true);
     final ok = await run(context, ref, () => ref.read(apiProvider).post('/schedules', {
-          'schoolId': widget.school, 'name': _name.text.trim(), if (_target == 'POSITION') 'positionId': _position, if (_target == 'EMPLOYEE') 'employeeIds': _employees.toList(),
+          'schoolId': widget.school, 'name': _name.text.trim(), if (_target == 'LEVEL') 'levelId': _level, if (_target == 'POSITION') 'positionId': _position, if (_target == 'EMPLOYEE') 'employeeIds': _employees.toList(),
           if (_special) 'date': ymd(_date) else 'weekdays': _week.toList(), 'isHoliday': _holiday, 'startTime': _hm(_in), 'endTime': _hm(_out), 'lateToleranceMin': int.parse(_late.text), 'breakMin': int.parse(_break.text),
           'openBeforeMin': int.parse(_open.text), 'closeAfterStartMin': int.parse(_closeIn.text), 'checkOutUntilMin': int.parse(_closeOut.text),
         }), ok: 'Jadwal disimpan');
@@ -92,8 +92,9 @@ class _ScheduleFormState extends ConsumerState<ScheduleForm> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Nama jadwal atau shift'), validator: wajib),
           const Gap(),
-          DropdownButtonFormField<String>(initialValue: _target, decoration: const InputDecoration(labelText: 'Berlaku untuk'), onChanged: (v) => setState(() => _target = v!), items: const [DropdownMenuItem(value: 'SCHOOL', child: Text('Seluruh sekolah')), DropdownMenuItem(value: 'POSITION', child: Text('Satu jabatan')), DropdownMenuItem(value: 'EMPLOYEE', child: Text('Karyawan tertentu'))]),
+          DropdownButtonFormField<String>(initialValue: _target, decoration: const InputDecoration(labelText: 'Berlaku untuk'), onChanged: (v) => setState(() => _target = v!), items: const [DropdownMenuItem(value: 'SCHOOL', child: Text('Seluruh sekolah')), DropdownMenuItem(value: 'LEVEL', child: Text('Satu jenjang')), DropdownMenuItem(value: 'POSITION', child: Text('Satu jabatan')), DropdownMenuItem(value: 'EMPLOYEE', child: Text('Karyawan tertentu'))]),
           const Gap(),
+          if (_target == 'LEVEL') Fetch('/reference', lines: 1, builder: (_, d) => DropdownButtonFormField<String>(initialValue: _level, decoration: const InputDecoration(labelText: 'Jenjang'), onChanged: (v) => _level = v, items: [for (final l in asList(asJson(d)['levels'])) DropdownMenuItem(value: l['id'] as String, child: Text('${l['code']} - ${l['name']}'))])),
           if (_target == 'POSITION') Fetch('/reference', lines: 1, builder: (_, d) => DropdownButtonFormField<String>(initialValue: _position, decoration: const InputDecoration(labelText: 'Jabatan'), onChanged: (v) => _position = v, items: [for (final p in asList(asJson(d)['positions'])) DropdownMenuItem(value: p['id'] as String, child: Text(p['name'] as String))])),
           if (_target == 'EMPLOYEE') Fetch('/employees?page=1&schoolId=${widget.school}', lines: 1, builder: (_, d) => Wrap(spacing: 6, runSpacing: 6, children: [for (final e in asList(asJson(d)['items'])) FilterChip(label: Text(e['fullName'] as String), selected: _employees.contains(e['id']), onSelected: (v) => setState(() => v ? _employees.add(e['id'] as String) : _employees.remove(e['id'])))])),
           SwitchListTile(contentPadding: EdgeInsets.zero, value: _special, onChanged: (v) => setState(() => _special = v), title: const Text('Hanya satu tanggal'), subtitle: const Text('Untuk hari libur atau kegiatan sekolah')),

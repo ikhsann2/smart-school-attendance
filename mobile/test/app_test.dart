@@ -17,6 +17,7 @@ import 'package:smart_school_attendance/main.dart';
 import 'package:smart_school_attendance/providers/providers.dart';
 import 'package:smart_school_attendance/services/api.dart';
 import 'package:smart_school_attendance/themes/app_theme.dart';
+import 'package:smart_school_attendance/widgets/logo.dart';
 import 'package:smart_school_attendance/widgets/scene.dart';
 import 'package:smart_school_attendance/widgets/stamp.dart';
 
@@ -36,6 +37,8 @@ class FakeApi extends Api {
   @override
   Future<void> setServer(String value) async => server = value;
   @override
+  Future<dynamic> put(String path, [Object body = const <String, dynamic>{}]) async { sent.add('$path $body'); return <String, dynamic>{}; }
+  @override
   Future<dynamic> post(String path, [Object body = const <String, dynamic>{}]) async { sent.add(path); return <String, dynamic>{}; }
   @override
   Future<dynamic> get(String path) async => switch (path.split('?').first) {
@@ -45,6 +48,13 @@ class FakeApi extends Api {
         '/monitoring/today' => {'summary': {'total': 2, 'present': 1, 'late': 1, 'leave': 0, 'sick': 0, 'notYet': 1, 'off': 0, 'working': 1, 'pct': 50}, 'items': [{'employeeId': 'a', 'fullName': 'Guru Satu', 'employeeNo': 'SD-001', 'level': 'SD', 'position': 'Guru', 'kind': 'TEACHER', 'status': 'LATE', 'checkIn': '07:05', 'checkOut': null, 'method': 'GPS', 'distanceM': 12, 'review': 'NONE'}, {'employeeId': 'b', 'fullName': 'Staff Dua', 'employeeNo': 'SD-002', 'level': 'SD', 'position': 'Tata Usaha', 'kind': 'STAFF', 'status': 'PENDING', 'checkIn': null, 'checkOut': null, 'method': null, 'distanceM': null, 'review': 'NONE'}]},
         '/monitoring/trend' => {'daily': [for (var i = 10; i < 24; i++) {'date': '2026-12-$i', 'onTime': i - 10, 'late': 1}], 'levels': [{'level': 'SD', 'present': 9}]},
         '/reports/employees/a' => recap,
+        '/reference' => {
+            'levels': [for (final c in ['TK', 'SD', 'SMP', 'SMA', 'SMK']) {'id': 'l$c', 'code': c, 'name': 'Jenjang $c', 'employees': 2}], 'positions': [{'id': 'p1', 'name': 'Guru'}],
+            'schools': [{'id': 's', 'name': 'Sekolah Uji', 'address': null, 'timezone': 'Asia/Jakarta', 'hourlyRate': 15000, 'registrationCode': null}],
+          },
+        '/payroll/estimate' => {'workedMin': 630, 'overtimeMin': 0, 'hourlyRate': 15000, 'base': 157500, 'overtime': 0, 'allowance': 0, 'deduction': 0, 'net': 157500},
+        '/payroll' => {'totalNet': 157500, 'items': [{'id': 'g', 'status': 'DRAFT', 'base': 157500, 'overtime': 0, 'net': 157500, 'employee': {'fullName': 'Guru Satu', 'employeeNo': 'SD-0001'}, 'snapshot': {'attendance': {'workedMin': 630}, 'setting': {'hourlyRate': 15000}, 'allowances': [], 'deductions': []}}]},
+        '/payroll/settings/a' => {'hourlyRate': null, 'schoolRate': 15000, 'components': []},
         _ => <dynamic>[],
       };
 }
@@ -56,7 +66,7 @@ final Json recap = {
 
 Json user(String role, {bool change = false}) => {
       'id': 'u', 'username': 'x', 'role': role, 'mustChangePassword': change, 'mfaEnabled': false, 'permissions': role == 'ADMIN' ? ['attendance.view', 'ai.use', 'employee.view'] : <String>[],
-      'school': {'id': 's', 'name': 'SD Uji', 'level': 'SD'},
+      'school': {'id': 's', 'name': 'Sekolah Uji'},
       'employee': role == 'EMPLOYEE' ? {'id': 'a', 'employeeNo': 'SD-001', 'fullName': 'Siti Aminah', 'position': 'Guru', 'faceStatus': 'APPROVED'} : null,
     };
 
@@ -66,7 +76,7 @@ class RegisterApi extends FakeApi {
   @override
   bool get hasSession => current != null;
   @override
-  Future<Map<String, dynamic>> registerInfo(String code) async => code == 'KODE2345' ? {'school': 'SD Uji', 'level': 'SD', 'positions': [{'id': 'p1', 'name': 'Guru'}]} : throw ApiException('Kode sekolah salah atau pendaftaran sedang ditutup', 404);
+  Future<Map<String, dynamic>> registerInfo(String code) async => code == 'KODE2345' ? {'school': 'Sekolah Uji', 'levels': [{'id': 'l1', 'code': 'SD', 'name': 'Sekolah Dasar'}, {'id': 'l2', 'code': 'SMK', 'name': 'Sekolah Menengah Kejuruan'}], 'positions': [{'id': 'p1', 'name': 'Guru'}]} : throw ApiException('Kode sekolah salah atau pendaftaran sedang ditutup', 404);
   @override
   Future<String> register(Map<String, dynamic> b) async { body = b; current = user('EMPLOYEE')..['employee'] = {...asJson(user('EMPLOYEE')['employee']), 'faceStatus': null, 'approval': 'PENDING'}; return 'SD-0007'; }
   @override
@@ -84,7 +94,7 @@ Future<FakeApi> open(WidgetTester t, Json? me, {Size size = const Size(400, 860)
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final api = FakeApi(me: me, record: record);
-  await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const SmartSchoolApp()));
+  await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const NexaApp(splash: false)));
   await settle(t);
   return api;
 }
@@ -124,7 +134,7 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final api = RegisterApi()..server = 'https://absen.sekolah.id';
-    await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const SmartSchoolApp()));
+    await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const NexaApp(splash: false)));
     await settle(t);
     await t.tap(find.text('Daftar akun karyawan'));
     await settle(t);
@@ -135,10 +145,17 @@ void main() {
     await t.enterText(find.byType(TextFormField), 'KODE2345');
     await t.tap(find.text('Lanjut'));
     await settle(t);
-    expect(find.text('SD Uji'), findsOneWidget);
+    expect(find.text('Sekolah Uji'), findsOneWidget);
     for (final f in {'Nama lengkap': 'Guru Baru', 'Nomor telepon': '081234567890', 'Buat kata sandi': 'kata-sandi-uji', 'Ulangi kata sandi': 'kata-sandi-uji'}.entries) {
       await t.enterText(find.widgetWithText(TextFormField, f.key), f.value);
     }
+    await t.tap(find.text('Lanjut rekam wajah'));
+    await settle(t);
+    expect(find.text('Pilih jenjang'), findsOneWidget);
+    await t.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Jenjang'));
+    await settle(t);
+    await t.tap(find.text('SMK - Sekolah Menengah Kejuruan').last);
+    await settle(t);
     await t.tap(find.widgetWithText(DropdownButtonFormField<String>, 'Jabatan'));
     await settle(t);
     await t.tap(find.text('Guru').last);
@@ -146,6 +163,7 @@ void main() {
     await t.tap(find.text('Lanjut rekam wajah'));
     await settle(t);
     expect(api.body?.containsKey('employeeNo'), isFalse);
+    expect(api.body?['levelId'], 'l2');
     expect(find.text('SD-0007'), findsOneWidget);
     await t.tap(find.text('Lanjut'));
     await settle(t);
@@ -226,6 +244,48 @@ void main() {
       expect(out.getPixel(35, 5).r, lessThan(60), reason: 'rotasi $r');
       expect(out.getPixel(5, 35).r, lessThan(60), reason: 'rotasi $r');
     }
+  });
+
+  testWidgets('animasi pembuka tampil dulu, lalu menghilang sendiri', (t) async {
+    t.view.physicalSize = const Size(400, 860);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(FakeApi())], child: const NexaApp()));
+    for (final ms in [300, 500, 500]) {
+      await t.pump(Duration(milliseconds: ms));
+      expect(find.byType(SplashOverlay), findsOneWidget);
+    }
+    await settle(t);
+    expect(find.byType(SplashOverlay), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+
+  testWidgets('gaji per jam: karyawan melihat perkiraan, admin mengubah tarif', (t) async {
+    await open(t, user('EMPLOYEE'), size: const Size(400, 1800));
+    await t.tap(find.text('Riwayat'));
+    await settle(t);
+    expect(find.text('Rp 157.500'), findsNWidgets(2));
+    expect(find.text('10j 30m x Rp 15.000'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    final api = await open(t, user('ADMIN')..['permissions'] = ['attendance.view', 'payroll.view', 'payroll.manage', 'school.manage'], size: const Size(1280, 1200));
+    await t.tap(find.text('Penggajian'));
+    await settle(t);
+    expect(find.text('Rp 15.000'), findsOneWidget);
+    await t.tap(find.text('Ubah'));
+    await settle(t);
+    await t.enterText(find.widgetWithText(TextFormField, 'Gaji per jam'), '20000');
+    await t.pump();
+    expect(find.textContaining('160 jam sebulan = Rp 3.200.000'), findsOneWidget);
+    await t.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    await settle(t);
+    expect(api.sent, contains('/payroll/rate {hourlyRate: 20000}'));
+    await t.tap(find.text('Profil sekolah'));
+    await settle(t);
+    for (final c in ['TK', 'SD', 'SMP', 'SMA', 'SMK']) {
+      expect(find.text(c), findsOneWidget);
+    }
+    expect(find.text('Tambah sekolah'), findsNothing);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('admin: menu mengikuti hak akses, dashboard dan filter monitoring', (t) async {

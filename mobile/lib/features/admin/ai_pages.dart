@@ -18,12 +18,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   Widget build(BuildContext context) {
     final q = 'year=${_m.year}&month=${_m.month}';
     return AdminPage(actions: [MonthPicker(value: _m, onChanged: (v) => setState(() => _m = v))], children: [
-      Fetch(withSchool(ref, '/ai/report?$q'), builder: (_, d) {
+      Fetch('/ai/report?$q', builder: (_, d) {
         final r = asJson(d);
         return Panel(title: 'Ringkasan ${r['period']}', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final p in r['paragraphs'] as List) Padding(padding: const EdgeInsets.only(bottom: 10), child: SelectableText('$p', style: const TextStyle(height: 1.5))), Text('Sumber: ${r['source']}', style: const TextStyle(fontSize: 12.5, color: AppColors.muted))]));
       }),
       const Gap(14),
-      Fetch(withSchool(ref, '/ai/anomalies?$q'), builder: (_, d) {
+      Fetch('/ai/anomalies?$q', builder: (_, d) {
         final r = asJson(d), l = asList(r['items']);
         return Panel(title: 'Pola yang perlu diperhatikan', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(r['note'] as String, style: const TextStyle(color: AppColors.muted)), if (l.isEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Text('Tidak ada pola yang menonjol bulan ini.')),
@@ -55,7 +55,7 @@ class _AssistantPageState extends ConsumerState<AssistantPage> {
     _input.clear();
     setState(() => _busy = true);
     try {
-      final s = ref.read(schoolFilterProvider), r = asJson(await ref.read(apiProvider).post('/ai/ask', {'question': q.trim(), if (s != null) 'schoolId': s}));
+      final r = asJson(await ref.read(apiProvider).post('/ai/ask', {'question': q.trim()}));
       if (mounted) setState(() => _chat.insert(0, (q, r)));
     } catch (e) {
       if (mounted) toast(context, '$e', error: true);

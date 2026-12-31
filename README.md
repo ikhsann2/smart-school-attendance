@@ -1,17 +1,19 @@
 <div align="center">
 
-# 🏫 Smart School Attendance
+<img src="docs/gambar/logo.svg" width="112" alt="Logo NexaPresensi: huruf N yang kaki kanannya membentuk orang">
+
+# NexaPresensi
 
 **Absen cukup dengan ponsel dan wajah. Rekap dan gaji dihitung otomatis.**
 
-Aplikasi absensi, pemantauan, dan penggajian karyawan untuk TK, SD, dan SMP dalam satu sistem.
+Aplikasi absensi, pemantauan, dan penggajian karyawan untuk satu sekolah dengan jenjang TK, SD, SMP, SMA, dan SMK.
 
 [![Build APK](https://github.com/ikhsann2/smart-school-attendance/actions/workflows/build.yml/badge.svg)](https://github.com/ikhsann2/smart-school-attendance/actions/workflows/build.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-### [📱 Unduh APK Android](https://github.com/ikhsann2/smart-school-attendance/releases/latest/download/smart-school-attendance.apk)
+### [📱 Unduh APK Android](https://github.com/ikhsann2/smart-school-attendance/releases/latest/download/NexaPresensi.apk)
 
 </div>
 
@@ -43,9 +45,9 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 | Daftar akun sendiri dari ponsel dengan rekam wajah | Setujui pendaftar baru sekali klik |
 | Absen masuk dan pulang (GPS atau QR + wajah) | Dashboard dan monitoring real-time |
 | Ajukan sakit dan izin dengan foto bukti | Setujui, tolak, atau minta perbaikan pengajuan |
-| Kalender absensi berwarna dan unduh PDF | Jadwal per sekolah, jabatan, atau karyawan |
+| Kalender absensi berwarna dan unduh PDF | Jadwal per sekolah, jenjang, jabatan, atau karyawan |
 | Ajukan koreksi bila lupa absen | Rekap bulanan PDF dan Excel |
-| Unduh slip gaji | Gaji otomatis dengan persetujuan terpisah |
+| Lihat perkiraan gaji berjalan dan unduh slip | Atur gaji per jam; total jam sebulan dihitung menjadi gaji |
 | Hapus data wajah kapan saja | Asisten tanya jawab, deteksi pola janggal, audit log |
 
 Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMPILAN.md).
@@ -72,6 +74,7 @@ Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMP
 | Cek lokasi | Rumus Haversine | Menghitung jarak ponsel ke sekolah dalam meter |
 | QR sekali pakai | HMAC-SHA256 + masa berlaku | QR tidak bisa dibuat orang luar atau dipakai ulang |
 | Kata sandi | Argon2id | Kata sandi tidak pernah disimpan apa adanya |
+| Gaji per jam | Total menit kerja sebulan ÷ 60 × tarif | Contoh: 160 jam × Rp15.000 = Rp2.400.000. Tarif bisa diatur untuk semua atau per karyawan |
 | ID karyawan otomatis | Sequence PostgreSQL | Nomor urut seperti SD-0007, tidak mungkin kembar walau nama sama |
 | Data wajah dan lampiran | AES-256-GCM | Dienkripsi sebelum masuk database |
 | Verifikasi dua langkah | TOTP (RFC 6238) | Kode 6 angka dari aplikasi autentikator |
@@ -82,8 +85,8 @@ Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMP
 
 1. **Pasang server.** Ikuti [panduan pemasangan](docs/PEMASANGAN.md). Aplikasi membutuhkan server agar data semua karyawan terkumpul.
 2. **Unduh APK** di ponsel, lalu isi alamat server saat pertama masuk.
-3. Masuk sebagai Super Admin dan buat: sekolah, akun admin, titik GPS, dan jadwal.
-4. Bagikan **kode sekolah** (menu Data karyawan). Karyawan memilih **Daftar akun karyawan**, mengisi data, mendapat ID otomatis, merekam wajah, lalu menunggu persetujuan admin.
+3. Masuk sebagai Super Admin, isi profil sekolah dan gaji per jam, lalu buat akun admin, titik GPS, dan jadwal.
+4. Bagikan **kode sekolah** (menu Data karyawan). Karyawan memilih **Daftar akun karyawan**, memilih jenjang, mengisi data, mendapat ID otomatis, merekam wajah, lalu menunggu persetujuan admin.
 
 ## Susunan proyek
 

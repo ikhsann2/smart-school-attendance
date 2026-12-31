@@ -11,7 +11,7 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => AdminPage(children: [
         if (ref.watch(sessionProvider).valueOrNull?.can('ai.use') ?? false)
-          Fetch(withSchool(ref, '/ai/recommendations'), lines: 1, builder: (_, d) {
+          Fetch('/ai/recommendations', lines: 1, builder: (_, d) {
             final l = asList(d);
             if (l.isEmpty) return const SizedBox.shrink();
             return Padding(
@@ -21,9 +21,9 @@ class DashboardPage extends ConsumerWidget {
               ])),
             );
           }),
-        Fetch(withSchool(ref, '/monitoring/today'), builder: (_, d) => _Summary(asJson(asJson(d)['summary']))),
+        Fetch('/monitoring/today', builder: (_, d) => _Summary(asJson(asJson(d)['summary']))),
         const Gap(14),
-        Fetch(withSchool(ref, '/monitoring/trend'), builder: (context, d) => _Trend(asJson(d))),
+        Fetch('/monitoring/trend', builder: (context, d) => _Trend(asJson(d))),
         const Gap(14),
         const Panel(title: 'Absensi terbaru', child: LiveList(limit: 8)),
       ]);
@@ -124,8 +124,8 @@ class LiveList extends ConsumerWidget {
   final int limit;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final school = activeSchool(ref), live = ref.watch(liveProvider).where((x) => school == null || x['schoolId'] == school).toList();
-    return Fetch(withSchool(ref, '/monitoring/today'), builder: (_, d) {
+    final live = ref.watch(liveProvider);
+    return Fetch('/monitoring/today', builder: (_, d) {
       final seen = <String>{};
       final rows = <Json>[
         for (final x in live) if (seen.add('${x['employeeId']}${x['type']}')) x,
@@ -173,12 +173,12 @@ class _MonitoringPageState extends ConsumerState<MonitoringPage> {
         TextField(onChanged: (v) => setState(() => _q = v.toLowerCase()), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Cari nama atau ID karyawan')),
         const Gap(),
         Wrap(spacing: 20, runSpacing: 8, children: [
-          _chips(const {'TK': 'TK', 'SD': 'SD', 'SMP': 'SMP'}, _level, (v) => _level = v),
+          _chips({for (final j in jenjang) j: j}, _level, (v) => _level = v),
           _chips(const {'TEACHER': 'Guru', 'HOMEROOM': 'Wali kelas', 'STAFF': 'Staff'}, _kind, (v) => _kind = v),
           _chips(const {'PRESENT': 'Hadir', 'LATE': 'Terlambat', 'SICK': 'Sakit', 'LEAVE': 'Izin', 'PENDING': 'Belum absen'}, _status, (v) => _status = v),
         ]),
         const Gap(14),
-        Fetch(withSchool(ref, '/monitoring/today'), builder: (_, d) {
+        Fetch('/monitoring/today', builder: (_, d) {
           final rows = asList(asJson(d)['items']).where((r) =>
               (_level == null || r['level'] == _level) && (_kind == null || r['kind'] == _kind) && (_status == null || r['status'] == _status) &&
               ('${r['fullName']} ${r['employeeNo']}'.toLowerCase().contains(_q))).toList();

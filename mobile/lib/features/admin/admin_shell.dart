@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../providers/providers.dart';
 import '../../themes/app_theme.dart';
+import '../../widgets/logo.dart';
 import '../../widgets/ui.dart';
 import 'ai_pages.dart';
 import 'attendance_admin.dart';
@@ -29,7 +30,7 @@ final _menus = <_Menu>[
   _Menu('dashboard', 'Dashboard', Icons.space_dashboard_outlined, 'attendance.view', () => const DashboardPage()),
   _Menu('monitoring', 'Monitoring', Icons.groups_outlined, 'attendance.view', () => const MonitoringPage()),
   _Menu('employees', 'Data karyawan', Icons.badge_outlined, 'employee.view', () => const EmployeesPage()),
-  _Menu('schools', 'Sekolah dan jenjang', Icons.school_outlined, 'school.manage', () => const SchoolsPage()),
+  _Menu('schools', 'Profil sekolah', Icons.school_outlined, 'school.manage', () => const SchoolsPage()),
   _Menu('review', 'Pemeriksaan absensi', Icons.fact_check_outlined, 'attendance.review', () => const ReviewPage()),
   _Menu('correction', 'Koreksi absensi', Icons.edit_calendar_outlined, 'attendance.review', () => const CorrectionsPage()),
   _Menu('qr', 'QR Code', Icons.qr_code_2, 'qr.issue', () => const QrPage()),
@@ -63,7 +64,7 @@ class AdminShell extends ConsumerWidget {
       color: AppColors.light,
       child: SafeArea(
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          const Padding(padding: EdgeInsets.fromLTRB(10, 10, 10, 18), child: Text('Smart School\nAttendance', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.2))),
+          const Padding(padding: EdgeInsets.fromLTRB(10, 10, 10, 18), child: Align(alignment: Alignment.centerLeft, child: NexaBrand(size: 20))),
           for (final m in menus)
             Padding(
               padding: const EdgeInsets.only(bottom: 2),
@@ -83,14 +84,13 @@ class AdminShell extends ConsumerWidget {
     final page = AnimatedSwitcher(
       duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 220),
       layoutBuilder: (child, old) => Stack(fit: StackFit.expand, children: [...old, ?child]),
-      child: KeyedSubtree(key: ValueKey('${current.id}-${ref.watch(schoolFilterProvider)}'), child: current.build()),
+      child: KeyedSubtree(key: ValueKey(current.id), child: current.build()),
     );
     return Scaffold(
       appBar: AppBar(
         title: Text(current.label),
         automaticallyImplyLeading: !wide,
         actions: [
-          if (me.role == 'SUPER_ADMIN') const _SchoolSwitch(),
           IconButton(tooltip: 'Notifikasi', onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_outlined)),
           IconButton(tooltip: 'Keluar', onPressed: () => ref.read(sessionProvider.notifier).logout(), icon: const Icon(Icons.logout)),
         ],
@@ -101,33 +101,8 @@ class AdminShell extends ConsumerWidget {
   }
 }
 
-class _SchoolSwitch extends ConsumerWidget {
-  const _SchoolSwitch();
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(fetchProvider('/reference')).valueOrNull, value = ref.watch(schoolFilterProvider);
-    final schools = data == null ? <Json>[] : asList(asJson(data)['schools']);
-    final name = schools.where((s) => s['id'] == value).map((s) => s['name'] as String).firstOrNull ?? 'Semua sekolah';
-    return PopupMenuButton<String>(
-      tooltip: 'Pilih sekolah',
-      onSelected: (v) => ref.read(schoolFilterProvider.notifier).state = v.isEmpty ? null : v,
-      itemBuilder: (_) => [const PopupMenuItem(value: '', child: Text('Semua sekolah')), for (final s in schools) PopupMenuItem(value: s['id'] as String, child: Text('${asJson(s['level'])['code']} - ${s['name']}'))],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width < 600 ? 90 : 220), child: Text(name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))), const Icon(Icons.expand_more)]),
-      ),
-    );
-  }
-}
-
-/// Sekolah yang berlaku untuk aksi: milik admin, atau pilihan Super Admin.
-String? activeSchool(WidgetRef ref) => (ref.watch(sessionProvider).valueOrNull?.school?['id'] as String?) ?? ref.watch(schoolFilterProvider);
-
-class NeedSchool extends StatelessWidget {
-  const NeedSchool({super.key});
-  @override
-  Widget build(BuildContext context) => const EmptyState('Pilih satu sekolah di bagian atas untuk membuka halaman ini.', icon: Icons.school_outlined);
-}
+/// Satu-satunya sekolah di aplikasi ini.
+String schoolId(WidgetRef ref) => ref.watch(sessionProvider).valueOrNull?.school?['id'] as String? ?? '';
 
 /// Kerangka halaman admin.
 class AdminPage extends StatelessWidget {

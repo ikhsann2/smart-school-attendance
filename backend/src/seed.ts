@@ -1,14 +1,18 @@
 import './secrets';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, PositionKind, Role } from '@prisma/client';
-import { randomToken } from './common/crypto';
+import { newSchoolCode, randomToken } from './common/crypto';
+import { LEVELS } from './common/levels';
 import { DEFAULT_PERMISSIONS } from './common/permissions';
 import { hashPassword } from './modules/auth/auth';
 
 /** Data awal yang aman dijalankan berulang: tidak menimpa yang sudah ada. */
 export async function seed(db: PrismaClient) {
-  for (const [code, name] of [['TK', 'Taman Kanak-Kanak'], ['SD', 'Sekolah Dasar'], ['SMP', 'Sekolah Menengah Pertama']]) {
+  for (const [code, name] of LEVELS) {
     await db.schoolLevel.upsert({ where: { code }, update: {}, create: { code, name } });
+  }
+  if (!(await db.school.count({ where: { deletedAt: null } }))) {
+    await db.school.create({ data: { name: 'Sekolah Saya', registrationCode: newSchoolCode(), methods: { create: { mode: 'EITHER' } } } });
   }
   const positions: [string, PositionKind][] = [
     ['Kepala Sekolah', 'PRINCIPAL'], ['Guru', 'TEACHER'], ['Wali Kelas', 'HOMEROOM'], ['Tata Usaha', 'STAFF'], ['Operator Sekolah', 'STAFF'], ['Bendahara', 'STAFF'],

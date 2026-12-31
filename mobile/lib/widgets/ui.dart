@@ -6,6 +6,7 @@ import '../themes/app_theme.dart';
 
 bool reduceMotion(BuildContext context) => MediaQuery.disableAnimationsOf(context);
 
+const jenjang = ['TK', 'SD', 'SMP', 'SMA', 'SMK'];
 const statusLabel = {
   'PRESENT': 'Hadir', 'LATE': 'Terlambat', 'LEAVE': 'Izin', 'SICK': 'Sakit', 'ABSENT': 'Tanpa keterangan', 'PENDING': 'Belum absen', 'OFF': 'Libur',
 };

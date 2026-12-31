@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import { IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { AuthUser, Me, Perm, scopeSchool } from '../../common/auth';
 import { MonthQuery, SchoolQuery } from '../../common/dto';
+import { byLevel } from '../../common/levels';
 import { PrismaService } from '../../common/prisma.service';
 import { BULAN, dbDate, localDate } from '../../common/time';
 import { NotificationService } from '../notifications/notifications';
@@ -27,7 +28,7 @@ export class AiController {
     const schoolId = scopeSchool(me, d.schoolId), today = localDate(new Date(), 'Asia/Jakarta'), p = parseQuestion(d.question, today);
     const period = `${BULAN[p.month - 1]} ${p.year}`, who = [p.kind === 'TEACHER' ? 'guru' : p.kind === 'STAFF' ? 'staff' : 'karyawan', p.level].filter(Boolean).join(' ');
     const where: Prisma.EmployeeWhereInput = {
-      schoolId, active: true, school: p.level ? { level: { code: p.level } } : undefined,
+      schoolId, active: true, level: p.level ? { code: p.level } : undefined,
       position: p.kind ? { kind: p.kind === 'TEACHER' ? { in: ['TEACHER', 'HOMEROOM'] } : 'STAFF' } : undefined,
     };
     let answer = HELP, rows: { label: string; value: string }[] = [], source = '';
@@ -74,7 +75,7 @@ export class AiController {
   @Get('report') @Perm('ai.use') async report(@Me() me: AuthUser, @Query() q: MonthQuery) {
     const rows = await this.recap.month({ schoolId: scopeSchool(me, q.schoolId), active: true }, q.year, q.month), period = `${BULAN[q.month - 1]} ${q.year}`;
     const paragraphs = [summarize(rows, period)];
-    for (const l of [...new Set(rows.map((r) => r.level))]) paragraphs.push(summarize(rows.filter((r) => r.level === l), `Jenjang ${l}`));
+    for (const l of [...new Set(rows.map((r) => r.level))].sort(byLevel)) paragraphs.push(summarize(rows.filter((r) => r.level === l), `Jenjang ${l}`));
     const top = rows.filter((r) => r.late).sort((a, b) => b.lateMin - a.lateMin).slice(0, 5);
     if (top.length) paragraphs.push(`Total keterlambatan terbesar: ${top.map((r) => `${r.fullName} (${r.late} kali, ${r.lateMin} menit)`).join('; ')}.`);
     const out = { period, paragraphs, source: `attendance_records, leave_requests, work_schedules: ${rows.length} karyawan` };

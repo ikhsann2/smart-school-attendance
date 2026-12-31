@@ -13,6 +13,7 @@ class ScheduleDto {
   /** Jadwal massal: isi beberapa karyawan sekaligus, atau kosongkan untuk jabatan/seluruh sekolah. */
   @IsOptional() @IsArray() @ArrayUnique() @IsUUID('all', { each: true }) employeeIds?: string[];
   @IsOptional() @IsUUID() positionId?: string;
+  @IsOptional() @IsUUID() levelId?: string;
   @IsOptional() @IsArray() @ArrayNotEmpty() @ArrayUnique() @IsInt({ each: true }) @Min(0, { each: true }) @Max(6, { each: true }) weekdays?: number[];
   @IsOptional() @Matches(YMD) date?: string;
   @IsOptional() @IsBoolean() isHoliday?: boolean;
@@ -32,7 +33,7 @@ export class SchedulesController {
   @Get() @Perm('attendance.view') list(@Me() me: AuthUser, @Query() q: SchoolQuery) {
     return this.db.workSchedule.findMany({
       where: { schoolId: scopeSchool(me, q.schoolId) }, take: 300, orderBy: [{ effectiveTo: { sort: 'desc', nulls: 'first' } }, { createdAt: 'desc' }],
-      include: { employee: { select: { fullName: true, employeeNo: true } }, position: { select: { name: true } } },
+      include: { employee: { select: { fullName: true, employeeNo: true } }, position: { select: { name: true } }, level: { select: { code: true } } },
     });
   }
 
@@ -50,7 +51,7 @@ export class SchedulesController {
   @Post() @Perm('schedule.manage') async create(@Me() me: AuthUser, @Body() d: ScheduleDto) {
     assertSchool(me, d.schoolId);
     if (!!d.date === !!d.weekdays) throw new BadRequestException('Pilih hari kerja mingguan atau satu tanggal khusus');
-    if (d.employeeIds?.length && d.positionId) throw new BadRequestException('Pilih karyawan atau jabatan, bukan keduanya');
+    if (d.employeeIds?.length && (d.positionId || d.levelId)) throw new BadRequestException('Pilih karyawan tertentu, atau jabatan dan jenjang');
     if (d.startTime && d.startTime === d.endTime) throw new BadRequestException('Jam masuk dan pulang tidak boleh sama');
     const ids = d.employeeIds?.length ? d.employeeIds : [null];
     if (d.employeeIds?.length && (await this.db.employee.count({ where: { id: { in: d.employeeIds }, schoolId: d.schoolId } })) !== d.employeeIds.length) {
@@ -63,7 +64,7 @@ export class SchedulesController {
     const count = await this.db.$transaction(async (tx) => {
       let n = 0;
       for (const employeeId of ids) for (const wd of date ? [null] : weekdays!) {
-        const same = { schoolId: d.schoolId, employeeId, positionId: d.positionId ?? null, weekday: wd, date: date ? dbDate(date) : null, effectiveTo: null };
+        const same = { schoolId: d.schoolId, employeeId, positionId: d.positionId ?? null, levelId: d.levelId ?? null, weekday: wd, date: date ? dbDate(date) : null, effectiveTo: null };
         await tx.workSchedule.deleteMany({ where: { ...same, effectiveFrom: { gte: dbDate(today) } } });
         await tx.workSchedule.updateMany({ where: same, data: { effectiveTo: dbDate(addDays(today, -1)) } });
         await tx.workSchedule.create({ data: { ...rest, employeeId, weekday: wd, date: date ? dbDate(date) : null, effectiveFrom: dbDate(date ?? today), createdBy: me.id } });
