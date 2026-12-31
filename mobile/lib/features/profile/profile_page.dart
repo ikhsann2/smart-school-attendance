@@ -47,7 +47,7 @@ class ProfilePage extends ConsumerWidget {
             if (await run(context, ref, () => ref.read(apiProvider).delete('/faces/me'), ok: 'Data wajah dihapus')) await ref.read(sessionProvider.notifier).reload();
           },
         ),
-        ListTile(leading: const Icon(Icons.logout), title: const Text('Keluar'), onTap: () => ref.read(sessionProvider.notifier).logout()),
+        ListTile(leading: const Icon(Icons.logout), title: const Text('Keluar'), onTap: () => signOut(context, ref)),
       ])),
     ]);
   }

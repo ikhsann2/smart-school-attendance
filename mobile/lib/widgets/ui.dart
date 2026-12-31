@@ -157,6 +157,62 @@ class EmptyState extends StatelessWidget {
       );
 }
 
+/// Pemberitahuan di atas halaman selama server tidak terjangkau.
+class OfflineBar extends ConsumerWidget {
+  const OfflineBar({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final api = ref.watch(apiProvider);
+    return ValueListenableBuilder(
+      valueListenable: api.offline,
+      child: child,
+      builder: (context, off, child) {
+        final at = api.cachedAt;
+        String two(int n) => n.toString().padLeft(2, '0');
+        return Column(children: [
+          if (off)
+            Material(
+              color: AppColors.text,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                  child: Row(children: [
+                    const Icon(Icons.cloud_off_outlined, color: Colors.white, size: 20), const Gap(10),
+                    Expanded(child: Text('Offline${at == null ? '' : ', data terakhir ${at.day}/${at.month} ${two(at.hour)}:${two(at.minute)}'}. Absen memerlukan internet.', style: const TextStyle(color: Colors.white, fontSize: 13.5))),
+                  ]),
+                ),
+              ),
+            ),
+          Expanded(child: off ? MediaQuery.removePadding(context: context, removeTop: true, child: child!) : child!),
+        ]);
+      },
+    );
+  }
+}
+
+/// Keluar, dengan pilihan mengingat akun di ponsel ini.
+Future<void> signOut(BuildContext context, WidgetRef ref) async {
+  final admin = ref.read(sessionProvider).valueOrNull?.isAdmin ?? true;
+  var remember = true;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: const Text('Keluar dari aplikasi?'),
+        content: CheckboxListTile(
+          contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: remember, onChanged: (v) => set(() => remember = v!),
+          title: Text(admin ? 'Ingat ID saya di HP ini' : 'Ingat akun saya di HP ini'),
+          subtitle: Text(admin ? 'Kata sandi admin tetap diminta.' : 'Masuk lagi tanpa kata sandi. Matikan bila HP ini dipakai bersama.'),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Batal')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Keluar'))],
+      ),
+    ),
+  );
+  if (ok == true) await ref.read(sessionProvider.notifier).logout(remember: remember);
+}
+
 /// Memuat satu alamat API dan menangani keadaan memuat, gagal, dan berhasil.
 class Fetch extends ConsumerWidget {
   const Fetch(this.path, {super.key, required this.builder, this.lines = 4});

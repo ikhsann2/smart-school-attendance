@@ -1,0 +1,6 @@
+# Contoh kunci resmi dari dokumen standar TOTP (RFC 6238), bukan rahasia.
+[extend]
+useDefault = true
+
+[[allowlists]]
+regexes = ['''GEZDGNBVGY3TQOJQ''']

@@ -158,6 +158,8 @@ model UserSession {
   userId     String    @map("user_id") @db.Uuid
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash  String    @map("token_hash")
+  /// Token sebelum rotasi terakhir. Masih diterima sampai token baru terbukti sampai ke ponsel (sinyal putus di tengah jalan).
+  prevHash   String?   @map("prev_hash")
   expiresAt  DateTime  @map("expires_at") @db.Timestamptz
   revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz

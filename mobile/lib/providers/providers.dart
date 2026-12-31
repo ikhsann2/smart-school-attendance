@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/api.dart';
@@ -22,17 +24,53 @@ class Session {
 
 final apiProvider = Provider<Api>((ref) => throw UnimplementedError('diisi di main'));
 
+/// Naik setiap kali tersambung lagi, supaya semua data dimuat ulang.
+final _onlineAgain = StateProvider((ref) => 0);
+
 class SessionNotifier extends AsyncNotifier<Session?> {
   @override
   Future<Session?> build() async {
     final api = ref.watch(apiProvider);
     api.onSignedOut = () => state = const AsyncData(null);
+    final timer = Timer.periodic(const Duration(seconds: 15), (_) { if (api.offline.value) reconnect(); });
+    ref.onDispose(timer.cancel);
     if (!api.hasSession) return null;
+    final me = api.cachedMe;
+    if (me != null) {
+      // Langsung terbuka dengan identitas terakhir, juga tanpa internet. Hak akses tetap diperiksa server.
+      unawaited(Future.microtask(reconnect));
+      return Session(me);
+    }
     if (!await api.refresh()) return null;
-    return Session(asJson(await api.get('/auth/me')));
+    return Session(await api.loadMe());
   }
 
-  Future<void> reload() async => state = AsyncData(Session(asJson(await ref.read(apiProvider).get('/auth/me'))));
+  Future<void> reload() async => state = AsyncData(Session(await ref.read(apiProvider).loadMe()));
+
+  bool _connecting = false;
+  /// Menyegarkan identitas; setelah sempat offline, semua data ikut dimuat ulang.
+  Future<void> reconnect() async {
+    final api = ref.read(apiProvider);
+    if (_connecting || !api.hasSession) return;
+    _connecting = true;
+    final was = api.offline.value;
+    try {
+      if (await api.refresh()) {
+        await reload();
+        if (was) ref.read(_onlineAgain.notifier).state++;
+      }
+    } on ApiException {
+      // Dicoba lagi oleh pengatur waktu.
+    } finally {
+      _connecting = false;
+    }
+  }
+
+  Future<bool> resume() async {
+    if (!await ref.read(apiProvider).resume()) return false;
+    await reload();
+    return true;
+  }
 
   Future<bool> login(String username, String password, String? code) async {
     if (!await ref.read(apiProvider).login(username, password, code)) return false;
@@ -40,8 +78,8 @@ class SessionNotifier extends AsyncNotifier<Session?> {
     return true;
   }
 
-  Future<void> logout() async {
-    await ref.read(apiProvider).logout();
+  Future<void> logout({bool remember = false}) async {
+    await ref.read(apiProvider).logout(remember: remember);
     state = const AsyncData(null);
   }
 }
@@ -51,6 +89,7 @@ final sessionProvider = AsyncNotifierProvider<SessionNotifier, Session?>(Session
 /// Data GET apa pun; terikat pada sesi supaya data akun lama tidak terbawa.
 final fetchProvider = FutureProvider.autoDispose.family<dynamic, String>((ref, path) {
   ref.watch(sessionProvider.select((s) => s.valueOrNull?.username));
+  ref.watch(_onlineAgain);
   return ref.watch(apiProvider).get(path);
 });
 

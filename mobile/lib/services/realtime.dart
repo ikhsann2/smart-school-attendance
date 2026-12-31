@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import 'api.dart';
@@ -11,7 +13,11 @@ class Realtime {
   bool _closed = false;
 
   void start() {
-    if (_api.accessToken == null) return;
+    // Dibuka saat offline: token menyusul begitu tersambung.
+    if (_api.accessToken == null) {
+      _retry();
+      return;
+    }
     final s = io.io(
       _api.server,
       io.OptionBuilder().setTransports(['websocket']).disableAutoConnect().disableReconnection().enableForceNew().setAuth({'token': _api.accessToken}).build(),
@@ -25,23 +31,23 @@ class Realtime {
     s.connect();
   }
 
-  bool _waiting = false;
-  Future<void> _retry() async {
-    if (_closed || _waiting) return;
-    _waiting = true;
+  Timer? _next;
+  void _retry() {
+    if (_closed || (_next?.isActive ?? false)) return;
     _socket?.dispose();
-    await Future<void>.delayed(const Duration(seconds: 5));
-    try {
-      if (!_closed) await _api.refresh();
-    } catch (_) {
-      // Dicoba lagi pada putaran berikutnya.
-    }
-    _waiting = false;
-    if (!_closed) start();
+    _next = Timer(const Duration(seconds: 5), () async {
+      try {
+        await _api.refresh();
+      } catch (_) {
+        // Dicoba lagi pada putaran berikutnya.
+      }
+      if (!_closed) start();
+    });
   }
 
   void stop() {
     _closed = true;
+    _next?.cancel();
     _socket?.dispose();
   }
 }

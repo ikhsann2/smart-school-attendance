@@ -78,10 +78,21 @@ class LoginPage extends ConsumerStatefulWidget {
 
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _form = GlobalKey<FormState>();
-  final _user = TextEditingController(), _pass = TextEditingController(), _code = TextEditingController();
-  late final _server = TextEditingController(text: ref.read(apiProvider).server);
-  late bool _editServer = _server.text.isEmpty;
+  SavedAccount? _saved;
+  final _user = TextEditingController(), _server = TextEditingController();
+  final _pass = TextEditingController(), _code = TextEditingController();
+  bool _editServer = false;
   bool _hide = true, _mfa = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final api = ref.read(apiProvider);
+    _saved = api.saved;
+    _user.text = _saved?.username ?? '';
+    _server.text = api.server;
+    _editServer = api.server.isEmpty;
+  }
 
   @override
   void dispose() {
@@ -102,8 +113,49 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
+  Future<void> _resume() async {
+    try {
+      if (await ref.read(sessionProvider.notifier).resume() || !mounted) return;
+      setState(() => _saved = null);
+      toast(context, 'Sesi sudah berakhir. Isi kata sandi sekali lagi', error: true);
+    } on ApiException catch (e) {
+      if (mounted) toast(context, e.message, error: true);
+    }
+  }
+
+  Future<void> _forget() async {
+    if (!await confirm(context, 'Hapus akun dari HP ini?', 'Untuk masuk lagi, ID dan kata sandi harus diisi.', 'Hapus')) return;
+    await ref.read(apiProvider).forgetSaved();
+    if (mounted) setState(() { _saved = null; _user.clear(); });
+  }
+
+  Widget _remembered(SavedAccount a) => AuthFrame(
+        title: 'Selamat datang kembali',
+        subtitle: 'Akun ini diingat di HP Anda.',
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Panel(
+            child: Row(children: [
+              CircleAvatar(radius: 24, backgroundColor: AppColors.sky, child: Text(a.name.isEmpty ? '?' : a.name.characters.first, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.text))),
+              const Gap(14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)), Text(a.username, style: const TextStyle(color: AppColors.muted))])),
+              IconButton(tooltip: 'Hapus akun dari HP ini', onPressed: _forget, icon: const Icon(Icons.close)),
+            ]),
+          ),
+          const Gap(18),
+          BusyButton(label: 'Masuk', onPressed: _resume),
+          const Gap(10),
+          OutlinedButton(onPressed: () => setState(() { _saved = null; _user.clear(); }), child: const Text('Pakai akun lain')),
+        ]),
+      );
+
   @override
-  Widget build(BuildContext context) => AuthFrame(
+  Widget build(BuildContext context) {
+    final saved = _saved;
+    if (saved?.token != null) return _remembered(saved!);
+    return _loginForm(context);
+  }
+
+  Widget _loginForm(BuildContext context) => AuthFrame(
         title: 'Masuk',
         subtitle: 'Gunakan ID karyawan atau ID admin dari sekolah Anda.',
         child: Form(

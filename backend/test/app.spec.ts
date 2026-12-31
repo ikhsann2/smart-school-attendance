@@ -292,11 +292,78 @@ it('daftar sendiri: kode sekolah, rekam wajah, lalu persetujuan admin', async ()
   await http().get(`/api/auth/register?code=${code}`).expect(404);
 });
 
+it('keamanan: setiap alamat terkunci tanpa login, dan karyawan tidak bisa memakai alamat admin', async () => {
+  const stack = (app.getHttpAdapter().getInstance() as any).router.stack.filter((l: any) => l.route);
+  const routes: [string, string][] = stack.flatMap((l: any) => Object.keys(l.route.methods).map((m) => [m, l.route.path]));
+  expect(routes.length).toBeGreaterThan(60);
+  const open = new Set(['get /api/health', 'post /api/auth/login', 'post /api/auth/refresh', 'post /api/auth/forget', 'get /api/auth/register', 'post /api/auth/register']);
+  const fill = (p: string) => p.replace(/:\w+/g, '00000000-0000-4000-8000-000000000000');
+  const leaks: string[] = [];
+  for (const [m, p] of routes) {
+    const key = `${m} ${p}`;
+    if (open.has(key)) continue;
+    const r = await (http() as any)[m](fill(p)).send({});
+    if (r.status !== 401) leaks.push(`${key} -> ${r.status}`);
+  }
+  expect(leaks).toEqual([]);
+
+  // Alamat yang memang untuk karyawan; semua yang lain harus ditolak.
+  const own = [/^\S+ \/api\/auth\//, /^get \/api\/(reference|attendance\/(today|history|corrections)|schedules\/mine|leaves\/mine|leaves\/:id\/document|payroll\/(mine|estimate|:id\/slip)|notifications|reports\/employees\/:id(\/export)?)$/,
+    /^post \/api\/(attendance\/(start|corrections|sessions\/:id\/complete)|leaves|faces\/enroll|payroll\/:id\/status|notifications\/(read-all|:id\/read))$/, /^patch \/api\/employees\/me$/, /^delete \/api\/faces\/me$/];
+  const wrong: string[] = [];
+  for (const [m, p] of routes) {
+    const key = `${m} ${p}`;
+    if (open.has(key) || own.some((x) => x.test(key))) continue;
+    const r = await (http() as any)[m](fill(p)).set('Authorization', `Bearer ${guru}`).send({});
+    if (r.status !== 403) wrong.push(`${key} -> ${r.status}`);
+  }
+  expect(wrong).toEqual([]);
+  // Milik orang lain, meski alamatnya boleh dipakai.
+  const [p] = await db.payrollRecord.findMany({ where: { employeeId: e2.id } });
+  await as(guru).get(`/payroll/${p.id}/slip`).expect(404);
+  await as(guru).post(`/payroll/${p.id}/status`, { status: 'PAID' }).then((r: any) => expect(r.status).toBeGreaterThanOrEqual(400));
+});
+
+it('keamanan: data rahasia tidak pernah keluar, dan header pelindung terpasang', async () => {
+  const bodies = await Promise.all(['/auth/me', '/reference', '/employees?page=1', '/admins', '/registrations', '/audit-logs?page=1', '/faces/pending'].map(async (p) => JSON.stringify((await as(root).get(p).expect(200)).body)));
+  for (const b of bodies) expect(b).not.toMatch(/passwordHash|password_hash|tokenHash|mfaSecret|"template"|\$argon2/);
+  expect(JSON.stringify(await db.user.findMany())).not.toContain(PASS);
+  const h = (await http().get('/api/health')).headers;
+  expect(h['content-security-policy']).toMatch("script-src 'self'");
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['strict-transport-security']).toBeDefined();
+  expect(h['cache-control']).toBe('no-store');
+  expect(h['x-powered-by']).toBeUndefined();
+  for (const username of ["' OR 1=1 --", 'superadmin\u0000', '{"$ne":null}']) expect((await http().post('/api/auth/login').send({ username, password: 'x' })).status).toBeGreaterThanOrEqual(400);
+  await http().post('/api/auth/login').send({ username: { $ne: null }, password: { $ne: null } }).expect(400);
+  const forged = [Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: e1.userId, sid: 'x' })).toString('base64url'), ''].join('.');
+  await http().get('/api/auth/me').set('Authorization', `Bearer ${forged}`).expect(401);
+});
+
 it('sesi: rotasi refresh token, deteksi pemakaian ulang, MFA, penguncian, pencabutan', async () => {
   const log = (b: object) => http().post('/api/auth/login').send(b), ref = (t: string) => http().post('/api/auth/refresh').send({ refreshToken: t });
   const a = (await log({ username: 'sd-0002', password: PASS }).expect(200)).body, b = (await ref(a.refreshToken).expect(200)).body;
+  // Jawaban b hilang di jalan: ponsel mencoba lagi dengan token lamanya dan tetap masuk.
+  const c = (await ref(a.refreshToken).expect(200)).body, d = (await ref(c.refreshToken).expect(200)).body;
+  // Token yang sudah dua langkah tertinggal adalah salinan: seluruh sesi dicabut.
   await ref(a.refreshToken).expect(401);
-  await ref(b.refreshToken).expect(401);
+  await ref(d.refreshToken).expect(401);
+  // Dua ponsel memegang token yang sama (dicuri): begitu keduanya dipakai, sesi mati.
+  const e = (await log({ username: 'sd-0002', password: PASS }).expect(200)).body, thief = (await ref(e.refreshToken).expect(200)).body, owner = (await ref(e.refreshToken).expect(200)).body;
+  await ref(owner.refreshToken).expect(200);
+  await ref(thief.refreshToken).expect(401);
+  // Sesi diperpanjang setiap dipakai; admin lebih pendek daripada karyawan.
+  const days = async (token: string) => Math.round(((await db.userSession.findUniqueOrThrow({ where: { id: token.split('.')[0] } })).expiresAt.getTime() - Date.now()) / 86400_000);
+  const g = (await log({ username: 'sd-0002', password: PASS }).expect(200)).body, sid = g.refreshToken.split('.')[0];
+  await db.userSession.update({ where: { id: sid }, data: { expiresAt: new Date(Date.now() + 86400_000) } });
+  expect(await days((await ref(g.refreshToken).expect(200)).body.refreshToken)).toBe(90);
+  expect(await days((await log({ username: 'admin.sd', password: PASS }).expect(200)).body.refreshToken)).toBe(14);
+  // Hapus akun dari ponsel: token yang diingat langsung mati, dan tebakan asal tidak berpengaruh.
+  const h = (await log({ username: 'sd-0002', password: PASS }).expect(200)).body, forget = (t: string) => http().post('/api/auth/forget').send({ refreshToken: t }).expect(200);
+  await forget(`${h.refreshToken.split('.')[0]}.tebakan`);
+  const h2 = (await ref(h.refreshToken).expect(200)).body;
+  await forget(h2.refreshToken);
+  await ref(h2.refreshToken).expect(401);
   await as(b.accessToken).get('/auth/me').expect(401);
   const { secret } = (await as(root).post('/auth/mfa/setup').expect(200)).body, step = Math.floor(Date.now() / 30000);
   await as(root).post('/auth/mfa/enable', { code: totpAt(secret, step) }).expect(200);
