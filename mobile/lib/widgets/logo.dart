@@ -22,10 +22,10 @@ class NexaBrand extends StatelessWidget {
   final double size;
   final Color color;
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: [
         NexaMark(size: size * 1.45, color: color), Gap(size * .3),
         Text('NexaPresensi', style: TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -.4, color: color)),
-      ]);
+      ]));
 }
 
 class _MarkPainter extends CustomPainter {
