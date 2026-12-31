@@ -61,4 +61,4 @@ docker compose exec -T db pg_dump -U app -Fc app > cadangan-$(date +%F).dump
 docker compose exec -T db pg_restore -U app -d app --clean < cadangan-2026-12-30.dump
 ```
 
-Dokumentasi API ada di `/api/docs` pada alamat server.
+Dokumentasi API ada di `/api/docs`, hanya saat server dijalankan untuk pengembangan. Di server sekolah halaman itu ditutup.
