@@ -11,6 +11,7 @@ import 'attendance_admin.dart';
 import 'dashboard_page.dart';
 import 'employees_page.dart';
 import 'organization_pages.dart';
+import 'pay_report_page.dart';
 import 'payroll_page.dart';
 import 'qr_page.dart';
 import 'recap_page.dart';
@@ -39,6 +40,7 @@ final _menus = <_Menu>[
   _Menu('sick', 'Pengajuan sakit', Icons.medical_services_outlined, 'leave.decide', () => const RequestsPage(type: 'SICK')),
   _Menu('schedule', 'Jadwal kerja', Icons.schedule, 'attendance.view', () => const SchedulesPage()),
   _Menu('recap', 'Rekap absensi', Icons.calendar_month_outlined, 'report.view', () => const RecapPage()),
+  _Menu('payreport', 'Rekap gaji karyawan', Icons.person_search_outlined, 'report.view+payroll.view', () => const PayReportPage()),
   _Menu('payroll', 'Penggajian', Icons.payments_outlined, 'payroll.view', () => const PayrollPage()),
   _Menu('report', 'Laporan analisis', Icons.insights_outlined, 'ai.use', () => const ReportPage()),
   _Menu('ai', 'Asisten', Icons.forum_outlined, 'ai.use', () => const AssistantPage()),
@@ -57,7 +59,7 @@ class AdminShell extends ConsumerWidget {
     final me = ref.watch(sessionProvider).valueOrNull;
     if (me == null) return const Scaffold();
     ref.watch(liveProvider);
-    final menus = _menus.where((m) => m.perm == null || me.can(m.perm!)).toList();
+    final menus = _menus.where((m) => m.perm == null || m.perm!.split('+').every(me.can)).toList();
     final id = ref.watch(adminTabProvider), current = menus.firstWhere((m) => m.id == id, orElse: () => menus.first);
     final wide = MediaQuery.sizeOf(context).width >= 1000;
     final nav = Material(

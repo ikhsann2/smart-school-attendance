@@ -73,9 +73,11 @@ Pengajuan sakit dan izin dengan foto bukti, koreksi bila lupa absen, kalender bu
 | F5 | Absen QR + wajah | QR berganti 5 detik, sekali pakai per karyawan, terikat sekolah dan jenis absen |
 | F6 | Jam kerja | Pulang lewat jadwal dicatat terpisah, bukan lembur otomatis |
 | F7 | Izin dan sakit | Lampiran diperiksa isinya; keputusan bercatatan. Ditutup untuk hari yang sudah diabsen, di aplikasi dan di server |
+| F7a | Absen saat izin atau sakit | Pada tanggal izin atau sakit sehari penuh, absen masuk ditutup sejak pengajuan dikirim, dan dibuka lagi bila admin menolak. Izin untuk hari lain dan izin per jam tidak menutup absen hari ini |
 | F8 | Pemantauan langsung | Absen baru muncul di layar admin tanpa muat ulang |
 | F9 | Rekap dan gaji | PDF dan Excel; gaji yang disetujui tidak berubah |
 | F9a | Gaji per jam | Gaji = total jam kerja sebulan x gaji per jam (awal Rp15.000), dihitung sampai menit. Admin bisa mengubah tarif untuk semua atau satu karyawan |
+| F9b | Rekap gaji karyawan | Cari nama atau ID, saring jenjang, pilih tanggal bebas sampai satu tahun, dan coba tarif lain. Hasilnya total jam, kehadiran, dan gaji, dengan Excel berumus yang tersimpan ke folder Download |
 | F10 | Satu sekolah | Hanya ada satu sekolah. Jenjang melekat pada karyawan dan bisa punya jadwal sendiri |
 
 ## 6. Privasi dan keamanan

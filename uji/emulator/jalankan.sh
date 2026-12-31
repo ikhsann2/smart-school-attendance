@@ -37,6 +37,13 @@ until_text 'Offline, data terakhir' 10-offline 60
 grep -q 'Halo, Guru' <<<"$X" || fail 'beranda tidak terbuka saat offline'
 adb reverse tcp:3000 tcp:3000
 flow keluar.yaml
+# Izin hari ini: tombol absen hilang. Lalu admin mencari satu karyawan dan mengunduh Excel ke folder Download.
+ID=$(node siapkan.mjs izin) || fail izin
+flow izin.yaml -e ID="$ID"
+flow rekap.yaml
+F=$(adb shell ls /sdcard/Download | tr -d '\r' | grep -m1 'rekap-gaji-SMK-0001.*xlsx') || fail 'Excel tidak ada di folder Download'
+adb pull "/sdcard/Download/$F" "$OUT/rekap.xlsx" >/dev/null; python3 -c "
+import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); s=''.join(z.read(n).decode() for n in z.namelist() if n.endswith('.xml')); assert 'TOTAL GAJI' in s and 'Guru Uji' in s" "$OUT/rekap.xlsx" || fail 'isi Excel salah'; echo "OK: $F tersimpan"
 # Isi penyimpanan aplikasi dibuka sebagai root: kata sandi, nama, dan token tidak boleh terbaca.
 adb root >/dev/null; sleep 4; adb wait-for-device
 adb shell "ls -R /data/data/$APP/shared_prefs"; [ "$(adb shell "ls /data/data/$APP/shared_prefs | wc -l" | tr -d '\r')" -gt 0 ] || fail 'penyimpanan aplikasi tidak terbaca'

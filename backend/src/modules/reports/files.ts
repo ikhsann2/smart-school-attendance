@@ -7,7 +7,7 @@ export const rupiah = (n: number) => `${n < 0 ? '-' : ''}Rp ${Math.abs(n).toStri
 export const hours = (min: number) => `${Math.floor(min / 60)}j ${min % 60}m`;
 
 /** Mencegah formula injection bila sel dibuka di Excel. */
-const safe = (c: Cell) => (typeof c === 'string' && /^[=+\-@\t\r]/.test(c) ? `'${c}` : c);
+export const safe = (c: Cell) => (typeof c === 'string' && /^[=+\-@\t\r]/.test(c) ? `'${c}` : c);
 
 export async function toExcel(t: Table): Promise<Buffer> {
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Laporan', { views: [{ state: 'frozen', ySplit: 3 }] });

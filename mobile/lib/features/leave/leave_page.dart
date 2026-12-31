@@ -43,12 +43,15 @@ class LeavePage extends ConsumerWidget {
 /// Sudah absen hari ini berarti tidak sakit dan tidak izin, jadi keduanya ditutup. Server menolak hal yang sama.
 bool attendedToday(dynamic today) => today is Map && today['record'] is Map && (today['record'] as Map)['checkIn'] != null;
 
+/// Hari ini sudah sakit atau izin: pengajuan berikutnya mulai dari besok.
+bool _onLeave(dynamic today) => today is Map && today['leave'] != null;
+
 class LeaveButtons extends ConsumerWidget {
   const LeaveButtons({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(fetchProvider('/attendance/today')), closed = !today.hasValue || attendedToday(today.value);
-    void open(String type, {bool later = false}) => showForm<void>(context, type == 'SICK' ? 'Pengajuan sakit' : 'Pengajuan izin', LeaveForm(type: type, later: later));
+    void open(String type, {bool later = false}) => showForm<void>(context, type == 'SICK' ? 'Pengajuan sakit' : 'Pengajuan izin', LeaveForm(type: type, later: later || _onLeave(today.value)));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         Expanded(child: OutlinedButton.icon(onPressed: closed ? null : () => open('SICK'), icon: const Icon(Icons.medical_services_outlined), label: const Text('Sakit'))),
@@ -67,7 +70,7 @@ class LeaveButtons extends ConsumerWidget {
 class LeaveForm extends ConsumerStatefulWidget {
   const LeaveForm({super.key, required this.type, this.later = false});
   final String type;
-  final bool later; // hari ini sudah absen, mulai dari besok
+  final bool later; // hari ini sudah absen atau sudah izin, mulai dari besok
   @override
   ConsumerState<LeaveForm> createState() => _LeaveFormState();
 }

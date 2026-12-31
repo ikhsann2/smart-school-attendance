@@ -32,7 +32,7 @@ class StatusDto extends NoteDto { @IsIn(['PENDING_APPROVAL', 'APPROVED', 'DRAFT'
 interface Snap { attendance: { present: number; workdays: number; late: number; sick: number; leave: number; absent: number; workedMin: number; overtimeMin: number }; setting: { hourlyRate?: number }; allowances: PayLine[]; deductions: PayLine[]; }
 type Stored = { hourlyRate: number | null; attendanceAllowancePerDay: number; overtimePerHour: number; latePerMinute: number; absentPerDay: number };
 /** Tarif karyawan bila diatur, selain itu tarif sekolah. */
-const effective = (s: Stored | null, schoolRate: number) => ({
+export const effective = (s: Stored | null, schoolRate: number) => ({
   hourlyRate: s?.hourlyRate ?? schoolRate, attendanceAllowancePerDay: s?.attendanceAllowancePerDay ?? 0, overtimePerHour: s?.overtimePerHour ?? 0, latePerMinute: s?.latePerMinute ?? 0, absentPerDay: s?.absentPerDay ?? 0,
 });
 const FLOW: Record<string, { to: PayrollStatus; perm: string }[]> = {

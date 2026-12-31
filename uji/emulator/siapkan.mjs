@@ -26,6 +26,18 @@ if (mode === 'awal') {
   const t = await login(PASS), l = await call('GET', '/registrations', null, t);
   for (const r of l) await call('POST', `/registrations/${r.id}/decide`, { approve: true }, t);
   console.log(l.map((r) => `${r.employeeNo} ${r.fullName}`).join(', '));
+} else if (mode === 'izin') {
+  // Karyawan kedua yang hari ini mengajukan izin: layar absennya harus tertutup.
+  const t = await login(PASS), ref = await call('GET', '/reference', null, t);
+  const e = await call('POST', '/employees', { levelId: ref.levels.find((l) => l.code === 'SD').id, fullName: 'Rina Izin', positionId: ref.positions[0].id }, t);
+  const go = async (p) => (await call('POST', '/auth/login', { username: e.employeeNo, password: p })).accessToken;
+  await call('POST', '/auth/password', { currentPassword: e.temporaryPassword, newPassword: PASS }, await go(e.temporaryPassword));
+  const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), f = new FormData();
+  for (const [k, v] of Object.entries({ type: 'LEAVE', startDate: today, endDate: today, reason: 'Urusan keluarga' })) f.append(k, v);
+  f.append('file', new Blob([Buffer.from('ffd8ffe000104a46', 'hex')]), 'bukti.jpg');
+  const r = await fetch(API + '/leaves', { method: 'POST', headers: { authorization: `Bearer ${await go(PASS)}` }, body: f });
+  if (!r.ok) throw new Error(await r.text());
+  console.log(e.employeeNo);
 } else if (mode === 'qr') {
   const u = JSON.parse(fs.readFileSync(FILE)), t = await login(PASS), out = process.argv[3];
   for (;;) {

@@ -3,13 +3,14 @@ process.env.JWT_SECRET ??= 'x'.repeat(40);
 process.env.DATA_KEY ??= 'y'.repeat(40);
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import ExcelJS from 'exceljs';
 import { AddressInfo } from 'net';
 import { io, Socket } from 'socket.io-client';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { totpAt } from '../src/common/crypto';
 import { PrismaService } from '../src/common/prisma.service';
-import { atLocal, dbDate, localDate } from '../src/common/time';
+import { addDays, atLocal, dbDate, localDate } from '../src/common/time';
 import { AttendanceService } from '../src/modules/attendance/attendance.service';
 import { FaceEngine, FaceReading } from '../src/modules/face/face-engine';
 import { seed } from '../src/seed';
@@ -245,6 +246,78 @@ it('payroll: persetujuan terpisah dan snapshot tidak berubah', async () => {
   await as(guru).get(`/payroll/${p.id}/slip`).expect(200);
   await as(guru2).get(`/payroll/${p.id}/slip`).expect(404);
   await as(admin).get(`/payroll/export?year=${Y}&month=${M}`).expect(200);
+});
+
+it('rekap jam dan gaji: cari satu karyawan, pilih tanggal, ganti tarif, unduh Excel', async () => {
+  const get = async (t: string, q: string, code = 200) => (await as(t).get(`/reports/pay?${q}`).expect(code)).body;
+  const day = `from=${today}&to=${today}`, end = new Date(Date.UTC(Y, M, 0)).toISOString().slice(0, 10), month = `from=${today.slice(0, 8)}01&to=${end}`;
+  const [one, ...none] = await get(admin, `${day}&q=guru dua`);
+  expect(none).toHaveLength(0);
+  expect(one).toMatchObject({ employeeNo: 'SD-0002', present: 1, workdays: 1, workedMin: 420, hourlyRate: 15_000, net: 105_000 }); // 7 jam
+  expect((await get(admin, `${day}&q=sd-0002`)).map((x: any) => x.fullName)).toEqual(['Guru Dua']);
+  expect((await get(admin, `${day}&q=sd-0002&rate=20000`))[0].net).toBe(140_000);
+  expect((await get(admin, `${day}&q=sd-0002`))[0].net).toBe(105_000); // tarif coba-coba tidak tersimpan
+  expect(await get(admin, `${day}&level=SD`)).toHaveLength(2);
+  expect(await get(admin, `${day}&level=TK`)).toHaveLength(0);
+  expect(await get(admin, `${day}&q=%25`)).toHaveLength(0);
+  // Bulan utuh ikut tunjangan bulanan dan sama dengan payroll; sebagian bulan hanya jam kerja.
+  await db.attendanceRecord.updateMany({ where: { employeeId: e1.id }, data: { lateMin: 0, overtimeApprovedMin: 60 } });
+  expect((await get(admin, `${month}&employeeId=${e1.id}`))[0]).toMatchObject({ base: 103_750, overtime: 15_000, allowance: 200_000, net: 318_750 });
+  const part = (await get(admin, `${day}&employeeId=${e1.id}`))[0];
+  expect(part.net).toBe(today.endsWith('-01') && end === today ? 318_750 : 118_750);
+  expect(part.days).toHaveLength(1);
+  expect((await get(admin, `from=${Y - 1}-12-15&to=${Y}-01-15&employeeId=${e1.id}`))[0].months).toHaveLength(2);
+  for (const bad of ['from=2026-02-31&to=2026-03-01', 'from=2026-03-02&to=2026-03-01', 'from=2020-01-01&to=2026-01-01', 'from=x&to=y', `${day}&rate=-5`, `${day}&level=XX`]) await get(admin, bad, 400);
+  await get(guru, day, 403);
+  expect(await get(admin2, day)).toHaveLength(0); // sekolah lain
+  await get(admin2, `${day}&schoolId=${sdId}`, 403);
+
+  const book = async (q: string) => {
+    const r = await as(admin).get(`/reports/pay/export?${q}`).buffer().parse((res, cb) => { const p: Buffer[] = []; res.on('data', (d) => p.push(d)); res.on('end', () => cb(null, Buffer.concat(p))); }).expect(200);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(r.body);
+    return wb;
+  };
+  const find = (ws: ExcelJS.Worksheet, label: string) => { let v: any; ws.eachRow((r) => { if (r.getCell(1).value === label) v = r.getCell(9).value; }); return v; };
+  const solo = await book(`${day}&q=sd-0002`), ws = solo.worksheets[0];
+  expect(solo.worksheets.map((w) => w.name)).toEqual(['SD-0002']);
+  expect(find(ws, 'Total jam kerja').result.toISOString()).toMatch('T07:00:00'); // terbaca sebagai lama waktu, bukan teks
+  expect(find(ws, 'Gaji per jam')).toBe(15_000);
+  expect(find(ws, 'TOTAL GAJI')).toMatchObject({ result: 105_000, formula: expect.stringContaining('I14') });
+  const all = await book(`${month}`);
+  expect(all.worksheets.map((w) => w.name)).toEqual(['Semua karyawan', 'SD-0002', 'SD-0001']);
+  await as(admin).get(`/reports/pay/export?${day}&q=tidakada`).expect(404);
+  expect(await db.auditLog.count({ where: { action: 'EXPORT', entity: 'pay_report' } })).toBe(2);
+});
+
+it('sakit atau izin hari itu menutup absen; hari lain tetap terbuka', async () => {
+  const day1 = addDays(today, 1), day2 = addDays(today, 2), jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('x')]), old = clock;
+  const start = () => as(guru2).post('/attendance/start', { type: 'CHECK_IN', latitude: -6.2, longitude: 106.8, accuracyM: 5 }), now = async () => (await as(guru2).get('/attendance/today').expect(200)).body.leave;
+  const ask = async (type: string, date: string) => (await as(guru2).files('/leaves', 'file', [jpg], { type, startDate: date, endDate: date, reason: 'Keperluan keluarga' }).expect(201)).body.id;
+  const id = await ask('LEAVE', day1);
+  expect(await now()).toBeNull(); // izin besok tidak menutup hari ini
+  clock = atLocal(day1, '07:00', TZ);
+  expect(await now()).toEqual({ type: 'LEAVE', status: 'PENDING', endDate: day1 });
+  expect((await start().expect(403)).body.message).toMatch('izin hari ini');
+  await as(admin).post(`/leaves/${id}/decide`, { status: 'REJECTED', note: 'Tetap masuk' }).expect(200);
+  const s = (await start().expect(201)).body; // ditolak admin: terbuka lagi
+  // Absen sudah dimulai, lalu mengajukan sakit: wajah yang dikirim belakangan tetap ditolak.
+  const sick = await ask('SICK', day1);
+  await as(guru2).files(`/attendance/sessions/${s.sessionId}/complete`, 'frames', [shot(2), ...s.challenges.map((c: string) => frame(2, c))]).expect(403);
+  await as(admin).post(`/leaves/${sick}/decide`, { status: 'APPROVED' }).expect(200);
+  expect((await start().expect(403)).body.message).toMatch('sakit hari ini');
+  expect(await db.attendanceRecord.count({ where: { employeeId: e2.id, date: dbDate(day1) } })).toBe(0);
+  clock = atLocal(day2, '07:00', TZ);
+  expect(await now()).toBeNull();
+  await start().expect(201);
+  // Izin per jam: tetap harus absen.
+  await db.leaveRequest.create({ data: { employeeId: e2.id, schoolId: sdId, type: 'LEAVE', startDate: dbDate(day2), endDate: dbDate(day2), startTime: '10:00', endTime: '11:00', reason: 'Ke bank', status: 'APPROVED' } });
+  await start().expect(201);
+  // Koreksi tidak bisa menjadi jalan belakang.
+  const past = addDays(today, -3);
+  await db.leaveRequest.create({ data: { employeeId: e2.id, schoolId: sdId, type: 'SICK', startDate: dbDate(past), endDate: dbDate(past), reason: 'Demam', status: 'APPROVED' } });
+  expect((await as(guru2).post('/attendance/corrections', { date: past, checkIn: '07:00', checkOut: '14:00', reason: 'Tetap masuk' }).expect(400)).body.message).toMatch('ditutup');
+  clock = old;
 });
 
 it('asisten hanya melihat data sesuai hak akses', async () => {

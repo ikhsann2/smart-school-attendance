@@ -1,0 +1,26 @@
+appId: id.smartschool.smart_school_attendance
+---
+- tapOn: "ID pengguna.*"
+- eraseText
+- inputText: "superadmin"
+- hideKeyboard
+- tapOn: "Kata sandi.*"
+- inputText: "uji-emulator-123"
+- hideKeyboard
+- tapOn: { text: "Masuk", index: -1 }
+- extendedWaitUntil: { visible: "(?s).*Dashboard.*", timeout: 30000 }
+- tapOn: "(?s)(Open navigation menu|Buka menu navigasi)"
+- scrollUntilVisible: { element: "Rekap gaji karyawan" }
+- tapOn: "Rekap gaji karyawan"
+- extendedWaitUntil: { visible: "(?s).*Total gaji 2 karyawan.*", timeout: 30000 }
+- takeScreenshot: 14-rekap-semua
+- tapOn: "Cari nama atau ID karyawan.*"
+- inputText: "smk-0001"
+- hideKeyboard
+- extendedWaitUntil: { visible: "(?s).*Guru Uji.*", timeout: 20000 }
+- takeScreenshot: 15-rekap-satu
+- scrollUntilVisible: { element: "Unduh Excel" }
+- tapOn: "Unduh Excel"
+- extendedWaitUntil: { visible: "(?s).*Tersimpan di folder Download.*", timeout: 30000 }
+- takeScreenshot: 16-tersimpan
+- tapOn: "Tutup"

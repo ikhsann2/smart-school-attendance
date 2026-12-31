@@ -21,6 +21,10 @@ Setiap versi juga dipasang di emulator Android 14 sebelum boleh terbit. Uji itu 
 
 Karyawan tetap masuk 90 hari sejak pemakaian terakhir, admin 14 hari. Saat offline, karyawan dapat melihat data terakhirnya; absen tetap memerlukan internet karena wajah, lokasi, dan QR diperiksa server. HP hilang: admin menekan **Atur ulang kata sandi** di Data karyawan, dan semua sesi karyawan itu langsung mati.
 
+## Rekap gaji karyawan
+
+Total gaji = total jam kerja x gaji per jam, ditambah lembur yang disetujui. Tunjangan dan potongan bulanan hanya ikut bila rentangnya bulan utuh, sehingga hasilnya sama dengan menu Penggajian. Hari tanpa absen pulang belum punya jam kerja dan ditandai. Tarif yang diketik di halaman rekap hanya berlaku untuk hitungan itu; tarif tetap diubah di Penggajian.
+
 ## Belum diuji
 
 - Akurasi wajah (FAR, FRR) dan bias pada karyawan nyata

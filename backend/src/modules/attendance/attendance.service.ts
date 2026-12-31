@@ -60,6 +60,10 @@ export class AttendanceService {
       if (yr?.checkInAt && !yr.checkOutAt && ys && ys.endTime <= ys.startTime && !windowError(ys, y, tz, type, now)) return { date: y, sched: ys, record: yr };
     }
     const sched = resolveSchedule(schedules, e, today), record = await rec(today);
+    if (type === 'CHECK_IN' && !record?.checkInAt) {
+      const l = await this.leaveOn(e.id, today);
+      if (l) throw new ForbiddenException(`Anda ${l.type === 'SICK' ? 'sakit' : 'izin'} hari ini, jadi absen ditutup`);
+    }
     if (!sched || sched.isHoliday) throw new BadRequestException('Tidak ada jadwal kerja hari ini');
     const err = windowError(sched, today, tz, type, now);
     if (err) throw new BadRequestException(err);
@@ -71,12 +75,17 @@ export class AttendanceService {
     return { date: today, sched, record };
   }
 
+  /** Sakit atau izin sehari penuh pada tanggal itu, termasuk yang masih menunggu keputusan. Izin per jam tidak menutup absen. */
+  leaveOn(employeeId: string, date: string) {
+    return this.db.leaveRequest.findFirst({
+      where: { employeeId, status: { in: ['PENDING', 'APPROVED'] }, startTime: null, startDate: { lte: dbDate(date) }, endDate: { gte: dbDate(date) } }, orderBy: { status: 'desc' },
+    });
+  }
+
   async start(me: AuthUser, d: StartInput) {
     const ctx = await this.context(selfEmployee(me)), { e } = ctx;
     if (e.face?.status !== 'APPROVED') throw new ForbiddenException(e.face ? 'Pendaftaran wajah belum disetujui admin' : 'Daftarkan wajah terlebih dahulu');
-    const { date } = await this.target(ctx, d.type);
-    const leave = await this.db.leaveRequest.findFirst({ where: { employeeId: e.id, status: 'APPROVED', startTime: null, startDate: { lte: dbDate(date) }, endDate: { gte: dbDate(date) } } });
-    if (leave) throw new BadRequestException('Anda tercatat izin/sakit hari ini');
+    await this.target(ctx, d.type);
 
     const mode = await this.methodFor(e.schoolId, e.positionId);
     const hasGps = d.latitude != null && d.longitude != null;
@@ -168,8 +177,9 @@ export class AttendanceService {
   async today(me: AuthUser) {
     const { e, schedules, tz } = await this.context(selfEmployee(me, true));
     const date = localDate(this.now(), tz), s = resolveSchedule(schedules, e, date);
-    const r = await this.db.attendanceRecord.findUnique({ where: { employeeId_date: { employeeId: e.id, date: dbDate(date) } } });
+    const [r, l] = await Promise.all([this.db.attendanceRecord.findUnique({ where: { employeeId_date: { employeeId: e.id, date: dbDate(date) } } }), this.leaveOn(e.id, date)]);
     return {
+      leave: l && { type: l.type, status: l.status, endDate: isoDate(l.endDate) },
       date, serverTime: this.now(), schedule: s && !s.isHoliday ? { name: s.name, startTime: s.startTime, endTime: s.endTime } : null,
       method: await this.methodFor(e.schoolId, e.positionId), faceStatus: e.face?.status ?? null, approval: e.approval,
       record: r && { status: r.status, checkIn: localTime(r.checkInAt, tz), checkOut: localTime(r.checkOutAt, tz), review: r.review, lateMin: r.lateMin },
