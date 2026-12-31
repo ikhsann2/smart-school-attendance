@@ -14,7 +14,7 @@ class ProfilePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(sessionProvider).valueOrNull, e = me?.employee;
     if (me == null || e == null) return const EmptyState('Akun ini belum terhubung ke data karyawan.');
-    final rows = [('ID karyawan', e['employeeNo']), ('Sekolah', me.school?['name']), ('Jabatan', e['position']), ('Kelas', e['className']), ('Telepon', e['phone']), ('Email', e['email'])];
+    final rows = [('ID karyawan', e['employeeNo']), ('Sekolah', me.school?['name']), ('Jenjang', e['level']), ('Jabatan', e['position']), ('Kelas', e['className']), ('Telepon', e['phone']), ('Email', e['email'])];
     return ListView(padding: const EdgeInsets.all(18), children: [
       Text(e['fullName'] as String, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
       const Gap(14),

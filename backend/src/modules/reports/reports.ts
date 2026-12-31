@@ -5,6 +5,7 @@ import { IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min 
 import type { Response } from 'express';
 import { assertSchool, AuthUser, Me, Perm, scopeSchool } from '../../common/auth';
 import { MonthQuery, SchoolQuery } from '../../common/dto';
+import { byLevel } from '../../common/levels';
 import { PrismaService } from '../../common/prisma.service';
 import { BULAN, dbDate, isoDate, localDate, localTime } from '../../common/time';
 import { searchWhere } from '../employees/employees';
@@ -35,7 +36,7 @@ export class ReportsController {
   /** Status seluruh karyawan hari ini: dasar dashboard dan panel monitoring. */
   @Get('monitoring/today') @Perm('attendance.view') async today(@Me() me: AuthUser, @Query() q: SchoolQuery) {
     const schoolId = scopeSchool(me, q.schoolId), now = new Date();
-    const schools = await this.db.school.findMany({ where: { id: schoolId, deletedAt: null }, include: { level: true } });
+    const schools = await this.db.school.findMany({ where: { id: schoolId, deletedAt: null } });
     const items: { status: string; checkIn: string | null; checkOut: string | null; [k: string]: unknown }[] = [];
     for (const s of schools) {
       const date = localDate(now, s.timezone), [y, m] = date.split('-').map(Number);
@@ -62,13 +63,13 @@ export class ReportsController {
     const from = new Date(Date.now() - 13 * 86400_000);
     from.setUTCHours(0, 0, 0, 0);
     const recs = await this.db.attendanceRecord.findMany({
-      where: { schoolId: scopeSchool(me, q.schoolId), date: { gte: from }, review: { not: 'REJECTED' } }, select: { date: true, status: true, school: { select: { level: { select: { code: true } } } } },
+      where: { schoolId: scopeSchool(me, q.schoolId), date: { gte: from }, review: { not: 'REJECTED' } }, select: { date: true, status: true, employee: { select: { level: { select: { code: true } } } } },
     });
     const daily = Array.from({ length: 14 }, (_, i) => {
       const date = isoDate(new Date(from.getTime() + i * 86400_000)), d = recs.filter((r) => isoDate(r.date) === date);
       return { date, onTime: d.filter((r) => r.status === 'PRESENT').length, late: d.filter((r) => r.status === 'LATE').length };
     });
-    const levels = [...new Set(recs.map((r) => r.school.level.code))].map((code) => ({ level: code, present: recs.filter((r) => r.school.level.code === code).length }));
+    const levels = [...new Set(recs.map((r) => r.employee.level.code))].sort(byLevel).map((code) => ({ level: code, present: recs.filter((r) => r.employee.level.code === code).length }));
     return { daily, levels };
   }
 
@@ -105,7 +106,7 @@ export class ReportsController {
     const L = { PRESENT: 'Hadir', LATE: 'Terlambat', SICK: 'Sakit', LEAVE: 'Izin', ABSENT: 'Tanpa keterangan', OFF: 'Libur', PENDING: 'Belum' };
     const t = {
       title: `Absensi ${r.fullName}`,
-      subtitle: `${r.employeeNo} | ${r.level} ${r.school} | ${r.position} | ${BULAN[q.month - 1]} ${q.year} | Hadir ${r.present} dari ${r.workdays} hari, terlambat ${r.late}, sakit ${r.sick}, izin ${r.leave}, tanpa keterangan ${r.absent}`,
+      subtitle: `${r.employeeNo} | ${r.school} (${r.level}) | ${r.position} | ${BULAN[q.month - 1]} ${q.year} | Hadir ${r.present} dari ${r.workdays} hari, terlambat ${r.late}, sakit ${r.sick}, izin ${r.leave}, tanpa keterangan ${r.absent}`,
       head: ['Tanggal', 'Status', 'Masuk', 'Pulang', 'Jam kerja', 'Terlambat (mnt)', 'Lembur disetujui'],
       rows: r.days.map((d) => [d.date, L[d.status], d.checkIn, d.checkOut, hours(d.workedMin), d.lateMin, hours(d.overtimeMin)]),
     };

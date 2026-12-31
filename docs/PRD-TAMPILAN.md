@@ -1,12 +1,18 @@
-# PRD Tampilan: Smart School Attendance
+# PRD Tampilan: NexaPresensi
 
-Versi 1.0, 30 Desember 2026
+Versi 1.1, 31 Desember 2026
 
 ## 1. Arah
 
 Aplikasi ini dipakai setiap pagi di gerbang sekolah. Tampilannya mengambil benda yang memang ada di sana: **halaman sekolah, bendera, kartu absen kertas, dan cap stempel**. Bukan dashboard teknologi yang bisa dipasang di produk apa saja.
 
 Satu momen yang harus diingat orang: **cap jatuh di kartu absen.**
+
+### Logo
+
+Huruf **N** dari satu garis tebal. Kaki kanannya lebih pendek dan diberi kepala kuning, sehingga terbaca sebagai orang yang hadir. Hanya dua warna di atas biru, tanpa gradien dan bayangan, supaya tetap jelas sebesar ikon notifikasi.
+
+Saat aplikasi dibuka: N ditulis dalam satu tarikan, kepala jatuh dan memantul ke tempatnya, nama keluar dari balik logo, lalu lembar biru ditarik ke atas. Seluruhnya sekitar 2,5 detik dan mengikuti pengaturan kurangi gerakan di ponsel.
 
 ## 2. Yang dihindari
 

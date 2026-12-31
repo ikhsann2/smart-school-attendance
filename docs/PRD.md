@@ -1,6 +1,6 @@
-# PRD: Smart School Attendance
+# PRD: NexaPresensi
 
-Versi 1.1, 30 Desember 2026
+Versi 1.2, 31 Desember 2026
 
 ## 1. Masalah dan tujuan
 
@@ -27,14 +27,14 @@ GPS dan QR hanya membuktikan *tempat*. Wajah membuktikan *orang*. Keduanya selal
 | **Karyawan** (guru, wali kelas, staff) | Daftar sendiri, absen cepat, ajukan izin dan sakit, lihat rekap dan slip gaji |
 | **Admin sekolah** | Setujui pendaftar, atur jadwal dan lokasi, periksa absensi, hitung gaji |
 | **Kepala sekolah** | Pantau kehadiran, putuskan izin, setujui gaji |
-| **Super Admin** | Kelola semua sekolah TK, SD, SMP dan akun admin |
+| **Super Admin** | Kelola profil sekolah, akun admin, dan hak akses |
 
 ## 4. Alur karyawan
 
 ### 4.1 Daftar (wajib, sekali)
 
 1. Karyawan memilih **Daftar akun karyawan** dan memasukkan **kode sekolah** dari admin.
-2. Mengisi nama, jabatan, telepon, dan kata sandi. Sistem membuat ID karyawan (misalnya SD-0007) yang dipakai untuk masuk.
+2. Memilih jenjang (TK, SD, SMP, SMA, atau SMK), lalu mengisi nama, jabatan, telepon, dan kata sandi. Sistem membuat ID karyawan (misalnya SD-0007) yang dipakai untuk masuk.
 3. Membaca dan menyetujui pemrosesan data wajah.
 4. Merekam wajah: lurus, toleh kiri, toleh kanan, senyum.
 5. Status menjadi **menunggu persetujuan**. Karyawan sudah bisa masuk, tetapi belum bisa absen.
@@ -75,7 +75,8 @@ Pengajuan sakit dan izin dengan foto bukti, koreksi bila lupa absen, kalender bu
 | F7 | Izin dan sakit | Lampiran diperiksa isinya; keputusan bercatatan. Ditutup untuk hari yang sudah diabsen, di aplikasi dan di server |
 | F8 | Pemantauan langsung | Absen baru muncul di layar admin tanpa muat ulang |
 | F9 | Rekap dan gaji | PDF dan Excel; gaji yang disetujui tidak berubah |
-| F10 | Isolasi sekolah | Admin tidak bisa membaca data sekolah lain |
+| F9a | Gaji per jam | Gaji = total jam kerja sebulan x gaji per jam (awal Rp15.000), dihitung sampai menit. Admin bisa mengubah tarif untuk semua atau satu karyawan |
+| F10 | Satu sekolah | Hanya ada satu sekolah. Jenjang melekat pada karyawan dan bisa punya jadwal sendiri |
 
 ## 6. Privasi dan keamanan
 

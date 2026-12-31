@@ -110,13 +110,14 @@ export class AuthController {
   @AllowUnready() @Get('me') async me(@Me() me: AuthUser) {
     const u = await this.db.user.findUniqueOrThrow({
       where: { id: me.id },
-      include: { school: { include: { level: true } }, employee: { include: { position: true, face: { select: { status: true } } } } },
+      include: { school: true, employee: { include: { position: true, level: true, face: { select: { status: true } } } } },
     });
+    const school = u.school ?? (u.role === 'SUPER_ADMIN' ? await this.db.mainSchool() : null);
     return {
       id: u.id, username: u.username, role: u.role, permissions: me.permissions, mustChangePassword: u.mustChangePassword, mfaEnabled: u.mfaEnabled,
-      school: u.school && { id: u.school.id, name: u.school.name, level: u.school.level.code, timezone: u.school.timezone },
+      school: school && { id: school.id, name: school.name, timezone: school.timezone },
       employee: u.employee && {
-        id: u.employee.id, employeeNo: u.employee.employeeNo, fullName: u.employee.fullName, position: u.employee.position.name,
+        id: u.employee.id, employeeNo: u.employee.employeeNo, fullName: u.employee.fullName, position: u.employee.position.name, level: u.employee.level.code,
         className: u.employee.className, phone: u.employee.phone, email: u.employee.email, faceStatus: u.employee.face?.status ?? null, approval: u.employee.approval,
       },
     };
@@ -127,8 +128,8 @@ export class AuthController {
     if (u.mfaEnabled) throw new BadRequestException('Verifikasi dua langkah sudah aktif');
     const secret = newTotpSecret();
     await this.db.user.update({ where: { id: me.id }, data: { mfaSecret: encryptText(secret) } });
-    const label = encodeURIComponent(`Smart School:${me.username}`);
-    return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=Smart%20School` };
+    const label = encodeURIComponent(`NexaPresensi:${me.username}`);
+    return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=NexaPresensi` };
   }
   @HttpCode(200) @Post('mfa/enable') async mfaEnable(@Me() me: AuthUser, @Body() d: CodeDto) {
     const u = await this.db.user.findUniqueOrThrow({ where: { id: me.id } });

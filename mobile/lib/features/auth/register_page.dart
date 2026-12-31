@@ -19,7 +19,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _codeForm = GlobalKey<FormState>(), _form = GlobalKey<FormState>();
   final _code = TextEditingController(), _name = TextEditingController(), _class = TextEditingController(), _phone = TextEditingController(), _pass = TextEditingController(), _again = TextEditingController();
   Json? _info;
-  String? _position;
+  String? _position, _level;
   bool _hide = true;
 
   @override
@@ -44,7 +44,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (!_form.currentState!.validate()) return;
     try {
       final id = await ref.read(apiProvider).register({
-        'code': _code.text.trim(), 'fullName': _name.text.trim(), 'positionId': _position, 'phone': _phone.text.trim(), 'password': _pass.text,
+        'code': _code.text.trim(), 'fullName': _name.text.trim(), 'levelId': _level, 'positionId': _position, 'phone': _phone.text.trim(), 'password': _pass.text,
         if (_class.text.trim().isNotEmpty) 'className': _class.text.trim(),
       });
       if (!mounted) return;
@@ -94,6 +94,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 Row(children: [const Icon(Icons.school_outlined, color: AppColors.deep), const Gap(10), Expanded(child: Text(info['school'] as String, style: const TextStyle(fontWeight: FontWeight.w700))), TextButton(onPressed: () => setState(() => _info = null), child: const Text('Ganti'))]),
                 const Gap(),
                 TextFormField(controller: _name, textCapitalization: TextCapitalization.words, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Nama lengkap'), validator: (v) => (v ?? '').trim().length < 3 ? 'Minimal 3 huruf' : null),
+                const Gap(),
+                DropdownButtonFormField<String>(
+                  initialValue: _level, isExpanded: true, decoration: const InputDecoration(labelText: 'Jenjang'), validator: (v) => v == null ? 'Pilih jenjang' : null, onChanged: (v) => _level = v,
+                  items: [for (final l in asList(info['levels'])) DropdownMenuItem(value: l['id'] as String, child: Text('${l['code']} - ${l['name']}'))],
+                ),
                 const Gap(),
                 DropdownButtonFormField<String>(
                   initialValue: _position, isExpanded: true, decoration: const InputDecoration(labelText: 'Jabatan'), validator: (v) => v == null ? 'Pilih jabatan' : null, onChanged: (v) => _position = v,

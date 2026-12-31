@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'crypto';
+import { randomInt, createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'crypto';
 
 function secret(name: string): string {
   const v = process.env[name];
@@ -65,3 +65,7 @@ export function checkTotp(secretB32: string, code: string, lastStep = 0, now = D
   for (const s of [cur - 1, cur, cur + 1]) if (s > lastStep && safeEqual(totpAt(secretB32, s), code)) return s;
   return null;
 }
+
+/** 8 karakter tanpa huruf dan angka yang mirip (0/O, 1/I/L), agar mudah dibacakan. */
+const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const newSchoolCode = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');

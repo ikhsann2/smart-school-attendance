@@ -4,18 +4,18 @@
 
 Tes backend memakai PostgreSQL asli:
 
-- Login, penguncian akun, rotasi refresh token, verifikasi dua langkah, hak akses, dan isolasi antar sekolah
+- Login, penguncian akun, rotasi refresh token, verifikasi dua langkah, hak akses, dan pagar data sekolah
 - Radius GPS, QR 5 detik (kedaluwarsa, pemakaian ulang, token palsu), siaran real-time
 - Jam kerja, keterlambatan, dan lembur yang harus disetujui
 - Izin dan sakit dengan lampiran, koreksi absensi, rekap, PDF, Excel
-- Payroll beserta snapshot dan persetujuan terpisah
+- Gaji per jam (tarif sekolah, tarif khusus karyawan, lembur), dan payroll beserta snapshot dan persetujuan terpisah
 - Tanya jawab asisten dan deteksi pola
 
 Alur absensi pada tes memakai pembaca wajah tiruan. Model wajah asli diuji terpisah dengan beberapa foto contoh.
 
 Aplikasi Flutter diuji dengan tes tampilan, lalu versi webnya dijalankan bersama server asli dan data contoh untuk memeriksa layar admin dan karyawan. Alur daftar akun sampai cap absen dijalankan utuh dengan kamera tiruan dan pembaca wajah tiruan. APK diperiksa isi, izin, dan tanda tangannya.
 
-Setiap versi juga dipasang di emulator Android 14 sebelum boleh terbit. Uji itu menjalankan alur utuh dengan server dan model wajah asli, memakai video orang sungguhan sebagai kamera: daftar akun, ID otomatis, rekam wajah, disetujui admin, absen masuk QR (kamera belakang lalu depan), sakit dan izin tertutup, lalu absen pulang GPS. Video: [intel-iot-devkit/sample-videos](https://github.com/intel-iot-devkit/sample-videos).
+Setiap versi juga dipasang di emulator Android 14 sebelum boleh terbit. Uji itu menjalankan alur utuh dengan server dan model wajah asli, memakai video orang sungguhan sebagai kamera: daftar akun, ID otomatis, rekam wajah, disetujui admin, absen masuk QR (kamera belakang lalu depan), sakit dan izin tertutup, lalu absen pulang GPS dan perkiraan gaji. Video: [intel-iot-devkit/sample-videos](https://github.com/intel-iot-devkit/sample-videos).
 
 ## Belum diuji
 

@@ -46,7 +46,7 @@ Kunci tanda tangan APK disimpan di cache GitHub, yang bisa terhapus bila lama ti
 
 ## 3. Urutan pengaturan awal
 
-1. Super Admin: buat sekolah, lalu akun admin dan kepala sekolah.
+1. Super Admin: isi profil sekolah (sudah dibuat otomatis), lalu buat akun admin dan kepala sekolah. Atur gaji per jam di menu Penggajian.
 2. Aktifkan verifikasi dua langkah di Pengaturan.
 3. Admin: tambah titik GPS (berdiri di sekolah, tekan "Pakai lokasi saya sekarang"), pilih metode, buat jadwal.
 4. Admin: bagikan kode pendaftaran dari menu Data karyawan. Karyawan mendaftar sendiri di aplikasi dan merekam wajah.

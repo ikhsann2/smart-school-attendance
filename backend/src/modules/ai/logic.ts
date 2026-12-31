@@ -26,7 +26,7 @@ export function parseQuestion(text: string, today: string): Parsed {
     : has(/hadir/) ? (has(/hari ini/) ? 'PRESENT_TODAY' : 'RECAP') : 'UNKNOWN';
   return {
     intent, year, month, today: has(/hari ini|sekarang/), ranking: has(/paling|tersering|terbanyak|tertinggi/),
-    level: t.match(/\b(tk|sd|smp)\b/)?.[1].toUpperCase(), kind: has(/\bguru\b|wali kelas/) ? 'TEACHER' : has(/\bstaf+\b/) ? 'STAFF' : undefined,
+    level: t.match(/\b(tk|sd|smp|sma|smk)\b/)?.[1].toUpperCase(), kind: has(/\bguru\b|wali kelas/) ? 'TEACHER' : has(/\bstaf+\b/) ? 'STAFF' : undefined,
   };
 }
 

@@ -12,7 +12,7 @@ class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(sessionProvider).valueOrNull!, school = activeSchool(ref), api = ref.read(apiProvider);
+    final me = ref.watch(sessionProvider).valueOrNull!, school = schoolId(ref), api = ref.read(apiProvider);
     return AdminPage(children: [
       Panel(title: 'Keamanan akun', child: Column(children: [
         ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.lock_outline), title: const Text('Ganti kata sandi'), onTap: () => context.push('/password')),
@@ -26,7 +26,7 @@ class SettingsPage extends ConsumerWidget {
         ),
       ])),
       const Gap(14),
-      if (me.can('policy.manage') && school != null)
+      if (me.can('policy.manage'))
         Panel(title: 'Kebijakan bukti pengajuan', child: Fetch('/reference', lines: 2, builder: (_, d) {
           final s = asList(asJson(d)['schools']).firstWhere((x) => x['id'] == school);
           Widget sw(String k, String t) => SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(t), value: s[k] == true, onChanged: (v) => run(context, ref, () => api.patch('/schools/$school/policy', {k: v}), ok: 'Kebijakan disimpan'));

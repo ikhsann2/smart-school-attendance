@@ -7,6 +7,7 @@ import '../../config/app_config.dart';
 import '../../providers/providers.dart';
 import '../../services/api.dart';
 import '../../themes/app_theme.dart';
+import '../../widgets/logo.dart';
 import '../../widgets/scene.dart';
 import '../../widgets/stamp.dart';
 import '../../widgets/ui.dart';
@@ -44,7 +45,7 @@ class AuthFrame extends StatelessWidget {
                 bottom: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
-                  child: Text('Smart School\nAttendance', style: TextStyle(fontSize: 23, height: 1.15, fontWeight: FontWeight.w800, color: skyIsDark(DateTime.now()) ? Colors.white : AppColors.text)),
+                  child: Align(alignment: Alignment.topLeft, child: NexaBrand(size: 25, color: skyIsDark(DateTime.now()) ? Colors.white : AppColors.deep)),
                 ),
               ),
             ),

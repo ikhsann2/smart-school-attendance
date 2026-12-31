@@ -58,8 +58,7 @@ class _QrPageState extends ConsumerState<QrPage> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final school = activeSchool(ref);
-    if (school == null) return const NeedSchool();
+    final school = schoolId(ref);
     return Fetch('/locations?schoolId=$school', builder: (context, d) {
       final locs = asList(d);
       if (locs.isEmpty) return const EmptyState('Buat titik absensi dulu di menu Lokasi dan metode.', icon: Icons.place_outlined);

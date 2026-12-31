@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/format.dart';
 import '../../providers/providers.dart';
 import '../../services/files.dart';
+import '../../themes/app_theme.dart';
 import '../../widgets/ui.dart';
 import 'recap_view.dart';
 
@@ -25,6 +26,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
       const Gap(),
       Fetch('/reports/employees/$id?$q', builder: (_, d) => RecapView(asJson(d))),
       const Gap(),
+      Fetch('/payroll/estimate?$q', lines: 1, builder: (_, d) => PayEstimate(asJson(d))),
+      const Gap(),
       BusyButton(outlined: true, icon: Icons.download, label: 'Unduh PDF', onPressed: () => saveFile(context, ref, '/reports/employees/$id/export?$q&format=pdf', 'absensi-${_m.year}-${_m.month}.pdf', mimePdf)),
       const Gap(),
       OutlinedButton.icon(onPressed: () => showForm<void>(context, 'Ajukan koreksi absensi', const CorrectionForm()), icon: const Icon(Icons.edit_calendar_outlined), label: const Text('Ajukan koreksi')),
@@ -38,6 +41,28 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         }),
       ),
     ]);
+  }
+}
+
+/// Gaji berjalan: jam kerja yang sudah tercatat dikali gaji per jam.
+class PayEstimate extends StatelessWidget {
+  const PayEstimate(this.d, {super.key});
+  final Json d;
+  @override
+  Widget build(BuildContext context) {
+    Widget line(String a, num b, [String sign = '']) => Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Expanded(child: Text(a, style: const TextStyle(color: AppColors.muted))), Text('$sign${rupiah(b)}', style: const TextStyle(fontWeight: FontWeight.w600))]));
+    return Panel(
+      title: 'Perkiraan gaji',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(rupiah(d['net'] as num), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+        line('${durasi(d['workedMin'] as num)} x ${rupiah(d['hourlyRate'] as num)}', d['base'] as num),
+        if ((d['overtime'] as num) > 0) line('Lembur ${durasi(d['overtimeMin'] as num)}', d['overtime'] as num),
+        if ((d['allowance'] as num) > 0) line('Tunjangan', d['allowance'] as num),
+        if ((d['deduction'] as num) > 0) line('Potongan', d['deduction'] as num, '-'),
+        const Gap(8),
+        const Text('Jam dihitung setelah absen pulang. Angka akhir ada di slip gaji.', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+      ]),
+    );
   }
 }
 

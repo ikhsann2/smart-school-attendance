@@ -14,10 +14,10 @@ export class NotificationService {
       if (r.count) this.rt.toUser(userId, 'notification', { title: n.title, body: n.body, kind: n.kind });
     }
   }
-  /** Pengguna di sekolah ini yang memegang izin tertentu. */
+  /** Pengguna di sekolah ini yang memegang izin tertentu, termasuk Super Admin. */
   async holders(schoolId: string, permission: string) {
     const roles = await this.db.rolePermission.findMany({ where: { permission, role: { not: 'SUPER_ADMIN' } } });
-    return (await this.db.user.findMany({ where: { schoolId, active: true, role: { in: roles.map((r) => r.role) } }, select: { id: true } })).map((u) => u.id);
+    return (await this.db.user.findMany({ where: { active: true, OR: [{ schoolId, role: { in: roles.map((r) => r.role) } }, { role: 'SUPER_ADMIN' }] }, select: { id: true } })).map((u) => u.id);
   }
 }
 
