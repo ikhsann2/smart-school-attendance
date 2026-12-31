@@ -17,6 +17,7 @@ import { FaceEngine } from './modules/face/face-engine';
 import { LeaveController } from './modules/leave/leave';
 import { NotificationController, NotificationService } from './modules/notifications/notifications';
 import { OrganizationController } from './modules/organization/organization';
+import { PayReportController } from './modules/payroll/pay-report';
 import { PayrollController } from './modules/payroll/payroll';
 import { RecapService } from './modules/reports/recap';
 import { RegistrationController, RegisterController } from './modules/employees/registration';
@@ -53,7 +54,7 @@ class HealthController {
   ],
   controllers: [
     HealthController, AuthController, OrganizationController, EmployeesController, RegisterController, RegistrationController, FaceController, SchedulesController, AttendanceController,
-    LeaveController, ReportsController, PayrollController, AiController, NotificationController, AuditController,
+    LeaveController, ReportsController, PayReportController, PayrollController, AiController, NotificationController, AuditController,
   ],
   providers: [
     PrismaService, SessionReader, AuthService, AuditService, NotificationService, AttendanceService, FaceEngine, RecapService, RealtimeGateway, ReminderJob,

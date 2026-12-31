@@ -9,6 +9,7 @@ export interface DayRow { date: string; status: DayStatus; checkIn: string | nul
 export interface Recap {
   employeeId: string; employeeNo: string; fullName: string; school: string; level: string; position: string; kind: string;
   workdays: number; present: number; late: number; sick: number; leave: number; absent: number;
+  /** Hari yang sudah lewat tanpa absen pulang, sehingga jam kerjanya belum terhitung. */ noCheckout: number;
   workedMin: number; overtimeMin: number; lateMin: number; attendancePct: number | null; days: DayRow[];
 }
 
@@ -17,8 +18,9 @@ export class RecapService {
   constructor(private db: PrismaService) {}
 
   /** Satu sumber kebenaran untuk rekap, dashboard, payroll, dan asisten. */
-  async month(where: Prisma.EmployeeWhereInput, year: number, month: number, now = new Date()): Promise<Recap[]> {
-    const days = monthDays(year, month), range = { gte: dbDate(days[0]), lte: dbDate(days[days.length - 1]) };
+  month(where: Prisma.EmployeeWhereInput, year: number, month: number, now = new Date()) { return this.days(where, monthDays(year, month), now); }
+  async days(where: Prisma.EmployeeWhereInput, days: string[], now = new Date()): Promise<Recap[]> {
+    const range = { gte: dbDate(days[0]), lte: dbDate(days[days.length - 1]) };
     const emps = await this.db.employee.findMany({ where: { deletedAt: null, approval: 'APPROVED', ...where }, include: { position: true, level: true, school: true }, orderBy: { fullName: 'asc' } });
     const ids = emps.map((e) => e.id), schools = [...new Set(emps.map((e) => e.schoolId))];
     const [scheds, recs, leaves] = await Promise.all([
@@ -44,7 +46,7 @@ export class RecapService {
       const late = n('LATE'), present = n('PRESENT') + late, workdays = present + n('SICK') + n('LEAVE') + n('ABSENT');
       return {
         employeeId: e.id, employeeNo: e.employeeNo, fullName: e.fullName, school: e.school.name, level: e.level.code, position: e.position.name, kind: e.position.kind,
-        workdays, present, late, sick: n('SICK'), leave: n('LEAVE'), absent: n('ABSENT'), workedMin: sum('workedMin'), overtimeMin: sum('overtimeMin'), lateMin: sum('lateMin'),
+        workdays, present, late, sick: n('SICK'), leave: n('LEAVE'), absent: n('ABSENT'), noCheckout: rows.filter((r) => r.checkIn && !r.checkOut && r.date < today).length, workedMin: sum('workedMin'), overtimeMin: sum('overtimeMin'), lateMin: sum('lateMin'),
         attendancePct: workdays ? Math.round((present / workdays) * 1000) / 10 : null, days: rows,
       };
     });

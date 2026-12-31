@@ -16,6 +16,62 @@ if 'android.permission.CAMERA' not in s:
     s = s.replace('<application', '<application\n        android:allowBackup="false"\n        android:usesCleartextTraffic="false"', 1)
     m.write_text(s)
 
+# Menyimpan unduhan langsung ke folder Download tanpa izin penyimpanan (Android 10 ke atas).
+k = root / 'android/app/src/main/kotlin/id/smartschool/smart_school_attendance/MainActivity.kt'
+assert k.exists()
+k.write_text('''package id.smartschool.smart_school_attendance
+
+import android.content.ContentValues
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "nexa/berkas").setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "simpan" -> result.success(save(call.argument("nama")!!, call.argument("jenis")!!, call.argument("isi")!!))
+                    "buka" -> {
+                        val view = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(call.argument("uri")), call.argument("jenis")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        startActivity(view)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("berkas", e.message, null)
+            }
+        }
+    }
+
+    private fun save(name: String, mime: String, bytes: ByteArray): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
+        try {
+            contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+        } catch (e: Exception) {
+            contentResolver.delete(uri, null, null)
+            throw e
+        }
+        contentResolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        return uri.toString()
+    }
+}
+''')
+
 g = root / 'android/app/build.gradle.kts'
 t = g.read_text()
 t = t.replace('minSdk = flutter.minSdkVersion', 'minSdk = 24')

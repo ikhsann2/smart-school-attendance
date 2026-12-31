@@ -98,6 +98,9 @@ export class AttendanceController {
     if (forOther) assertSchool(me, e.schoolId);
     const today = localDate(new Date(), e.school.timezone);
     if (d.date > today || d.date < addDays(today, -45)) throw new BadRequestException('Koreksi hanya untuk 45 hari terakhir');
+    if (!forOther && (await this.svc.leaveOn(e.id, d.date)) && !(await this.db.attendanceRecord.findFirst({ where: { employeeId: e.id, date: dbDate(d.date), checkInAt: { not: null } } }))) {
+      throw new BadRequestException('Tanggal itu tercatat sakit atau izin, jadi absennya ditutup');
+    }
     const c = await this.db.attendanceCorrection.create({ data: { employeeId: e.id, schoolId: e.schoolId, date: dbDate(d.date), checkIn: d.checkIn, checkOut: d.checkOut, reason: d.reason } });
     await this.audit.log(me, 'CREATE', 'attendance_correction', c.id, e.schoolId, d);
     await this.notif.send(await this.notif.holders(e.schoolId, 'attendance.review'), { title: 'Koreksi absensi', body: `${e.fullName}, ${d.date}`, kind: 'CORRECTION' });

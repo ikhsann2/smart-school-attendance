@@ -121,7 +121,7 @@ describe('asisten', () => {
     ['resep nasi goreng', { intent: 'UNKNOWN' }],
   ])('%s', (s, want) => expect(q(s)).toMatchObject(want));
   it('anomali: sering terlambat ditandai, yang normal tidak', () => {
-    const r = (id: string, late: number): Recap => ({ employeeId: id, fullName: id, employeeNo: id, school: '', level: 'SD', position: '', kind: '', workdays: 10, present: 10, late, sick: 0, leave: 0, absent: 0, workedMin: 0, overtimeMin: 0, lateMin: 0, attendancePct: 100, days: [{ date: D, status: 'PRESENT', checkIn: null, checkOut: null, workedMin: 0, lateMin: 0, overtimeMin: 0 }] });
+    const r = (id: string, late: number): Recap => ({ employeeId: id, fullName: id, employeeNo: id, school: '', level: 'SD', position: '', kind: '', workdays: 10, present: 10, late, sick: 0, leave: 0, absent: 0, noCheckout: 0, workedMin: 0, overtimeMin: 0, lateMin: 0, attendancePct: 100, days: [{ date: D, status: 'PRESENT', checkIn: null, checkOut: null, workedMin: 0, lateMin: 0, overtimeMin: 0 }] });
     expect(detectAnomalies([r('a', 5), r('b', 1)], [], new Map()).map((x) => x.employeeId)).toEqual(['a']);
   });
 });

@@ -1,0 +1,27 @@
+appId: id.smartschool.smart_school_attendance
+---
+- tapOn: "Profil"
+- scrollUntilVisible: { element: "Keluar" }
+- tapOn: "Keluar"
+- extendedWaitUntil: { visible: "(?s).*Ingat akun saya di HP ini.*", timeout: 10000 }
+- tapOn: "(?s).*Ingat akun saya di HP ini.*"
+- tapOn: { text: "Keluar", index: 0 }
+- extendedWaitUntil: { visible: "ID pengguna.*", timeout: 20000 }
+- tapOn: "ID pengguna.*"
+- eraseText
+- inputText: ${ID}
+- hideKeyboard
+- tapOn: "Kata sandi.*"
+- inputText: "uji-emulator-123"
+- hideKeyboard
+- tapOn: { text: "Masuk", index: -1 }
+- extendedWaitUntil: { visible: "(?s).*Absen ditutup karena Anda mengajukan izin.*", timeout: 30000 }
+- assertNotVisible: "Absen Masuk"
+- takeScreenshot: 13-izin-absen-tertutup
+- tapOn: "Profil"
+- scrollUntilVisible: { element: "Keluar" }
+- tapOn: "Keluar"
+- extendedWaitUntil: { visible: "(?s).*Ingat akun saya di HP ini.*", timeout: 10000 }
+- tapOn: "(?s).*Ingat akun saya di HP ini.*"
+- tapOn: { text: "Keluar", index: 0 }
+- extendedWaitUntil: { visible: "ID pengguna.*", timeout: 20000 }

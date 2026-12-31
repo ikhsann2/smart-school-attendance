@@ -111,7 +111,7 @@ export class ReminderJob {
     try {
       for (const school of await this.db.school.findMany({ where: { active: true, deletedAt: null } })) {
         const date = localDate(now, school.timezone), scheds = await this.db.workSchedule.findMany({ where: { schoolId: school.id } });
-        const emps = await this.db.employee.findMany({ where: { schoolId: school.id, active: true, deletedAt: null, approval: 'APPROVED' }, include: { records: { where: { date: dbDate(date) } }, leaves: { where: { status: 'APPROVED', startTime: null, startDate: { lte: dbDate(date) }, endDate: { gte: dbDate(date) } } } } });
+        const emps = await this.db.employee.findMany({ where: { schoolId: school.id, active: true, deletedAt: null, approval: 'APPROVED' }, include: { records: { where: { date: dbDate(date) } }, leaves: { where: { status: { in: ['PENDING', 'APPROVED'] }, startTime: null, startDate: { lte: dbDate(date) }, endDate: { gte: dbDate(date) } } } } });
         for (const e of emps) {
           const s = resolveSchedule(scheds, e, date);
           if (!s || s.isHoliday || e.leaves.length) continue;

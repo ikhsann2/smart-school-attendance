@@ -86,9 +86,12 @@ class _Today extends StatelessWidget {
     final rec = d['record'] == null ? null : asJson(d['record']), sched = d['schedule'] == null ? null : asJson(d['schedule']);
     final hasIn = rec?['checkIn'] != null, hasOut = rec?['checkOut'] != null, face = d['faceStatus'] as String?;
     final server = DateTime.parse(d['serverTime'] as String).toLocal(), light = skyIsDark(server), on = light ? Colors.white : AppColors.text;
+    final leave = d['leave'] == null || hasIn ? null : asJson(d['leave']);
     final Widget action;
     if (d['approval'] == 'PENDING' && face != null) {
       action = const _Note(Icons.hourglass_top, 'Pendaftaran terkirim. Anda bisa absen setelah admin menyetujui.');
+    } else if (leave != null) {
+      action = _Note(Icons.event_busy_outlined, leaveNote(leave, d['date'] as String));
     } else if (face == null || face == 'REJECTED') {
       action = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _Note(Icons.face, face == null ? 'Wajah Anda belum terdaftar. Tanpa itu, absen GPS maupun QR tidak bisa dipakai.' : 'Pendaftaran wajah ditolak. Silakan rekam ulang.'),
@@ -133,6 +136,13 @@ class _Today extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// Alasan absen ditutup karena sakit atau izin pada hari itu.
+String leaveNote(Json l, String today) {
+  final kind = l['type'] == 'SICK' ? 'sakit' : 'izin', end = l['endDate'] as String;
+  if (l['status'] == 'PENDING') return 'Absen ditutup karena Anda mengajukan $kind untuk hari ini. Pengajuan sedang diperiksa admin.';
+  return 'Absen ditutup karena Anda $kind ${end == today ? 'hari ini' : 'sampai ${tanggalIso(end)}'}.';
 }
 
 class _Note extends StatelessWidget {

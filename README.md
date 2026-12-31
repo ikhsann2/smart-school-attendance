@@ -49,6 +49,7 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 | Ajukan koreksi bila lupa absen | Rekap bulanan PDF dan Excel |
 | Lihat perkiraan gaji berjalan dan unduh slip | Atur gaji per jam; total jam sebulan dihitung menjadi gaji |
 | Tetap masuk setelah aplikasi ditutup, dan data terakhir terbaca saat offline | Setiap APK lolos pemeriksaan keamanan otomatis |
+| Absen tertutup otomatis pada hari sakit atau izin | Cari satu karyawan, pilih tanggal, lalu unduh jam kerja dan gajinya ke Excel |
 | Hapus data wajah kapan saja | Asisten tanya jawab, deteksi pola janggal, audit log |
 
 Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMPILAN.md).

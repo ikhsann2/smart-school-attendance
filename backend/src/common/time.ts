@@ -18,6 +18,12 @@ export function monthDays(year: number, month: number): string[] {
   const n = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return Array.from({ length: n }, (_, i) => `${year}-${String(month).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
 }
+/** Semua tanggal dari awal sampai akhir, termasuk keduanya. */
+export function rangeDays(from: string, to: string): string[] {
+  const n = Math.round((dbDate(to).getTime() - dbDate(from).getTime()) / DAY) + 1;
+  return Array.from({ length: Math.max(0, n) }, (_, i) => addDays(from, i));
+}
+export const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 export const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 export function haversineM(lat1: number, lon1: number, lat2: number, lon2: number): number {

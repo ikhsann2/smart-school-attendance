@@ -23,8 +23,8 @@ import 'package:smart_school_attendance/widgets/stamp.dart';
 
 /// Server tiruan di memori; jawaban meniru bentuk API asli.
 class FakeApi extends Api {
-  FakeApi({this.me, this.record});
-  final Json? me, record;
+  FakeApi({this.me, this.record, this.leave});
+  final Json? me, record, leave;
   final sent = <String>[];
   @override
   bool get hasSession => me != null;
@@ -39,13 +39,15 @@ class FakeApi extends Api {
   @override
   Future<void> setServer(String value) async => server = value;
   @override
+  Future<Uint8List> download(String path) async { sent.add(path); return Uint8List(3); }
+  @override
   Future<dynamic> put(String path, [Object body = const <String, dynamic>{}]) async { sent.add('$path $body'); return <String, dynamic>{}; }
   @override
   Future<dynamic> post(String path, [Object body = const <String, dynamic>{}]) async { sent.add(path); return <String, dynamic>{}; }
   @override
   Future<dynamic> get(String path) async => switch (path.split('?').first) {
         '/auth/me' => me,
-        '/attendance/today' => {'date': '2026-12-07', 'serverTime': '2026-12-07T00:00:00.000Z', 'schedule': {'startTime': '07:00', 'endTime': '14:00'}, 'method': 'EITHER', 'faceStatus': 'APPROVED', 'record': record},
+        '/attendance/today' => {'date': '2026-12-07', 'serverTime': '2026-12-07T00:00:00.000Z', 'schedule': {'startTime': '07:00', 'endTime': '14:00'}, 'method': 'EITHER', 'faceStatus': 'APPROVED', 'record': record, 'leave': leave},
         '/schedules/mine' => [{'date': '2026-12-07', 'isWorkday': true, 'startTime': '07:00', 'endTime': '14:00'}],
         '/monitoring/today' => {'summary': {'total': 2, 'present': 1, 'late': 1, 'leave': 0, 'sick': 0, 'notYet': 1, 'off': 0, 'working': 1, 'pct': 50}, 'items': [{'employeeId': 'a', 'fullName': 'Guru Satu', 'employeeNo': 'SD-001', 'level': 'SD', 'position': 'Guru', 'kind': 'TEACHER', 'status': 'LATE', 'checkIn': '07:05', 'checkOut': null, 'method': 'GPS', 'distanceM': 12, 'review': 'NONE'}, {'employeeId': 'b', 'fullName': 'Staff Dua', 'employeeNo': 'SD-002', 'level': 'SD', 'position': 'Tata Usaha', 'kind': 'STAFF', 'status': 'PENDING', 'checkIn': null, 'checkOut': null, 'method': null, 'distanceM': null, 'review': 'NONE'}]},
         '/monitoring/trend' => {'daily': [for (var i = 10; i < 24; i++) {'date': '2026-12-$i', 'onTime': i - 10, 'late': 1}], 'levels': [{'level': 'SD', 'present': 9}]},
@@ -54,11 +56,22 @@ class FakeApi extends Api {
             'levels': [for (final c in ['TK', 'SD', 'SMP', 'SMA', 'SMK']) {'id': 'l$c', 'code': c, 'name': 'Jenjang $c', 'employees': 2}], 'positions': [{'id': 'p1', 'name': 'Guru'}],
             'schools': [{'id': 's', 'name': 'Sekolah Uji', 'address': null, 'timezone': 'Asia/Jakarta', 'hourlyRate': 15000, 'registrationCode': null}],
           },
+        '/reports/pay' => payRows(Uri.parse(path).queryParameters),
         '/payroll/estimate' => {'workedMin': 630, 'overtimeMin': 0, 'hourlyRate': 15000, 'base': 157500, 'overtime': 0, 'allowance': 0, 'deduction': 0, 'net': 157500},
         '/payroll' => {'totalNet': 157500, 'items': [{'id': 'g', 'status': 'DRAFT', 'base': 157500, 'overtime': 0, 'net': 157500, 'employee': {'fullName': 'Guru Satu', 'employeeNo': 'SD-0001'}, 'snapshot': {'attendance': {'workedMin': 630}, 'setting': {'hourlyRate': 15000}, 'allowances': [], 'deductions': []}}]},
         '/payroll/settings/a' => {'hourlyRate': null, 'schoolRate': 15000, 'components': []},
         _ => <dynamic>[],
       };
+}
+
+List<Json> payRows(Map<String, String> q) {
+  final rate = int.parse(q['rate'] ?? '15000');
+  Json row(String id, String no, String name, String level, int min) => {
+        'employeeId': id, 'employeeNo': no, 'fullName': name, 'level': level, 'position': 'Guru', 'workdays': 20, 'present': 19, 'late': 1, 'sick': 1, 'leave': 0, 'absent': 0, 'noCheckout': 1, 'workedMin': min, 'overtimeMin': 0,
+        'hourlyRate': rate, 'overtimeRate': rate, 'base': min * rate ~/ 60, 'overtime': 0, 'allowance': 0, 'deduction': 0, 'net': min * rate ~/ 60, 'allowances': <dynamic>[], 'deductions': <dynamic>[], 'months': [{'month': '2026-12', 'present': 19, 'workedMin': min, 'overtimeMin': 0, 'pay': 0}],
+        if (q['employeeId'] != null) 'days': [{'date': '2026-12-01', 'status': 'PRESENT', 'checkIn': '06:55', 'checkOut': '14:00', 'workedMin': 420, 'overtimeMin': 0, 'lateMin': 0}, {'date': '2026-12-02', 'status': 'SICK', 'checkIn': null, 'checkOut': null, 'workedMin': 0, 'overtimeMin': 0, 'lateMin': 0}],
+      };
+  return [row('a', 'SD-0001', 'Guru Satu', 'SD', 7980), row('b', 'SMK-0002', 'Guru Dua', 'SMK', 600)].where((r) => q['employeeId'] == null || q['employeeId'] == r['employeeId']).toList();
 }
 
 final Json recap = {
@@ -91,11 +104,11 @@ Future<void> settle(WidgetTester t) async {
   }
 }
 
-Future<FakeApi> open(WidgetTester t, Json? me, {Size size = const Size(400, 860), Json? record}) async {
+Future<FakeApi> open(WidgetTester t, Json? me, {Size size = const Size(400, 860), Json? record, Json? leave}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final api = FakeApi(me: me, record: record);
+  final api = FakeApi(me: me, record: record, leave: leave);
   await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const NexaApp(splash: false)));
   await settle(t);
   return api;
@@ -205,6 +218,61 @@ void main() {
     expect(button('Sakit').onPressed, isNull);
     expect(button('Izin').onPressed, isNull);
     expect(find.text('Ditutup karena Anda sudah absen hari ini.'), findsOneWidget);
+  });
+
+  testWidgets('sakit atau izin hari ini menutup absen', (t) async {
+    await open(t, user('EMPLOYEE'), leave: {'type': 'LEAVE', 'status': 'PENDING', 'endDate': '2026-12-07'});
+    expect(find.text('Absen Masuk'), findsNothing);
+    expect(find.textContaining('Absen ditutup karena Anda mengajukan izin'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await open(t, user('EMPLOYEE'), leave: {'type': 'SICK', 'status': 'APPROVED', 'endDate': '2026-12-08'});
+    expect(find.text('Absen Masuk'), findsNothing);
+    expect(find.text('Absen ditutup karena Anda sakit sampai Selasa, 8 Desember 2026.'), findsOneWidget);
+    // Sudah terlanjur absen masuk sebelum aturan ini ada: tetap bisa absen pulang.
+    await t.pumpWidget(const SizedBox());
+    await open(t, user('EMPLOYEE'), leave: {'type': 'LEAVE', 'status': 'PENDING', 'endDate': '2026-12-07'}, record: {'status': 'PRESENT', 'checkIn': '06:55', 'checkOut': null, 'review': 'NONE', 'lateMin': 0});
+    expect(find.text('Absen Pulang'), findsOneWidget);
+  });
+
+  testWidgets('rekap gaji: cari, jenjang, tarif, dan unduh Excel', (t) async {
+    final admin = user('ADMIN')..['permissions'] = ['attendance.view', 'report.view', 'payroll.view'];
+    final api = await open(t, admin, size: const Size(1280, 1500));
+    await t.tap(find.text('Rekap gaji karyawan'));
+    await settle(t);
+    expect(find.text('Rp 2.145.000'), findsOneWidget); // 143 jam x 15.000
+    await t.tap(find.widgetWithText(FilterChip, 'SMK'));
+    await settle(t);
+    expect(find.text('Rp 150.000'), findsNWidgets(2)); // tersisa satu orang: rinciannya langsung tampil
+    expect(find.text('Rincian harian'), findsOneWidget);
+    await t.tap(find.widgetWithText(FilterChip, 'SMK'));
+    await t.enterText(find.widgetWithText(TextField, 'Cari nama atau ID karyawan'), 'sd-0001');
+    await settle(t);
+    expect(find.text('133j 0m x Rp 15.000'), findsOneWidget);
+    expect(find.textContaining('1 hari belum absen pulang'), findsOneWidget);
+    expect(find.text('06:55 - 14:00, 7j 0m'), findsOneWidget);
+    await t.enterText(find.widgetWithText(TextField, 'Gaji per jam untuk rekap ini'), '20000');
+    await t.pump(const Duration(milliseconds: 700));
+    await settle(t);
+    expect(find.text('133j 0m x Rp 20.000'), findsOneWidget);
+    await t.tap(find.text('Unduh Excel'));
+    await settle(t);
+    expect(api.sent.last, allOf(startsWith('/reports/pay/export?from='), endsWith('&rate=20000&employeeId=a')));
+    await t.enterText(find.widgetWithText(TextField, 'Cari nama atau ID karyawan'), 'tidak ada');
+    await settle(t);
+    expect(find.text('Tidak ada karyawan yang cocok.'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('rekap gaji di layar ponsel tidak meluap', (t) async {
+    await open(t, user('ADMIN')..['permissions'] = ['attendance.view', 'report.view', 'payroll.view'], size: const Size(360, 3000));
+    await t.tap(find.byIcon(Icons.menu));
+    await settle(t);
+    await t.tap(find.text('Rekap gaji karyawan'));
+    await settle(t);
+    await t.tap(find.text('Guru Satu'));
+    await settle(t);
+    expect(find.text('Rincian harian'), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   test('panduan wajah hanya memotret saat posisi pas', () {
