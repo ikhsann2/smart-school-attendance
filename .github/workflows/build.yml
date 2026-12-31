@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'uji-**']
   pull_request:
   workflow_dispatch:
 
@@ -43,6 +43,7 @@ jobs:
 
   app:
     name: Tes dan APK Android
+    permissions: { contents: write }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,9 +87,13 @@ jobs:
         working-directory: mobile
       - uses: actions/upload-artifact@v4
         with: { name: web, path: mobile/build/web, retention-days: 7 }
+      - run: |
+          cp -r mobile/build/web /tmp/w && cd /tmp/w && git init -q -b hasil-web && git add -A && git -c user.name=uji -c user.email=uji@example.com commit -qm web
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-web
 
   emulator:
     name: Uji di emulator Android
+    permissions: { contents: write }
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -157,6 +162,10 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: hasil-emulator, path: hasil }
+      - if: always()
+        run: |
+          cd hasil && git init -q -b hasil-uji && git add -A && git -c user.name=uji -c user.email=uji@example.com commit -qm hasil
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-uji
 
   docker:
     name: Server dan dashboard web
