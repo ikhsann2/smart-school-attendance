@@ -38,7 +38,7 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Kotak gambar 304 satuan di sekitar tanda, dari kanvas asli 512.
     canvas.scale(size.width / 304);
-    canvas.translate(-(260 - 152), -(256 - 152));
+    canvas.translate(-108, -104);
     if (line > 0) {
       final m = _n.computeMetrics().first;
       canvas.drawPath(line >= 1 ? _n : m.extractPath(0, m.length * line), Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 60..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
