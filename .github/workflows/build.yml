@@ -73,9 +73,9 @@ jobs:
         env:
           API_URL: ${{ vars.API_URL || 'https://smart-school-attendance-production-4d0f6c94.up.railway.app' }}
         run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=API_URL="$API_URL"
-      - run: cp mobile/build/app/outputs/flutter-apk/app-release.apk smart-school-attendance.apk
+      - run: cp mobile/build/app/outputs/flutter-apk/app-release.apk NexaPresensi.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: smart-school-attendance.apk, if-no-files-found: error }
+        with: { name: apk, path: NexaPresensi.apk, if-no-files-found: error }
       # Kode yang sama, tetapi menghubungi server uji. Dipasang di emulator sebelum APK boleh terbit.
       - name: Bangun APK untuk emulator
         working-directory: mobile
@@ -204,5 +204,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: web, path: web }
       - run: cd web && zip -qr ../dashboard-web.zip .
-      - run: gh release create "build-$GITHUB_RUN_NUMBER" smart-school-attendance.apk dashboard-web.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Smart School Attendance build $GITHUB_RUN_NUMBER" --notes "Unduh smart-school-attendance.apk lalu buka di ponsel Android (minimal Android 7)."
+      - run: gh release create "build-$GITHUB_RUN_NUMBER" NexaPresensi.apk dashboard-web.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NexaPresensi build $GITHUB_RUN_NUMBER" --notes "Unduh NexaPresensi.apk lalu buka di ponsel Android (minimal Android 7)."
         env: { GH_TOKEN: "${{ github.token }}" }

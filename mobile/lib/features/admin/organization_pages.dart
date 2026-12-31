@@ -10,45 +10,47 @@ import 'employees_page.dart';
 
 class SchoolsPage extends ConsumerWidget {
   const SchoolsPage({super.key});
+  static const zones = {'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT'};
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AdminPage(
-        actions: [FilledButton.icon(onPressed: () => showForm<void>(context, 'Tambah sekolah', const _SchoolForm()), icon: const Icon(Icons.add), label: const Text('Tambah sekolah'))],
-        children: [
-          Fetch('/reference', builder: (_, d) {
-            final l = asList(asJson(d)['schools']);
-            if (l.isEmpty) return const EmptyState('Belum ada sekolah. Tambahkan TK, SD, atau SMP pertama Anda.', icon: Icons.school_outlined);
-            return Panel(padding: EdgeInsets.zero, child: Column(children: [
-              for (final s in l) ...[
-                ListTile(
-                  leading: CircleAvatar(backgroundColor: AppColors.light, child: Text(asJson(s['level'])['code'] as String, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.deep))),
-                  title: Text(s['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)), subtitle: Text('${s['address'] ?? 'Alamat belum diisi'}\n${s['timezone']}'), isThreeLine: true,
-                  trailing: Wrap(children: [
-                    IconButton(tooltip: 'Ubah', icon: const Icon(Icons.edit_outlined), onPressed: () => showForm<void>(context, 'Ubah sekolah', _SchoolForm(old: s))),
-                    IconButton(tooltip: 'Hapus', icon: const Icon(Icons.delete_outline), onPressed: () async {
-                      if (await confirm(context, 'Hapus ${s['name']}?', 'Hanya bisa dilakukan bila tidak ada karyawan aktif.', 'Hapus', danger: true) && context.mounted) await run(context, ref, () => ref.read(apiProvider).delete('/schools/${s['id']}'), ok: 'Sekolah dihapus');
-                    }),
-                  ]),
-                ),
-                const Divider(),
-              ],
-            ]));
-          }),
-        ],
-      );
+  Widget build(BuildContext context, WidgetRef ref) => AdminPage(children: [
+        Fetch('/reference', builder: (_, d) {
+          final r = asJson(d), s = asList(r['schools']).first;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Panel(
+              title: s['name'] as String,
+              action: TextButton.icon(onPressed: () => showForm<void>(context, 'Ubah profil sekolah', _SchoolForm(s)), icon: const Icon(Icons.edit_outlined), label: const Text('Ubah')),
+              child: Text('${s['address'] ?? 'Alamat belum diisi'}\nZona waktu ${zones[s['timezone']] ?? s['timezone']}', style: const TextStyle(color: AppColors.muted)),
+            ),
+            const Gap(14),
+            Panel(
+              title: 'Jenjang',
+              child: Column(children: [
+                for (final l in asList(r['levels']))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    child: Row(children: [
+                      SizedBox(width: 52, child: Text(l['code'] as String, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.deep))),
+                      Expanded(child: Text(l['name'] as String)), Text('${l['employees'] ?? 0} karyawan', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ]),
+                  ),
+              ]),
+            ),
+          ]);
+        }),
+      ]);
 }
 
 class _SchoolForm extends ConsumerStatefulWidget {
-  const _SchoolForm({this.old});
-  final Json? old;
+  const _SchoolForm(this.old);
+  final Json old;
   @override
   ConsumerState<_SchoolForm> createState() => _SchoolFormState();
 }
 
 class _SchoolFormState extends ConsumerState<_SchoolForm> {
   final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.old?['name'] as String?), _addr = TextEditingController(text: widget.old?['address'] as String?);
-  late String? _level = widget.old?['levelId'] as String?;
-  late String _tz = widget.old?['timezone'] as String? ?? 'Asia/Jakarta';
+  late final _name = TextEditingController(text: widget.old['name'] as String?), _addr = TextEditingController(text: widget.old['address'] as String?);
+  late String _tz = widget.old['timezone'] as String;
   @override
   void dispose() {
     _name.dispose();
@@ -57,24 +59,22 @@ class _SchoolFormState extends ConsumerState<_SchoolForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Fetch('/reference', builder: (_, d) => Form(
+  Widget build(BuildContext context) => Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Nama sekolah'), validator: (v) => (v ?? '').trim().length < 3 ? 'Minimal 3 huruf' : null),
           const Gap(),
-          DropdownButtonFormField<String>(initialValue: _level, decoration: const InputDecoration(labelText: 'Jenjang'), validator: (v) => v == null ? 'Pilih jenjang' : null, onChanged: (v) => _level = v, items: [for (final l in asList(asJson(d)['levels'])) DropdownMenuItem(value: l['id'] as String, child: Text('${l['code']} - ${l['name']}'))]),
-          const Gap(),
-          DropdownButtonFormField<String>(initialValue: _tz, decoration: const InputDecoration(labelText: 'Zona waktu'), onChanged: (v) => _tz = v!, items: const [DropdownMenuItem(value: 'Asia/Jakarta', child: Text('WIB')), DropdownMenuItem(value: 'Asia/Makassar', child: Text('WITA')), DropdownMenuItem(value: 'Asia/Jayapura', child: Text('WIT'))]),
+          DropdownButtonFormField<String>(initialValue: _tz, decoration: const InputDecoration(labelText: 'Zona waktu'), onChanged: (v) => _tz = v!, items: [for (final z in SchoolsPage.zones.entries) DropdownMenuItem(value: z.key, child: Text(z.value))]),
           const Gap(),
           TextFormField(controller: _addr, decoration: const InputDecoration(labelText: 'Alamat (opsional)')),
           const Gap(16),
           BusyButton(label: 'Simpan', onPressed: () async {
             if (!_form.currentState!.validate()) return;
-            final body = {'name': _name.text.trim(), 'levelId': _level, 'timezone': _tz, if (_addr.text.trim().isNotEmpty) 'address': _addr.text.trim()}, api = ref.read(apiProvider);
-            if (await run(context, ref, () => widget.old == null ? api.post('/schools', body) : api.patch('/schools/${widget.old!['id']}', body), ok: 'Tersimpan') && context.mounted) Navigator.pop(context);
+            final body = {'name': _name.text.trim(), 'timezone': _tz, 'address': _addr.text.trim()};
+            if (await run(context, ref, () => ref.read(apiProvider).patch('/schools/${widget.old['id']}', body), ok: 'Tersimpan') && context.mounted) Navigator.pop(context);
           }),
         ]),
-      ));
+      );
 }
 
 class LocationsPage extends ConsumerWidget {
@@ -82,8 +82,7 @@ class LocationsPage extends ConsumerWidget {
   static const modes = {'EITHER': 'GPS atau QR Code', 'GPS': 'GPS saja', 'QR': 'QR Code saja', 'BOTH': 'GPS dan QR Code'};
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final school = activeSchool(ref), edit = ref.watch(sessionProvider).valueOrNull!.can('policy.manage');
-    if (school == null) return const NeedSchool();
+    final school = schoolId(ref), edit = ref.watch(sessionProvider).valueOrNull!.can('policy.manage');
     return AdminPage(children: [
       Panel(
         title: 'Titik absensi GPS',
@@ -196,7 +195,7 @@ class AdminsPage extends ConsumerWidget {
                 for (final u in asList(d)) ...[
                   ListTile(
                     title: Text(u['username'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text('${roles[u['role']]}${u['school'] != null ? ', ${asJson(u['school'])['name']}' : ''}\nVerifikasi dua langkah ${u['mfaEnabled'] == true ? 'aktif' : 'belum aktif'}'), isThreeLine: true,
+                    subtitle: Text('${roles[u['role']]}\nVerifikasi dua langkah ${u['mfaEnabled'] == true ? 'aktif' : 'belum aktif'}'), isThreeLine: true,
                     trailing: Switch(value: u['active'] == true, onChanged: (_) => run(context, ref, () => ref.read(apiProvider).post('/admins/${u['id']}/toggle'))),
                   ),
                   const Divider(),
@@ -215,7 +214,6 @@ class _AdminForm extends ConsumerStatefulWidget {
 class _AdminFormState extends ConsumerState<_AdminForm> {
   final _form = GlobalKey<FormState>(), _user = TextEditingController();
   String _role = 'ADMIN';
-  String? _school;
   @override
   void dispose() {
     _user.dispose();
@@ -223,27 +221,23 @@ class _AdminFormState extends ConsumerState<_AdminForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Fetch('/reference', builder: (_, d) => Form(
+  Widget build(BuildContext context) => Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DropdownButtonFormField<String>(initialValue: _role, decoration: const InputDecoration(labelText: 'Peran'), onChanged: (v) => setState(() => _role = v!), items: [for (final r in AdminsPage.roles.entries) DropdownMenuItem(value: r.key, child: Text(r.value))]),
           const Gap(),
-          if (_role != 'SUPER_ADMIN') ...[
-            DropdownButtonFormField<String>(initialValue: _school, isExpanded: true, decoration: const InputDecoration(labelText: 'Sekolah'), validator: (v) => v == null ? 'Pilih sekolah' : null, onChanged: (v) => _school = v, items: [for (final s in asList(asJson(d)['schools'])) DropdownMenuItem(value: s['id'] as String, child: Text(s['name'] as String))]),
-            const Gap(),
-          ],
-          TextFormField(controller: _user, autocorrect: false, decoration: const InputDecoration(labelText: 'ID pengguna', hintText: 'admin.sd'), validator: (v) => RegExp(r'^[a-z0-9._@-]{4,60}$').hasMatch(v ?? '') ? null : 'Minimal 4 huruf kecil atau angka'),
+          TextFormField(controller: _user, autocorrect: false, decoration: const InputDecoration(labelText: 'ID pengguna', hintText: 'admin.sekolah'), validator: (v) => RegExp(r'^[a-z0-9._@-]{4,60}$').hasMatch(v ?? '') ? null : 'Minimal 4 huruf kecil atau angka'),
           const Gap(16),
           BusyButton(label: 'Buat akun', onPressed: () async {
             if (!_form.currentState!.validate()) return;
             Json? r;
-            if (await run(context, ref, () async => r = asJson(await ref.read(apiProvider).post('/admins', {'username': _user.text, 'role': _role, if (_role != 'SUPER_ADMIN') 'schoolId': _school}))) && context.mounted) {
+            if (await run(context, ref, () async => r = asJson(await ref.read(apiProvider).post('/admins', {'username': _user.text, 'role': _role}))) && context.mounted) {
               await showCredentials(context, r!);
               if (context.mounted) Navigator.pop(context);
             }
           }),
         ]),
-      ));
+      );
 }
 
 class AuditPage extends ConsumerStatefulWidget {
@@ -256,7 +250,7 @@ class _AuditPageState extends ConsumerState<AuditPage> {
   int _page = 1;
   @override
   Widget build(BuildContext context) => AdminPage(children: [
-        Fetch(withSchool(ref, '/audit-logs?page=$_page'), builder: (_, d) {
+        Fetch('/audit-logs?page=$_page', builder: (_, d) {
           final l = asList(d);
           return Column(children: [
             if (l.isEmpty) const EmptyState('Tidak ada catatan.'),

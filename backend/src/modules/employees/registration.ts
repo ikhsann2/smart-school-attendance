@@ -1,24 +1,22 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { randomInt } from 'crypto';
 import { IsBoolean, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 import { assertSchool, AuthUser, Me, Perm, Public, scopeSchool } from '../../common/auth';
+import { newSchoolCode } from '../../common/crypto';
 import { SchoolQuery } from '../../common/dto';
+import { byLevel } from '../../common/levels';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditService } from '../audit/audit';
 import { AuthService, hashPassword } from '../auth/auth';
 import { nextEmployeeNo } from './employee-no';
 import { NotificationService } from '../notifications/notifications';
 
-/** 8 karakter tanpa huruf dan angka yang mirip (0/O, 1/I/L), agar mudah dibacakan. */
-const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const newSchoolCode = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
-
 class CodeQuery { @IsString() @MaxLength(20) code: string; }
 class RegisterDto {
   @IsString() @MaxLength(20) code: string;
   @IsOptional() @IsString() @MaxLength(30) employeeNo?: string; // diabaikan, ID dibuat sistem
   @IsString() @MinLength(3, { message: 'Nama minimal 3 huruf' }) @MaxLength(120) fullName: string;
+  @IsUUID('all', { message: 'Pilih jenjang. Bila tidak ada pilihannya, perbarui aplikasi' }) levelId: string;
   @IsUUID() positionId: string;
   @IsOptional() @IsString() @MaxLength(40) className?: string;
   @Matches(/^\+?[0-9 -]{8,20}$/, { message: 'Nomor telepon tidak valid' }) phone: string;
@@ -33,24 +31,25 @@ export class RegisterController {
   constructor(private db: PrismaService, private auth: AuthService, private audit: AuditService, private notif: NotificationService) {}
 
   private async school(code: string) {
-    const s = await this.db.school.findFirst({ where: { registrationCode: code.replace(/[\s-]/g, '').toUpperCase() || '-', active: true, deletedAt: null }, include: { level: true } });
+    const s = await this.db.school.findFirst({ where: { registrationCode: code.replace(/[\s-]/g, '').toUpperCase() || '-', active: true, deletedAt: null } });
     if (!s) throw new NotFoundException('Kode sekolah salah atau pendaftaran sedang ditutup');
     return s;
   }
   @Public() @Throttle({ default: { limit: 20, ttl: 60_000 } }) @Get() async info(@Query() q: CodeQuery) {
     const s = await this.school(q.code);
-    return { school: s.name, level: s.level.code, positions: await this.db.position.findMany({ where: { kind: { not: 'PRINCIPAL' } }, orderBy: { name: 'asc' }, select: { id: true, name: true } }) };
+    const levels = (await this.db.schoolLevel.findMany({ select: { id: true, code: true, name: true } })).sort((a, b) => byLevel(a.code, b.code));
+    return { school: s.name, levels, positions: await this.db.position.findMany({ where: { kind: { not: 'PRINCIPAL' } }, orderBy: { name: 'asc' }, select: { id: true, name: true } }) };
   }
   @Public() @Throttle({ default: { limit: 10, ttl: 60_000 } }) @Post() async register(@Body() d: RegisterDto) {
     const s = await this.school(d.code);
     if ((await this.db.employee.count({ where: { schoolId: s.id, approval: 'PENDING', deletedAt: null } })) >= 100) throw new BadRequestException('Terlalu banyak pendaftaran menunggu. Hubungi admin sekolah');
     const passwordHash = await hashPassword(d.password);
     const user = await this.db.$transaction(async (tx) => {
-      const id = await nextEmployeeNo(tx, s.id);
+      const id = await nextEmployeeNo(tx, d.levelId);
       const u = await tx.user.create({ data: { username: id.username, passwordHash, role: 'EMPLOYEE', schoolId: s.id, mustChangePassword: false } });
       await tx.employee.create({
         data: {
-          userId: u.id, schoolId: s.id, seq: id.seq, employeeNo: id.employeeNo, fullName: d.fullName.trim(), positionId: d.positionId, className: d.className, phone: d.phone, approval: 'PENDING',
+          userId: u.id, schoolId: s.id, levelId: d.levelId, seq: id.seq, employeeNo: id.employeeNo, fullName: d.fullName.trim(), positionId: d.positionId, className: d.className, phone: d.phone, approval: 'PENDING',
           payrollSetting: { create: {} }, assignments: { create: { schoolId: s.id, positionId: d.positionId, className: d.className } },
         },
       });
@@ -76,7 +75,7 @@ export class RegistrationController {
   @Get('registrations') @Perm('employee.manage') async list(@Me() me: AuthUser, @Query() q: SchoolQuery) {
     return this.db.employee.findMany({
       where: { schoolId: scopeSchool(me, q.schoolId), approval: 'PENDING', deletedAt: null }, orderBy: { createdAt: 'asc' }, take: 100,
-      select: { id: true, fullName: true, employeeNo: true, phone: true, className: true, createdAt: true, position: { select: { name: true } }, school: { select: { name: true } }, face: { select: { status: true } } },
+      select: { id: true, fullName: true, employeeNo: true, phone: true, className: true, createdAt: true, position: { select: { name: true } }, level: { select: { code: true } }, face: { select: { status: true } } },
     });
   }
   /** Setuju: akun dan wajah aktif sekaligus. Tolak: seluruh data pendaftaran, termasuk wajah, dihapus. */

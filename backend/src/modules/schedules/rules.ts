@@ -1,15 +1,15 @@
 import { AttType, WorkSchedule } from '@prisma/client';
 import { addDays, atLocal, dbDate, weekday } from '../../common/time';
 
-export type Sched = Pick<WorkSchedule, 'employeeId' | 'positionId' | 'weekday' | 'date' | 'isHoliday' | 'startTime' | 'endTime' | 'lateToleranceMin'
+export type Sched = Pick<WorkSchedule, 'employeeId' | 'positionId' | 'levelId' | 'weekday' | 'date' | 'isHoliday' | 'startTime' | 'endTime' | 'lateToleranceMin'
   | 'openBeforeMin' | 'closeAfterStartMin' | 'checkOutUntilMin' | 'breakMin' | 'effectiveFrom' | 'effectiveTo' | 'createdAt' | 'name'>;
 
-/** Prioritas: tanggal khusus lebih kuat dari mingguan; karyawan > jabatan > sekolah; yang terbaru menang. */
-export function resolveSchedule<T extends Sched>(all: T[], emp: { id: string; positionId: string }, date: string): T | null {
+/** Prioritas: tanggal khusus lebih kuat dari mingguan; karyawan > jabatan > jenjang > sekolah; yang terbaru menang. */
+export function resolveSchedule<T extends Sched>(all: T[], emp: { id: string; positionId: string; levelId: string }, date: string): T | null {
   const d = dbDate(date).getTime();
-  const score = (s: T) => (s.date ? 10 : 0) + (s.employeeId ? 2 : s.positionId ? 1 : 0);
+  const score = (s: T) => (s.date ? 10 : 0) + (s.employeeId ? 4 : (s.positionId ? 2 : 0) + (s.levelId ? 1 : 0));
   return all
-    .filter((s) => (s.employeeId ? s.employeeId === emp.id : !s.positionId || s.positionId === emp.positionId))
+    .filter((s) => (s.employeeId ? s.employeeId === emp.id : (!s.positionId || s.positionId === emp.positionId) && (!s.levelId || s.levelId === emp.levelId)))
     .filter((s) => (s.date ? s.date.getTime() === d : s.weekday === weekday(date)))
     .filter((s) => s.effectiveFrom.getTime() <= d && (!s.effectiveTo || s.effectiveTo.getTime() >= d))
     .sort((a, b) => score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime())[0] ?? null;

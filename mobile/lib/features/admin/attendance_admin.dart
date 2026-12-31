@@ -17,7 +17,7 @@ class ReviewPage extends ConsumerWidget {
     return AdminPage(children: [
       const Text('Tanda di bawah adalah indikasi, bukan bukti. Periksa dulu sebelum memutuskan.', style: TextStyle(color: AppColors.muted)),
       const Gap(),
-      Fetch(withSchool(ref, '/attendance/reviews'), builder: (_, d) {
+      Fetch('/attendance/reviews', builder: (_, d) {
         final l = asList(d);
         if (l.isEmpty) return const EmptyState('Tidak ada absensi yang perlu diperiksa.', icon: Icons.task_alt);
         return Column(children: [
@@ -66,7 +66,7 @@ class CorrectionsPage extends ConsumerWidget {
     }
 
     return AdminPage(children: [
-      Fetch(withSchool(ref, '/attendance/corrections'), builder: (_, d) {
+      Fetch('/attendance/corrections', builder: (_, d) {
         final l = asList(d);
         if (l.isEmpty) return const EmptyState('Belum ada koreksi absensi.', icon: Icons.task_alt);
         return Column(children: [

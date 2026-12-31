@@ -39,7 +39,7 @@ class _RequestsPageState extends ConsumerState<RequestsPage> {
   Widget build(BuildContext context) => AdminPage(children: [
         Wrap(spacing: 6, children: [for (final s in requestLabel.entries) ChoiceChip(label: Text(s.value), selected: _status == s.key, onSelected: (_) => setState(() => _status = s.key))]),
         const Gap(14),
-        Fetch(withSchool(ref, '/leaves?type=${widget.type}&status=$_status'), builder: (_, d) {
+        Fetch('/leaves?type=${widget.type}&status=$_status', builder: (_, d) {
           final l = asList(d);
           if (l.isEmpty) return const EmptyState('Tidak ada pengajuan di sini.', icon: Icons.task_alt);
           return Column(children: [

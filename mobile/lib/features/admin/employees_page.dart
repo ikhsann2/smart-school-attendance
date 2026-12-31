@@ -35,6 +35,7 @@ class EmployeesPage extends ConsumerStatefulWidget {
 class _EmployeesPageState extends ConsumerState<EmployeesPage> {
   final _search = TextEditingController();
   String _q = '';
+  String? _level;
   int _page = 1;
   @override
   void dispose() {
@@ -50,7 +51,7 @@ class _EmployeesPageState extends ConsumerState<EmployeesPage> {
       children: [
         if (manage) ...[const _SchoolCode(), const _Registrations()],
         if (manage)
-          Fetch(withSchool(ref, '/faces/pending'), lines: 1, builder: (_, d) {
+          Fetch('/faces/pending', lines: 1, builder: (_, d) {
             final l = asList(d);
             if (l.isEmpty) return const SizedBox.shrink();
             return Padding(
@@ -73,7 +74,11 @@ class _EmployeesPageState extends ConsumerState<EmployeesPage> {
           }),
         TextField(controller: _search, onSubmitted: (v) => setState(() { _q = v.trim(); _page = 1; }), textInputAction: TextInputAction.search, decoration: InputDecoration(prefixIcon: const Icon(Icons.search), labelText: 'Cari nama atau ID', suffixIcon: IconButton(tooltip: 'Cari', icon: const Icon(Icons.arrow_forward), onPressed: () => setState(() { _q = _search.text.trim(); _page = 1; })))),
         const Gap(),
-        Fetch(withSchool(ref, '/employees?page=$_page${_q.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q)}'}'), builder: (_, d) {
+        Fetch('/reference', lines: 1, builder: (_, d) => Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final l in asList(asJson(d)['levels'])) FilterChip(label: Text('${l['code']}'), selected: _level == l['id'], onSelected: (v) => setState(() { _level = v ? l['id'] as String : null; _page = 1; })),
+            ])),
+        const Gap(),
+        Fetch('/employees?page=$_page${_q.isEmpty ? '' : '&q=${Uri.encodeQueryComponent(_q)}'}${_level == null ? '' : '&levelId=$_level'}', builder: (_, d) {
           final data = asJson(d), l = asList(data['items']), total = data['total'] as int;
           if (l.isEmpty) return const EmptyState('Belum ada karyawan.');
           return Column(children: [
@@ -81,7 +86,7 @@ class _EmployeesPageState extends ConsumerState<EmployeesPage> {
               for (final e in l) ...[
                 ListTile(
                   title: Text(e['fullName'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('${e['employeeNo']}, ${asJson(e['position'])['name']}${e['className'] != null ? ' ${e['className']}' : ''}, ${asJson(e['school'])['name']}'),
+                  subtitle: Text('${e['employeeNo']}, ${asJson(e['position'])['name']}${e['className'] != null ? ' ${e['className']}' : ''}, ${asJson(e['level'])['code']}'),
                   trailing: e['active'] == true ? Pill(e['face'] == null ? 'Belum daftar wajah' : asJson(e['face'])['status'] == 'APPROVED' ? 'Wajah aktif' : 'Wajah belum disetujui', e['face'] != null && asJson(e['face'])['status'] == 'APPROVED' ? AppColors.success : AppColors.neutral) : const Pill('Nonaktif', AppColors.danger),
                   onTap: () => showForm<void>(context, e['fullName'] as String, _Actions(e)),
                 ),
@@ -108,8 +113,7 @@ class _SchoolCode extends ConsumerWidget {
   const _SchoolCode();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final school = activeSchool(ref);
-    if (school == null) return const Padding(padding: EdgeInsets.only(bottom: 14), child: Text('Pilih satu sekolah di bagian atas untuk melihat kode pendaftarannya.', style: TextStyle(color: AppColors.muted)));
+    final school = schoolId(ref);
     Future<void> set(bool on, String ok) => run(context, ref, () => ref.read(apiProvider).post('/schools/$school/registration-code', {'enabled': on}), ok: ok);
     return Fetch('/reference', lines: 1, builder: (_, d) {
       final code = asList(asJson(d)['schools']).where((s) => s['id'] == school).map((s) => s['registrationCode'] as String?).firstOrNull;
@@ -140,7 +144,7 @@ class _SchoolCode extends ConsumerWidget {
 class _Registrations extends ConsumerWidget {
   const _Registrations();
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Fetch(withSchool(ref, '/registrations'), lines: 1, builder: (_, d) {
+  Widget build(BuildContext context, WidgetRef ref) => Fetch('/registrations', lines: 1, builder: (_, d) {
         final l = asList(d);
         if (l.isEmpty) return const SizedBox.shrink();
         Future<void> decide(Json r, bool ok) => run(context, ref, () => ref.read(apiProvider).post('/registrations/${r['id']}/decide', {'approve': ok}), ok: ok ? 'Akun dan wajah aktif' : 'Pendaftaran ditolak');
@@ -153,7 +157,7 @@ class _Registrations extends ConsumerWidget {
               for (final r in l) ...[
                 const Gap(14),
                 Text('${r['fullName']} (${r['employeeNo']})', style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text('${asJson(r['position'])['name']}${r['className'] != null ? ' ${r['className']}' : ''}, ${asJson(r['school'])['name']}, ${r['phone'] ?? '-'}'),
+                Text('${asJson(r['position'])['name']}${r['className'] != null ? ' ${r['className']}' : ''}, ${asJson(r['level'])['code']}, ${r['phone'] ?? '-'}'),
                 const Gap(8),
                 Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   if (r['face'] != null) FilledButton(onPressed: () => decide(r, true), child: const Text('Setujui')) else const Pill('Belum rekam wajah', AppColors.neutral),
@@ -182,7 +186,7 @@ class _Actions extends ConsumerWidget {
 
     return Column(children: [
       ListTile(leading: const Icon(Icons.edit_outlined), title: const Text('Ubah data'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Ubah karyawan', EmployeeForm(old: e)); }),
-      if (me.can('payroll.manage')) ListTile(leading: const Icon(Icons.payments_outlined), title: const Text('Komponen gaji'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Gaji ${e['fullName']}', PaySettingForm(employeeId: id)); }),
+      if (me.can('payroll.manage')) ListTile(leading: const Icon(Icons.payments_outlined), title: const Text('Gaji'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Gaji ${e['fullName']}', PaySettingForm(employeeId: id)); }),
       if (me.can('attendance.review')) ListTile(leading: const Icon(Icons.edit_calendar_outlined), title: const Text('Catat absensi manual'), subtitle: const Text('Untuk wajah yang gagal dikenali. Tetap perlu disetujui.'), onTap: () { Navigator.pop(context); showForm<void>(context, 'Absensi manual', CorrectionForm(employeeId: id)); }),
       ListTile(
         leading: const Icon(Icons.key_outlined), title: const Text('Atur ulang kata sandi'),
@@ -216,7 +220,7 @@ class EmployeeForm extends ConsumerStatefulWidget {
 class _EmployeeFormState extends ConsumerState<EmployeeForm> {
   final _form = GlobalKey<FormState>();
   late final _c = {for (final k in ['fullName', 'nip', 'className', 'phone', 'email']) k: TextEditingController(text: widget.old?[k] as String?)};
-  late String? _school = widget.old?['schoolId'] as String?, _position = widget.old?['positionId'] as String?;
+  late String? _level = widget.old?['levelId'] as String?, _position = widget.old?['positionId'] as String?;
   late String _status = widget.old?['employmentStatus'] as String? ?? 'TETAP';
   @override
   void dispose() {
@@ -230,13 +234,12 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
 
   @override
   Widget build(BuildContext context) {
-    _school ??= activeSchool(ref);
     return Fetch('/reference', builder: (_, d) {
       final r = asJson(d);
       return Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          DropdownButtonFormField<String>(initialValue: _school, isExpanded: true, decoration: const InputDecoration(labelText: 'Sekolah'), validator: (v) => v == null ? 'Pilih sekolah' : null, onChanged: (v) => _school = v, items: [for (final s in asList(r['schools'])) DropdownMenuItem(value: s['id'] as String, child: Text(s['name'] as String))]),
+          DropdownButtonFormField<String>(initialValue: _level, isExpanded: true, decoration: const InputDecoration(labelText: 'Jenjang'), validator: (v) => v == null ? 'Pilih jenjang' : null, onChanged: (v) => _level = v, items: [for (final s in asList(r['levels'])) DropdownMenuItem(value: s['id'] as String, child: Text('${s['code']} - ${s['name']}'))]),
           const Gap(),
           Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(widget.old == null ? 'ID karyawan dibuat otomatis setelah disimpan.' : 'ID karyawan: ${widget.old!['employeeNo']}', style: const TextStyle(color: AppColors.muted))),
           _field('fullName', 'Nama lengkap', check: (v) => (v ?? '').trim().length < 3 ? 'Minimal 3 huruf' : null),
@@ -253,7 +256,7 @@ class _EmployeeFormState extends ConsumerState<EmployeeForm> {
             onPressed: () async {
               if (!_form.currentState!.validate()) return;
               final body = <String, dynamic>{
-                'schoolId': _school, 'positionId': _position, 'employmentStatus': _status,
+                'levelId': _level, 'positionId': _position, 'employmentStatus': _status,
                 for (final f in _c.entries) if (f.value.text.trim().isNotEmpty) f.key: f.value.text.trim(),
               };
               Json? made;

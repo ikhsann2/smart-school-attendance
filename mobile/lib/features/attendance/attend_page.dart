@@ -163,7 +163,7 @@ class _Done extends StatelessWidget {
                     Text(out ? 'Pulang' : 'Masuk', style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600)),
                     Text(time, style: const TextStyle(fontSize: 58, height: 1.15, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()])),
                     const Gap(18),
-                    stamped(StampMark.of(r['status'] as String, out: out, size: 1.55, below: 'SMART SCHOOL')),
+                    stamped(StampMark.of(r['status'] as String, out: out, size: 1.55, below: 'NEXAPRESENSI')),
                   ]),
                 ),
               ),

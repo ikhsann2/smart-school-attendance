@@ -40,7 +40,7 @@ async function first(username: string, temp: string) {
   return a.body.accessToken as string;
 }
 let root: string, admin: string, admin2: string, head: string, guru: string, guru2: string;
-let sdId: string, tkId: string, locId: string, e1: any, e2: any;
+let sdId: string, tkId: string, sd: string, smk: string, locId: string, e1: any, e2: any;
 
 beforeAll(async () => {
   const mod = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(FaceEngine).useValue({
@@ -61,12 +61,19 @@ afterAll(async () => { sock?.disconnect(); await app.close(); });
 it('menyiapkan sekolah, admin, karyawan, dan jadwal', async () => {
   root = await first('superadmin', 'awal-super-admin');
   const ref = (await as(root).get('/reference').expect(200)).body, lvl = (c: string) => ref.levels.find((l: any) => l.code === c).id, pos = (x: string) => ref.positions.find((p: any) => p.name === x).id;
-  sdId = (await as(root).post('/schools', { name: 'SD Uji', levelId: lvl('SD') }).expect(201)).body.id;
-  tkId = (await as(root).post('/schools', { name: 'TK Uji', levelId: lvl('TK') }).expect(201)).body.id;
-  const mk = async (username: string, role: string, schoolId: string) => first(username, (await as(root).post('/admins', { username, role, schoolId }).expect(201)).body.temporaryPassword);
-  admin = await mk('admin.sd', 'ADMIN', sdId); admin2 = await mk('admin.tk', 'ADMIN', tkId); head = await mk('kepsek.sd', 'PRINCIPAL', sdId);
-  e1 = (await as(admin).post('/employees', { schoolId: sdId, employeeNo: 'SD-001', fullName: 'Guru Satu', positionId: pos('Guru') }).expect(201)).body;
-  e2 = (await as(admin).post('/employees', { schoolId: sdId, employeeNo: 'SD-002', fullName: 'Guru Dua', positionId: pos('Guru') }).expect(201)).body;
+  expect(ref.levels.map((l: any) => l.code)).toEqual(['TK', 'SD', 'SMP', 'SMA', 'SMK']);
+  expect(ref.schools).toHaveLength(1); // satu sekolah, dibuat otomatis
+  sdId = ref.schools[0].id; sd = lvl('SD'); smk = lvl('SMK');
+  await as(root).post('/schools', { name: 'Sekolah kedua' }).expect(404);
+  expect((await as(root).patch(`/schools/${sdId}`, { name: 'Sekolah Uji' }).expect(200)).body.name).toBe('Sekolah Uji');
+  expect((await as(root).get('/auth/me')).body.school).toMatchObject({ id: sdId, name: 'Sekolah Uji' });
+  // Tidak bisa dibuat lewat aplikasi; dipakai untuk memastikan pagar data tetap bekerja.
+  tkId = (await db.school.create({ data: { name: 'Di luar' } })).id;
+  const mk = async (username: string, role: string, schoolId?: string) => first(username, (await as(root).post('/admins', { username, role, schoolId }).expect(201)).body.temporaryPassword);
+  admin = await mk('admin.sd', 'ADMIN'); admin2 = await mk('admin.tk', 'ADMIN', tkId); head = await mk('kepsek.sd', 'PRINCIPAL', sdId);
+  e1 = (await as(admin).post('/employees', { levelId: sd, fullName: 'Guru Satu', positionId: pos('Guru') }).expect(201)).body;
+  e2 = (await as(admin).post('/employees', { levelId: sd, fullName: 'Guru Dua', positionId: pos('Guru') }).expect(201)).body;
+  await as(admin).post('/employees', { fullName: 'Tanpa Jenjang', positionId: pos('Guru') }).expect(400);
   guru = await first('sd-0001', e1.temporaryPassword); guru2 = await first('sd-0002', e2.temporaryPassword);
   await as(admin).post('/schedules', { schoolId: sdId, name: 'Guru SD', weekdays: [0, 1, 2, 3, 4, 5, 6], startTime: '07:00', endTime: '14:00', lateToleranceMin: 0 }).expect(201);
   locId = (await as(admin).post('/locations', { schoolId: sdId, name: 'Gerbang', latitude: -6.2, longitude: 106.8, radiusM: 100 }).expect(201)).body.id;
@@ -77,7 +84,7 @@ it('mengisolasi data antar sekolah dan membatasi peran', async () => {
   await as(admin2).get(`/employees?page=1&schoolId=${sdId}`).expect(403);
   await as(admin2).patch(`/employees/${e1.id}`, { fullName: 'Diretas' }).expect(403);
   await as(admin2).get(`/reports/employees/${e1.id}?year=${Y}&month=${M}`).expect(403);
-  await as(admin2).put(`/payroll/settings/${e1.id}`, { baseSalary: 1, attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0, components: [] }).expect(403);
+  await as(admin2).put(`/payroll/settings/${e1.id}`, { hourlyRate: 1, attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0, components: [] }).expect(403);
   await as(admin2).post('/attendance/qr', { schoolId: sdId, locationId: locId, type: 'CHECK_IN' }).expect(403);
   await as(guru).get('/employees?page=1').expect(403);
   await as(guru).get(`/reports/employees/${e2.id}?year=${Y}&month=${M}`).expect(403);
@@ -205,12 +212,27 @@ it('monitoring, rekap, PDF, dan Excel', async () => {
   expect((await bin(as(guru).get(`/reports/employees/${e1.id}/export?year=${Y}&month=${M}&format=pdf`)).expect(200)).body.length).toBeGreaterThan(1000);
 });
 
+it('gaji per jam: tarif sekolah Rp15.000, bisa diubah untuk semua atau satu orang', async () => {
+  const est = async (t: string) => (await as(t).get(`/payroll/estimate?year=${Y}&month=${M}`).expect(200)).body;
+  expect(await est(guru2)).toMatchObject({ workedMin: 420, hourlyRate: 15_000, net: 105_000 }); // 7 jam
+  await as(guru).put('/payroll/rate', { hourlyRate: 99_000 }).expect(403);
+  await as(admin).put('/payroll/rate', { hourlyRate: 20_000 }).expect(200);
+  expect((await est(guru2)).net).toBe(140_000);
+  const own = { attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0, components: [] };
+  await as(admin).put(`/payroll/settings/${e2.id}`, { ...own, hourlyRate: 30_000 }).expect(200);
+  expect((await est(guru2)).net).toBe(210_000);
+  await as(admin).put(`/payroll/settings/${e2.id}`, own).expect(200); // dikosongkan: kembali ikut sekolah
+  await as(admin).put('/payroll/rate', { hourlyRate: 15_000 }).expect(200);
+  expect((await est(guru2)).net).toBe(105_000);
+});
+
 it('payroll: persetujuan terpisah dan snapshot tidak berubah', async () => {
-  await as(admin).put(`/payroll/settings/${e1.id}`, { baseSalary: 3_000_000, attendanceAllowancePerDay: 0, overtimePerHour: 30_000, latePerMinute: 1000, absentPerDay: 0, components: [{ name: 'Transport', kind: 'ALLOWANCE', amount: 200_000 }] }).expect(200);
+  await as(admin).put(`/payroll/settings/${e1.id}`, { attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 1000, absentPerDay: 0, components: [{ name: 'Transport', kind: 'ALLOWANCE', amount: 200_000 }] }).expect(200);
   const gen = { schoolId: sdId, year: Y, month: M };
   expect((await as(admin).post('/payroll/generate', gen).expect(201)).body).toEqual({ created: 2, locked: 0 });
   const get = async () => (await as(admin).get(`/payroll?year=${Y}&month=${M}`)).body.items.find((x: any) => x.employeeId === e1.id), p = await get();
-  expect(p.net).toBe(3_000_000 + 200_000 + 30_000 - 5_000);
+  expect(p.net).toBe(103_750 + 200_000 + 15_000 - 5_000); // 6 jam 55 menit, transport, lembur 1 jam, telat 5 menit
+  expect((await as(admin).get(`/payroll?year=${Y}&month=${M}`)).body.items.find((x: any) => x.employeeId === e2.id).net).toBe(105_000);
   await as(guru).get(`/payroll/${p.id}/slip`).expect(404);
   await as(head).post(`/payroll/${p.id}/status`, { status: 'APPROVED' }).expect(400);
   await as(admin).post(`/payroll/${p.id}/status`, { status: 'PENDING_APPROVAL' }).expect(200);
@@ -239,12 +261,14 @@ it('daftar sendiri: kode sekolah, rekam wajah, lalu persetujuan admin', async ()
   expect(JSON.stringify((await as(guru).get('/reference')).body)).not.toContain(code);
   await http().get('/api/auth/register?code=SALAH').expect(404);
   const info = (await http().get(`/api/auth/register?code=${code.toLowerCase()}`).expect(200)).body;
-  expect(info.school).toBe('SD Uji');
-  const body = { code, employeeNo: 'SD-900', fullName: 'Guru Baru', positionId: info.positions[0].id, phone: '081234567890', password: PASS };
+  expect(info.school).toBe('Sekolah Uji');
+  expect(info.levels.map((l: any) => l.code)).toEqual(['TK', 'SD', 'SMP', 'SMA', 'SMK']);
+  const body = { code, levelId: smk, employeeNo: 'SD-900', fullName: 'Guru Baru', positionId: info.positions[0].id, phone: '081234567890', password: PASS };
   await http().post('/api/auth/register').send({ ...body, password: 'pendek' }).expect(400);
   await http().post('/api/auth/register').send({ ...body, role: 'SUPER_ADMIN' }).expect(400);
+  expect((await http().post('/api/auth/register').send({ ...body, levelId: undefined }).expect(400)).body.message).toMatch('jenjang');
   const made = (await http().post('/api/auth/register').send(body).expect(201)).body, t = made.accessToken;
-  expect(made.employeeNo).toBe('SD-0003'); // melanjutkan nomor urut, bukan SD-900 yang dikirim
+  expect(made.employeeNo).toBe('SMK-0003'); // jenjang + nomor urut, bukan SD-900 yang dikirim
   expect((await as(t).get('/attendance/today').expect(200)).body.approval).toBe('PENDING');
   await as(t).post('/attendance/corrections', { date: today, checkIn: '07:00', reason: 'mencoba curang' }).expect(403);
   const [r] = (await as(admin).get('/registrations').expect(200)).body;

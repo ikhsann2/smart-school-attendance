@@ -48,20 +48,11 @@ class SessionNotifier extends AsyncNotifier<Session?> {
 
 final sessionProvider = AsyncNotifierProvider<SessionNotifier, Session?>(SessionNotifier.new);
 
-/// Sekolah yang dipilih Super Admin. null berarti semua sekolah.
-final schoolFilterProvider = StateProvider<String?>((ref) => null);
-
 /// Data GET apa pun; terikat pada sesi supaya data akun lama tidak terbawa.
 final fetchProvider = FutureProvider.autoDispose.family<dynamic, String>((ref, path) {
   ref.watch(sessionProvider.select((s) => s.valueOrNull?.username));
   return ref.watch(apiProvider).get(path);
 });
-
-/// Menempelkan filter sekolah pada alamat.
-String withSchool(WidgetRef ref, String path) {
-  final id = ref.watch(schoolFilterProvider);
-  return id == null ? path : '$path${path.contains('?') ? '&' : '?'}schoolId=$id';
-}
 
 /// Absensi terbaru yang diterima lewat WebSocket.
 class LiveFeed extends Notifier<List<Json>> {

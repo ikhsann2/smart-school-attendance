@@ -3,17 +3,16 @@ import { MethodMode, PositionKind, Role } from '@prisma/client';
 import { ArrayUnique, IsArray, IsBoolean, IsEnum, IsIn, IsInt, IsLatitude, IsLongitude, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { assertSchool, AuthUser, Me, Perm, scopeSchool } from '../../common/auth';
 import { SchoolQuery } from '../../common/dto';
+import { byLevel } from '../../common/levels';
 import { PERMISSIONS } from '../../common/permissions';
 import { PrismaService } from '../../common/prisma.service';
 import { TIMEZONES } from '../../common/time';
 import { AuditService } from '../audit/audit';
 import { hashPassword } from '../auth/auth';
-import { newSchoolCode } from '../employees/registration';
 import { randomToken } from '../../common/crypto';
 
 class SchoolDto {
   @IsString() @MinLength(3) @MaxLength(120) name: string;
-  @IsUUID() levelId: string;
   @IsOptional() @IsString() @MaxLength(300) address?: string;
   @IsOptional() @IsIn(TIMEZONES) timezone?: string;
 }
@@ -44,29 +43,22 @@ export class OrganizationController {
   @Get('reference') async reference(@Me() me: AuthUser) {
     const school = me.role === 'SUPER_ADMIN' ? undefined : me.schoolId ?? '00000000-0000-0000-0000-000000000000';
     const [levels, positions, departments, schools] = await Promise.all([
-      this.db.schoolLevel.findMany({ orderBy: { code: 'desc' } }), this.db.position.findMany({ orderBy: { name: 'asc' } }),
+      this.db.schoolLevel.findMany({ include: { _count: { select: { employees: { where: { schoolId: school, deletedAt: null, approval: 'APPROVED' } } } } } }), this.db.position.findMany({ orderBy: { name: 'asc' } }),
       this.db.department.findMany({ orderBy: { name: 'asc' } }),
-      this.db.school.findMany({ where: { id: school, deletedAt: null }, include: { level: true }, orderBy: { name: 'asc' } }),
+      this.db.school.findMany({ where: { id: school, deletedAt: null }, orderBy: { createdAt: 'asc' } }),
     ]);
     const manage = me.permissions.includes('employee.manage');
-    return { levels, positions, departments, schools: schools.map((s) => ({ ...s, registrationCode: manage ? s.registrationCode : undefined })) };
+    return {
+      positions, departments,
+      levels: levels.map(({ _count, ...l }) => ({ ...l, employees: me.permissions.includes('employee.view') ? _count.employees : undefined })).sort((a, b) => byLevel(a.code, b.code)),
+      schools: schools.map((s) => ({ ...s, registrationCode: manage ? s.registrationCode : undefined, hourlyRate: me.permissions.includes('payroll.view') ? s.hourlyRate : undefined })),
+    };
   }
 
-  @Post('schools') @Perm('school.manage') async createSchool(@Me() me: AuthUser, @Body() d: SchoolDto) {
-    const s = await this.db.school.create({ data: { ...d, registrationCode: newSchoolCode(), methods: { create: { mode: 'EITHER' } } }, include: { level: true } });
-    await this.audit.log(me, 'CREATE', 'school', s.id, s.id, { name: s.name });
-    return s;
-  }
   @Patch('schools/:id') @Perm('school.manage') async updateSchool(@Me() me: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() d: SchoolDto) {
-    const s = await this.db.school.update({ where: { id }, data: d, include: { level: true } });
+    const s = await this.db.school.update({ where: { id }, data: d });
     await this.audit.log(me, 'UPDATE', 'school', id, id, d);
     return s;
-  }
-  @Delete('schools/:id') @Perm('school.manage') async deleteSchool(@Me() me: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
-    if (await this.db.employee.count({ where: { schoolId: id, active: true } })) throw new BadRequestException('Sekolah masih memiliki karyawan aktif');
-    await this.db.school.update({ where: { id }, data: { active: false, deletedAt: new Date() } });
-    await this.audit.log(me, 'DELETE', 'school', id, id);
-    return { ok: true };
   }
   @Patch('schools/:id/policy') @Perm('policy.manage') async policy(@Me() me: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() d: PolicyDto) {
     assertSchool(me, id);
@@ -116,11 +108,11 @@ export class OrganizationController {
     });
   }
   @Post('admins') @Perm('admin.manage') async createAdmin(@Me() me: AuthUser, @Body() d: AdminDto) {
-    if (d.role !== 'SUPER_ADMIN' && !d.schoolId) throw new BadRequestException('Pilih sekolah');
+    const schoolId = d.role === 'SUPER_ADMIN' ? null : d.schoolId ?? (await this.db.mainSchool()).id;
     if (await this.db.user.findUnique({ where: { username: d.username } })) throw new BadRequestException('ID pengguna sudah dipakai');
     const temporaryPassword = randomToken(9);
     const u = await this.db.user.create({
-      data: { username: d.username, role: d.role, schoolId: d.role === 'SUPER_ADMIN' ? null : d.schoolId, passwordHash: await hashPassword(temporaryPassword) },
+      data: { username: d.username, role: d.role, schoolId, passwordHash: await hashPassword(temporaryPassword) },
     });
     await this.audit.log(me, 'CREATE', 'admin', u.id, u.schoolId, { username: u.username, role: u.role });
     return { id: u.id, username: u.username, temporaryPassword };

@@ -14,6 +14,10 @@ adb wait-for-device; adb logcat -G 8M; adb logcat -c
 adb reverse tcp:3000 tcp:3000; adb emu geo fix 106.8 -6.2
 adb shell settings put global hide_error_dialogs 1; adb shell settings put system screen_brightness 40; sleep 15
 adb install -r "$APK" || fail pasang
+# Rekam animasi pembuka, lalu ikon di daftar aplikasi.
+adb shell pm grant $APP android.permission.CAMERA; adb shell screenrecord --time-limit 12 --size 540x1200 /sdcard/buka.mp4 & sleep 2
+adb shell am start -W -n $APP/.MainActivity >/dev/null; wait $!; adb pull /sdcard/buka.mp4 "$OUT/" >/dev/null; ffmpeg -v error -y -i "$OUT/buka.mp4" -vf fps=8 "$OUT/buka-%02d.png"
+adb shell input keyevent HOME; sleep 2; adb shell input swipe 500 1900 500 500 300; sleep 3; shot 00-ikon
 flow daftar.yaml -e KODE="$KODE"
 until_text 'Tunggu verifikasi admin|Pendaftaran terkirim' 03-rekam-wajah 150
 adb shell dumpsys display | grep -iE 'brightness' | grep -iE 'override|mWindowManagerBrightness' | head -5
@@ -26,6 +30,7 @@ until_text 'Absen masuk tercatat|Tercatat terlambat' 06-wajah-setelah-qr 150
 (while true; do adb emu geo fix 106.8 -6.2 >/dev/null; sleep 1; done) >/dev/null 2>&1 & GEO=$!; trap 'kill $GEO' EXIT
 flow absen_gps.yaml
 until_text 'Absen pulang tercatat' 08-wajah-gps 150
+flow gaji.yaml
 adb logcat -d > "$OUT/logcat.txt"
 grep -E 'FATAL EXCEPTION' "$OUT/logcat.txt" && fail crash
 echo SEMUA LULUS

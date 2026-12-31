@@ -14,8 +14,8 @@ if (mode === 'awal') {
   const first = process.env.SEED_ADMIN_PASSWORD;
   await call('POST', '/auth/password', { currentPassword: first, newPassword: PASS }, await login(first));
   const t = await login(PASS), ref = await call('GET', '/reference', null, t);
-  const s = await call('POST', '/schools', { name: 'SD Uji Emulator', levelId: ref.levels.find((l) => l.code === 'SD').id }, t);
-  const code = (await call('GET', '/reference', null, t)).schools.find((x) => x.id === s.id).registrationCode;
+  const s = ref.schools[0], code = s.registrationCode;
+  await call('PATCH', `/schools/${s.id}`, { name: 'Sekolah Uji Emulator' }, t);
   const [h, m] = new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 16).split(':').map(Number), from = Math.max(0, h * 60 + m - 5);
   const hm = (x) => `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
   await call('POST', '/schedules', { schoolId: s.id, name: 'Uji', weekdays: [0, 1, 2, 3, 4, 5, 6], startTime: hm(from), endTime: hm(from + 480), lateToleranceMin: 120 }, t);
