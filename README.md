@@ -48,6 +48,7 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 | Kalender absensi berwarna dan unduh PDF | Jadwal per sekolah, jenjang, jabatan, atau karyawan |
 | Ajukan koreksi bila lupa absen | Rekap bulanan PDF dan Excel |
 | Lihat perkiraan gaji berjalan dan unduh slip | Atur gaji per jam; total jam sebulan dihitung menjadi gaji |
+| Tetap masuk setelah aplikasi ditutup, dan data terakhir terbaca saat offline | Setiap APK lolos pemeriksaan keamanan otomatis |
 | Hapus data wajah kapan saja | Asisten tanya jawab, deteksi pola janggal, audit log |
 
 Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMPILAN.md).
@@ -73,6 +74,7 @@ Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMP
 | Mencegah foto palsu | Tantangan gerak acak + 68 titik wajah | Arah kepala dan senyum dihitung dari titik wajah |
 | Cek lokasi | Rumus Haversine | Menghitung jarak ponsel ke sekolah dalam meter |
 | QR sekali pakai | HMAC-SHA256 + masa berlaku | QR tidak bisa dibuat orang luar atau dipakai ulang |
+| Tetap masuk | Token sesi berputar (*refresh token rotation*) di Android Keystore | Kata sandi tidak pernah disimpan di ponsel; salinan token yang dicuri mematikan sesinya |
 | Kata sandi | Argon2id | Kata sandi tidak pernah disimpan apa adanya |
 | Gaji per jam | Total menit kerja sebulan ÷ 60 × tarif | Contoh: 160 jam × Rp15.000 = Rp2.400.000. Tarif bisa diatur untuk semua atau per karyawan |
 | ID karyawan otomatis | Sequence PostgreSQL | Nomor urut seperti SD-0007, tidak mungkin kembar walau nama sama |
@@ -87,6 +89,16 @@ Rancangan lengkapnya: [PRD produk](docs/PRD.md) dan [PRD tampilan](docs/PRD-TAMP
 2. **Unduh APK** di ponsel, lalu isi alamat server saat pertama masuk.
 3. Masuk sebagai Super Admin, isi profil sekolah dan gaji per jam, lalu buat akun admin, titik GPS, dan jadwal.
 4. Bagikan **kode sekolah** (menu Data karyawan). Karyawan memilih **Daftar akun karyawan**, memilih jenjang, mengisi data, mendapat ID otomatis, merekam wajah, lalu menunggu persetujuan admin.
+
+## Keamanan yang diperiksa sebelum setiap APK terbit
+
+- Semua alamat server dicoba tanpa login dan dengan akun karyawan biasa
+- Pustaka server dipindai terhadap celah yang sudah diketahui (npm audit)
+- Kode dan seluruh riwayatnya dipindai dari rahasia yang tertinggal (gitleaks) dan pola berbahaya (Semgrep)
+- APK: tidak bisa di-debug, hanya HTTPS, izin seperlunya, tanpa rahasia di dalamnya, tanda tangan sah
+- Di emulator, penyimpanan aplikasi dibuka sebagai root untuk memastikan kata sandi dan data tidak terbaca
+
+Bila salah satu gagal, APK tidak terbit. Ini mengurangi risiko, tetapi tidak menggantikan uji penetrasi oleh pihak luar.
 
 ## Susunan proyek
 

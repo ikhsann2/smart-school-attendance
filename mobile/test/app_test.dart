@@ -31,6 +31,8 @@ class FakeApi extends Api {
   @override
   Future<bool> refresh() async => true;
   @override
+  Future<Map<String, dynamic>> loadMe() async => asJson(await get('/auth/me'));
+  @override
   Future<void> clear() async {}
   @override
   Future<bool> login(String username, String password, String? code) async => throw ApiException('ID atau kata sandi salah', 401);

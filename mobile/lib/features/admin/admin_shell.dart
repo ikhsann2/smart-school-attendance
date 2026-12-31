@@ -92,11 +92,11 @@ class AdminShell extends ConsumerWidget {
         automaticallyImplyLeading: !wide,
         actions: [
           IconButton(tooltip: 'Notifikasi', onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_outlined)),
-          IconButton(tooltip: 'Keluar', onPressed: () => ref.read(sessionProvider.notifier).logout(), icon: const Icon(Icons.logout)),
+          IconButton(tooltip: 'Keluar', onPressed: () => signOut(context, ref), icon: const Icon(Icons.logout)),
         ],
       ),
       drawer: wide ? null : Drawer(child: nav),
-      body: wide ? Row(children: [SizedBox(width: 244, child: nav), Expanded(child: page)]) : page,
+      body: OfflineBar(child: wide ? Row(children: [SizedBox(width: 244, child: nav), Expanded(child: page)]) : page),
     );
   }
 }

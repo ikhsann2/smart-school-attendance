@@ -1,10 +1,10 @@
 import {
-  BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Injectable, Post, UnauthorizedException,
+  BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Injectable, Post, UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Throttle } from '@nestjs/throttler';
 import { hash, verify } from '@node-rs/argon2';
-import { User } from '@prisma/client';
+import { Role, User } from '@prisma/client';
 import { IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { AllowUnready, AuthUser, Me, Public } from '../../common/auth';
 import { checkTotp, decryptText, encryptText, newTotpSecret, randomToken, safeEqual, sha256 } from '../../common/crypto';
@@ -14,6 +14,9 @@ import { AuditService } from '../audit/audit';
 
 /** Argon2id (bawaan @node-rs/argon2), parameter sesuai rekomendasi OWASP. */
 export const hashPassword = (p: string) => hash(p, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
+
+/** Masa sesi dihitung dari pemakaian terakhir. Akun admin lebih pendek karena bisa melihat data semua orang. */
+const sessionEnd = (role: Role) => new Date(Date.now() + (role === 'EMPLOYEE' ? 90 : 14) * DAY);
 
 class LoginDto {
   @IsString() @MaxLength(100) username: string;
@@ -51,9 +54,9 @@ export class AuthService {
     return this.open(u);
   }
   /** Membuka sesi baru untuk akun yang identitasnya sudah dipastikan. */
-  async open(u: Pick<User, 'id' | 'username' | 'schoolId'>) {
+  async open(u: Pick<User, 'id' | 'username' | 'schoolId' | 'role'>) {
     const secret = randomToken();
-    const s = await this.db.userSession.create({ data: { userId: u.id, tokenHash: sha256(secret), expiresAt: new Date(Date.now() + 30 * DAY) } });
+    const s = await this.db.userSession.create({ data: { userId: u.id, tokenHash: sha256(secret), expiresAt: sessionEnd(u.role) } });
     await this.audit.log(u, 'LOGIN', 'user', u.id, u.schoolId);
     return this.tokens(u.id, s.id, secret);
   }
@@ -67,22 +70,35 @@ export class AuthService {
   private async tokens(userId: string, sid: string, secret: string) {
     return { accessToken: await this.jwt.signAsync({ sub: userId, sid }, { expiresIn: '15m' }), refreshToken: `${sid}.${secret}` };
   }
-  /** Rotasi: tiap refresh token hanya berlaku sekali. Token lama yang dipakai ulang mencabut sesi. */
-  async refresh(token: string) {
+  private async session(token: string) {
     const [sid, secret] = token.split('.');
     const s = /^[0-9a-f-]{36}$/.test(sid) ? await this.db.userSession.findUnique({ where: { id: sid }, include: { user: true } }) : null;
-    if (!s || !secret || s.revokedAt || s.expiresAt < new Date() || !s.user.active) throw new UnauthorizedException('Silakan masuk kembali');
-    const next = randomToken();
-    const h = sha256(secret);
-    const swapped = safeEqual(h, s.tokenHash)
-      ? await this.db.userSession.updateMany({ where: { id: sid, tokenHash: h, revokedAt: null }, data: { tokenHash: sha256(next) } })
-      : { count: 0 };
-    if (!swapped.count) {
-      await this.db.userSession.update({ where: { id: sid }, data: { revokedAt: new Date() } });
-      await this.audit.log(s.user, 'REFRESH_REUSE', 'session', sid, s.user.schoolId);
+    return s && secret && !s.revokedAt && s.expiresAt > new Date() && s.user.active ? { s, h: sha256(secret) } : null;
+  }
+  /**
+   * Rotasi: tiap refresh menghasilkan token baru. Token tepat sebelumnya tetap diterima selama token baru belum pernah dipakai,
+   * supaya sinyal yang putus di tengah jalan tidak mengeluarkan pemiliknya. Token yang lebih lama berarti salinan curian: sesi dicabut.
+   */
+  async refresh(token: string) {
+    const f = await this.session(token);
+    if (!f) throw new UnauthorizedException('Silakan masuk kembali');
+    const { s, h } = f, next = randomToken(), current = safeEqual(h, s.tokenHash);
+    const swapped = current || (s.prevHash && safeEqual(h, s.prevHash))
+      ? await this.db.userSession.updateMany({ where: { id: s.id, tokenHash: s.tokenHash, revokedAt: null }, data: { tokenHash: sha256(next), prevHash: h, expiresAt: sessionEnd(s.user.role) } })
+      : null;
+    if (!swapped) {
+      await this.db.userSession.update({ where: { id: s.id }, data: { revokedAt: new Date() } });
+      await this.audit.log(s.user, 'REFRESH_REUSE', 'session', s.id, s.user.schoolId);
       throw new UnauthorizedException('Silakan masuk kembali');
     }
-    return this.tokens(s.userId, sid, next);
+    if (!swapped.count) throw new ConflictException('Sesi sedang diperbarui. Coba lagi');
+    return this.tokens(s.userId, s.id, next);
+  }
+  /** Menghapus akun yang diingat dari ponsel. Selalu berhasil, supaya tidak memberi tahu token mana yang sah. */
+  async forget(token: string) {
+    const f = await this.session(token);
+    if (f && (safeEqual(f.h, f.s.tokenHash) || (f.s.prevHash && safeEqual(f.h, f.s.prevHash)))) await this.db.userSession.update({ where: { id: f.s.id }, data: { revokedAt: new Date() } });
+    return { ok: true };
   }
   async changePassword(me: AuthUser, d: PasswordDto) {
     const u = await this.db.user.findUniqueOrThrow({ where: { id: me.id } });
@@ -101,11 +117,12 @@ export class AuthController {
 
   @Public() @Throttle({ default: { limit: 60, ttl: 60_000 } }) @HttpCode(200) @Post('login') login(@Body() d: LoginDto) { return this.auth.login(d); }
   @Public() @Throttle({ default: { limit: 120, ttl: 60_000 } }) @HttpCode(200) @Post('refresh') refresh(@Body() d: RefreshDto) { return this.auth.refresh(d.refreshToken); }
+  @Public() @Throttle({ default: { limit: 60, ttl: 60_000 } }) @HttpCode(200) @Post('forget') forget(@Body() d: RefreshDto) { return this.auth.forget(d.refreshToken); }
   @AllowUnready() @HttpCode(200) @Post('logout') async logout(@Me() me: AuthUser) {
     await this.db.userSession.update({ where: { id: me.sessionId }, data: { revokedAt: new Date() } });
     return { ok: true };
   }
-  @AllowUnready() @HttpCode(200) @Post('password') password(@Me() me: AuthUser, @Body() d: PasswordDto) { return this.auth.changePassword(me, d); }
+  @AllowUnready() @Throttle({ default: { limit: 10, ttl: 60_000 } }) @HttpCode(200) @Post('password') password(@Me() me: AuthUser, @Body() d: PasswordDto) { return this.auth.changePassword(me, d); }
 
   @AllowUnready() @Get('me') async me(@Me() me: AuthUser) {
     const u = await this.db.user.findUniqueOrThrow({
@@ -131,7 +148,7 @@ export class AuthController {
     const label = encodeURIComponent(`NexaPresensi:${me.username}`);
     return { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=NexaPresensi` };
   }
-  @HttpCode(200) @Post('mfa/enable') async mfaEnable(@Me() me: AuthUser, @Body() d: CodeDto) {
+  @Throttle({ default: { limit: 10, ttl: 60_000 } }) @HttpCode(200) @Post('mfa/enable') async mfaEnable(@Me() me: AuthUser, @Body() d: CodeDto) {
     const u = await this.db.user.findUniqueOrThrow({ where: { id: me.id } });
     if (u.mfaEnabled || !u.mfaSecret) throw new BadRequestException('Mulai penyiapan terlebih dahulu');
     const step = checkTotp(decryptText(u.mfaSecret), d.code);

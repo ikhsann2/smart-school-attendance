@@ -29,7 +29,7 @@ import { RealtimeGateway } from './websocket/realtime.gateway';
 class SessionThrottlerGuard extends ThrottlerGuard {
   protected async getTracker(req: { ip: string; path: string; headers: Record<string, string | undefined> }) {
     const a = req.headers.authorization;
-    return a && !/\/auth\/(login|refresh|register)(\/|$)/i.test(req.path) ? sha256(a) : req.ip;
+    return a && !/\/auth\/(login|refresh|forget|register)(\/|$)/i.test(req.path) ? sha256(a) : req.ip;
   }
 }
 

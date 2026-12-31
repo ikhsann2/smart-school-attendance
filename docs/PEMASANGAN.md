@@ -34,6 +34,8 @@ docker compose logs app | grep "Super Admin"
 
 Aplikasi Android hanya menerima alamat `https://`, jadi pasang reverse proxy dengan sertifikat (misalnya Caddy) di depan port 3000.
 
+**Kunci tanda tangan APK.** Di GitHub buka Settings > Secrets and variables > Actions, lalu buat rahasia `SIGNING_PASSWORD` berisi minimal 20 karakter acak dan simpan salinannya. Kunci APK lalu disimpan terenkripsi di rilis. Tanpa itu kunci hanya ada di cache Actions, yang bisa hilang bila tujuh hari tidak dipakai.
+
 **Simpan salinan `DATA_KEY`.** Bila hilang, data wajah dan lampiran tidak bisa dibuka lagi.
 
 ## 2. APK

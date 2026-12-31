@@ -17,6 +17,10 @@ Aplikasi Flutter diuji dengan tes tampilan, lalu versi webnya dijalankan bersama
 
 Setiap versi juga dipasang di emulator Android 14 sebelum boleh terbit. Uji itu menjalankan alur utuh dengan server dan model wajah asli, memakai video orang sungguhan sebagai kamera: daftar akun, ID otomatis, rekam wajah, disetujui admin, absen masuk QR (kamera belakang lalu depan), sakit dan izin tertutup, lalu absen pulang GPS dan perkiraan gaji. Video: [intel-iot-devkit/sample-videos](https://github.com/intel-iot-devkit/sample-videos).
 
+## Sesi dan offline
+
+Karyawan tetap masuk 90 hari sejak pemakaian terakhir, admin 14 hari. Saat offline, karyawan dapat melihat data terakhirnya; absen tetap memerlukan internet karena wajah, lokasi, dan QR diperiksa server. HP hilang: admin menekan **Atur ulang kata sandi** di Data karyawan, dan semua sesi karyawan itu langsung mati.
+
 ## Belum diuji
 
 - Akurasi wajah (FAR, FRR) dan bias pada karyawan nyata

@@ -10,3 +10,7 @@ UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi menggolongkan data biometr
 - **Lokasi.** Dibaca sekali saat absen. Tidak ada pelacakan di latar belakang. Riwayat sesi absensi (termasuk koordinat) dihapus setelah 90 hari.
 
 Tugas sekolah: menetapkan penanggung jawab data, masa simpan catatan absensi dan gaji, serta prosedur bila terjadi kebocoran.
+
+## Data di ponsel
+
+Aplikasi menyimpan token sesi, identitas, dan absensi terakhir milik karyawan itu sendiri, terenkripsi dengan kunci di Android Keystore. Kata sandi dan foto wajah tidak disimpan. Data hilang saat keluar dengan pilihan ingat akun dimatikan, atau saat akun dihapus dari HP.

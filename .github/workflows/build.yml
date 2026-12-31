@@ -41,6 +41,22 @@ jobs:
         run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
       - run: npm test
 
+  # APK tidak terbit bila salah satu pemeriksaan ini gagal.
+  keamanan:
+    name: Periksa keamanan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Celah yang sudah diketahui di pustaka server
+        run: cd backend && npm audit --omit=dev --audit-level=moderate
+      - name: Rahasia yang tertinggal di kode dan riwayatnya
+        if: always()
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --verbose
+      - name: Pola kode berbahaya
+        if: always()
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --metrics=off --error --severity=ERROR --config=p/security-audit --config=p/typescript --config=p/nodejs --config=p/jwt --config=p/sql-injection --config=p/secrets --exclude=node_modules backend/src mobile/lib
+
   app:
     name: Tes dan APK Android
     runs-on: ubuntu-latest
@@ -56,24 +72,37 @@ jobs:
         working-directory: mobile
       - run: flutter analyze --no-fatal-infos
         working-directory: mobile
-      - run: flutter test
+      - run: flutter test --timeout 90s
         working-directory: mobile
-      # Kunci tanda tangan disimpan di cache agar pembaruan APK bisa dipasang di atas versi lama.
-      - uses: actions/cache@v4
+      # Kunci tanda tangan harus selalu sama agar pembaruan bisa dipasang. Dengan rahasia SIGNING_PASSWORD, kunci disimpan
+      # terenkripsi di rilis; tanpa itu masih memakai cache Actions, yang bisa dibaca alur kerja lain di repo ini.
+      - uses: actions/cache/restore@v4
         with: { path: ~/signing/debug.keystore, key: android-signing-v2 }
       - name: Siapkan kunci tanda tangan
-        env: { SIGNING_KEYSTORE: "${{ secrets.SIGNING_KEYSTORE }}" }
+        id: kunci
+        env: { SIGNING_PASSWORD: "${{ secrets.SIGNING_PASSWORD }}", GH_TOKEN: "${{ github.token }}" }
         run: |
-          mkdir -p ~/signing
-          if [ -n "$SIGNING_KEYSTORE" ]; then echo "$SIGNING_KEYSTORE" | base64 -d > ~/signing/debug.keystore; fi
-          [ -f ~/signing/debug.keystore ] || keytool -genkeypair -keystore ~/signing/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Smart School Attendance"
+          mkdir -p ~/signing kunci; K=~/signing/debug.keystore; E="openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -pass env:SIGNING_PASSWORD"
+          if [ -n "$SIGNING_PASSWORD" ]; then
+            [ ${#SIGNING_PASSWORD} -ge 20 ] || { echo "::error::SIGNING_PASSWORD minimal 20 karakter acak"; exit 1; }
+            if gh release download --repo "$GITHUB_REPOSITORY" --pattern kunci-apk.enc --dir kunci 2>/dev/null; then $E -d -in kunci/kunci-apk.enc -out $K
+            elif [ -f $K ]; then $E -in $K -out kunci/kunci-apk.enc; fi
+          else echo "::warning::SIGNING_PASSWORD belum diisi. Kunci APK masih di cache Actions."; fi
+          [ -f $K ] || { keytool -genkeypair -keystore $K -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NexaPresensi"; [ -z "$SIGNING_PASSWORD" ] || $E -in $K -out kunci/kunci-apk.enc; [ -n "$SIGNING_PASSWORD" ] || echo "baru=ya" >> "$GITHUB_OUTPUT"; }
           echo "ANDROID_USER_HOME=$HOME/signing" >> "$GITHUB_ENV"
+      - if: steps.kunci.outputs.baru == 'ya'
+        uses: actions/cache/save@v4
+        with: { path: ~/signing/debug.keystore, key: android-signing-v2 }
+      - uses: actions/upload-artifact@v4
+        with: { name: kunci, path: kunci, if-no-files-found: ignore }
       - name: Bangun APK
         working-directory: mobile
         env:
           API_URL: ${{ vars.API_URL || 'https://smart-school-attendance-production-4d0f6c94.up.railway.app' }}
         run: flutter build apk --release --build-number="$GITHUB_RUN_NUMBER" --dart-define=API_URL="$API_URL"
       - run: cp mobile/build/app/outputs/flutter-apk/app-release.apk NexaPresensi.apk
+      - name: Periksa keamanan APK
+        run: bash uji/periksa_apk.sh NexaPresensi.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: NexaPresensi.apk, if-no-files-found: error }
       # Kode yang sama, tetapi menghubungi server uji. Dipasang di emulator sebelum APK boleh terbit.
@@ -193,7 +222,7 @@ jobs:
 
   release:
     name: Terbitkan APK
-    needs: [backend, app, emulator]
+    needs: [backend, keamanan, app, emulator]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -203,6 +232,9 @@ jobs:
         with: { name: apk }
       - uses: actions/download-artifact@v4
         with: { name: web, path: web }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: kunci }
       - run: cd web && zip -qr ../dashboard-web.zip .
-      - run: gh release create "build-$GITHUB_RUN_NUMBER" NexaPresensi.apk dashboard-web.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NexaPresensi build $GITHUB_RUN_NUMBER" --notes "Unduh NexaPresensi.apk lalu buka di ponsel Android (minimal Android 7)."
+      - run: gh release create "build-$GITHUB_RUN_NUMBER" NexaPresensi.apk dashboard-web.zip $(ls kunci-apk.enc 2>/dev/null) --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NexaPresensi build $GITHUB_RUN_NUMBER" --notes "Unduh NexaPresensi.apk lalu buka di ponsel Android (minimal Android 7)."
         env: { GH_TOKEN: "${{ github.token }}" }

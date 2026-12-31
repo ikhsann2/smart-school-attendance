@@ -27,7 +27,8 @@ async function main() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   if (process.env.REDIS_URL) app.useWebSocketAdapter(new RedisIoAdapter(app));
   configure(app);
-  if (process.env.SWAGGER !== 'off') {
+  // Peta seluruh API hanya untuk pengembangan, tidak untuk umum.
+  if (process.env.SWAGGER === 'on' || (process.env.NODE_ENV !== 'production' && process.env.SWAGGER !== 'off')) {
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('NexaPresensi API').setVersion('0.1').addBearerAuth().build()));
   }
   // Dashboard web (hasil `flutter build web`) disajikan dari server yang sama.

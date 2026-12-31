@@ -31,6 +31,16 @@ until_text 'Absen masuk tercatat|Tercatat terlambat' 06-wajah-setelah-qr 150
 flow absen_gps.yaml
 until_text 'Absen pulang tercatat' 08-wajah-gps 150
 flow gaji.yaml
+# Aplikasi ditutup paksa, server tidak terjangkau: tetap masuk dengan data terakhir.
+adb shell am force-stop $APP; adb reverse --remove-all; adb shell am start -W -n $APP/.MainActivity >/dev/null
+until_text 'Offline, data terakhir' 10-offline 60
+grep -q 'Halo, Guru' <<<"$X" || fail 'beranda tidak terbuka saat offline'
+adb reverse tcp:3000 tcp:3000
+flow keluar.yaml
+# Isi penyimpanan aplikasi dibuka sebagai root: kata sandi, nama, dan token tidak boleh terbaca.
+adb root >/dev/null; sleep 4; adb wait-for-device
+adb shell "ls -R /data/data/$APP/shared_prefs"; [ "$(adb shell "ls /data/data/$APP/shared_prefs | wc -l" | tr -d '\r')" -gt 0 ] || fail 'penyimpanan aplikasi tidak terbaca'
+for x in kata-sandi-uji 'Guru Uji' refreshToken employeeNo; do [ -z "$(adb shell "grep -rl '$x' /data/data/$APP 2>/dev/null")" ] || fail "tersimpan tanpa enkripsi: $x"; done; echo 'OK: penyimpanan terenkripsi'
 adb logcat -d > "$OUT/logcat.txt"
 grep -E 'FATAL EXCEPTION' "$OUT/logcat.txt" && fail crash
 echo SEMUA LULUS

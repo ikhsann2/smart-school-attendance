@@ -1,0 +1,14 @@
+appId: id.smartschool.smart_school_attendance
+---
+- extendedWaitUntil: { visible: "(?s).*Halo, Guru.*", timeout: 60000 }
+- extendedWaitUntil: { notVisible: "(?s).*Offline.*", timeout: 40000 }
+- tapOn: "Profil"
+- scrollUntilVisible: { element: "Keluar" }
+- tapOn: "Keluar"
+- extendedWaitUntil: { visible: "(?s).*Ingat akun saya di HP ini.*", timeout: 10000 }
+- takeScreenshot: 11-keluar
+- tapOn: { text: "Keluar", index: 0 }
+- extendedWaitUntil: { visible: "(?s).*Selamat datang kembali.*", timeout: 20000 }
+- takeScreenshot: 12-diingat
+- tapOn: "Masuk"
+- extendedWaitUntil: { visible: "(?s).*Halo, Guru.*", timeout: 30000 }
