@@ -1,0 +1,12 @@
+[video4linux2,v4l2 @ 0x56173d6bf0c0] Unable to open V4L2 device '/dev/video1'
+[out#1/video4linux2,v4l2 @ 0x56173d6bcc80] Could not write header (incorrect codec parameters ?): Permission denied
+[vf#1:0 @ 0x56173d6c0700] Error sending frames to consumers: Permission denied
+[vf#1:0 @ 0x56173d6c0700] Task finished with error code: -13 (Permission denied)
+[vf#1:0 @ 0x56173d6c0700] Terminating thread with return code -13 (Permission denied)
+[video4linux2,v4l2 @ 0x56173d6bb980] Unable to open V4L2 device '/dev/video0'
+[out#0/video4linux2,v4l2 @ 0x56173d6bb880] Could not write header (incorrect codec parameters ?): Permission denied
+[vf#0:0 @ 0x56173d6bc680] Error sending frames to consumers: Permission denied
+[vf#0:0 @ 0x56173d6bc680] Task finished with error code: -13 (Permission denied)
+[vf#0:0 @ 0x56173d6bc680] Terminating thread with return code -13 (Permission denied)
+[out#0/video4linux2,v4l2 @ 0x56173d6bb880] Nothing was written into output file, because at least one of its streams received no packets.
+[out#1/video4linux2,v4l2 @ 0x56173d6bcc80] Nothing was written into output file, because at least one of its streams received no packets.

@@ -1,0 +1,8 @@
+--- adb starting (pid 6725) ---
+01-01 04:39:19.182  6725  6725 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
+01-01 04:39:19.182  6725  6725 I adb     : main.cpp:65 Version 37.0.3-16887417
+01-01 04:39:19.182  6725  6725 I adb     : main.cpp:65 Installed as /usr/local/lib/android/sdk/platform-tools/adb
+01-01 04:39:19.182  6725  6725 I adb     : main.cpp:65 Running on Linux 7.0.0-1024-azure (x86_64)
+01-01 04:39:19.182  6725  6725 I adb     : main.cpp:65 
+01-01 04:42:39.498  6725  6725 W adb     : sockets.cpp:324 timeout expired while flushing socket, closing
+01-01 04:45:16.029  6725  6733 I adb     : transport.cpp:1226 emulator-5554: connection terminated: read failed
