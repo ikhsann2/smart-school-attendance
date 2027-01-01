@@ -214,17 +214,26 @@ it('monitoring, rekap, PDF, dan Excel', async () => {
 });
 
 it('gaji per jam: tarif sekolah Rp15.000, bisa diubah untuk semua atau satu orang', async () => {
-  const est = async (t: string) => (await as(t).get(`/payroll/estimate?year=${Y}&month=${M}`).expect(200)).body;
-  expect(await est(guru2)).toMatchObject({ workedMin: 420, hourlyRate: 15_000, net: 105_000 }); // 7 jam
+  const est = async () => (await as(admin).get(`/reports/pay?from=${today}&to=${today}&employeeId=${e2.id}`).expect(200)).body[0];
+  expect(await est()).toMatchObject({ workedMin: 420, hourlyRate: 15_000, net: 105_000 }); // 7 jam
   await as(guru).put('/payroll/rate', { hourlyRate: 99_000 }).expect(403);
   await as(admin).put('/payroll/rate', { hourlyRate: 20_000 }).expect(200);
-  expect((await est(guru2)).net).toBe(140_000);
+  expect((await est()).net).toBe(140_000);
   const own = { attendanceAllowancePerDay: 0, overtimePerHour: 0, latePerMinute: 0, absentPerDay: 0, components: [] };
   await as(admin).put(`/payroll/settings/${e2.id}`, { ...own, hourlyRate: 30_000 }).expect(200);
-  expect((await est(guru2)).net).toBe(210_000);
+  expect((await est()).net).toBe(210_000);
   await as(admin).put(`/payroll/settings/${e2.id}`, own).expect(200); // dikosongkan: kembali ikut sekolah
   await as(admin).put('/payroll/rate', { hourlyRate: 15_000 }).expect(200);
-  expect((await est(guru2)).net).toBe(105_000);
+  expect((await est()).net).toBe(105_000);
+});
+
+it('hitungan gaji tidak terlihat oleh karyawan', async () => {
+  await as(guru).get(`/payroll/estimate?year=${Y}&month=${M}`).expect(404);
+  await as(guru).get(`/reports/pay?from=${today}&to=${today}`).expect(403);
+  for (const p of ['/auth/me', '/reference', '/attendance/today', `/reports/employees/${e1.id}?year=${Y}&month=${M}`, '/payroll/mine']) {
+    const r = await as(guru).get(p).expect(200);
+    expect([p, JSON.stringify(r.body).match(/"(hourlyRate|net|base)"/)]).toEqual([p, null]);
+  }
 });
 
 it('payroll: persetujuan terpisah dan snapshot tidak berubah', async () => {
@@ -381,7 +390,7 @@ it('keamanan: setiap alamat terkunci tanpa login, dan karyawan tidak bisa memaka
   expect(leaks).toEqual([]);
 
   // Alamat yang memang untuk karyawan; semua yang lain harus ditolak.
-  const own = [/^\S+ \/api\/auth\//, /^get \/api\/(reference|attendance\/(today|history|corrections)|schedules\/mine|leaves\/mine|leaves\/:id\/document|payroll\/(mine|estimate|:id\/slip)|notifications|reports\/employees\/:id(\/export)?)$/,
+  const own = [/^\S+ \/api\/auth\//, /^get \/api\/(reference|attendance\/(today|history|corrections)|schedules\/mine|leaves\/mine|leaves\/:id\/document|payroll\/(mine|:id\/slip)|notifications|reports\/employees\/:id(\/export)?)$/,
     /^post \/api\/(attendance\/(start|corrections|sessions\/:id\/complete)|leaves|faces\/enroll|payroll\/:id\/status|notifications\/(read-all|:id\/read))$/, /^patch \/api\/employees\/me$/, /^delete \/api\/faces\/me$/];
   const wrong: string[] = [];
   for (const [m, p] of routes) {

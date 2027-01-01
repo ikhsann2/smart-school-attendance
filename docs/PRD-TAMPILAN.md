@@ -1,6 +1,6 @@
 # PRD Frontend NexaPresensi
 
-Dokumen kebutuhan tampilan dari awal sampai akhir. Versi 2.0, 31 Desember 2026.
+Dokumen kebutuhan tampilan dari awal sampai akhir. Versi 2.1, 1 Januari 2027.
 
 | Hal | Isi |
 |---|---|
@@ -187,7 +187,7 @@ Petunjuk kamera singkat dan langsung, misalnya "Dekatkan ponsel" atau "Tahan seb
 
 | Layar | Isi | Aksi |
 |---|---|---|
-| Riwayat | Persentase hadir, ringkasan, kalender berwarna, perkiraan gaji, koreksi saya | Ganti bulan, unduh PDF, ajukan koreksi |
+| Riwayat | Persentase hadir, ringkasan, kalender berwarna, koreksi saya. Tidak ada angka gaji | Ganti bulan, unduh PDF, ajukan koreksi |
 | Pengajuan | Tombol Sakit dan Izin, daftar pengajuan dengan status dan catatan admin | Kirim pengajuan dengan tanggal, alasan, dan foto |
 | Profil | Data diri dan slip gaji | Unduh slip, ganti kata sandi, daftar atau hapus wajah, keluar |
 | Notifikasi | Daftar pesan | Buka dari ikon lonceng |
@@ -311,7 +311,7 @@ Setiap layar yang memuat data wajib menangani semua keadaan ini.
 |---|---|
 | Beranda | `/attendance/today`, `/schedules/mine` |
 | Absen | `/attendance/start`, `/attendance/sessions/:id/complete` |
-| Riwayat | `/reports/employees/:id`, `/payroll/estimate`, `/attendance/corrections` |
+| Riwayat | `/reports/employees/:id`, `/attendance/corrections` |
 | Pengajuan | `/leaves`, `/leaves/mine` |
 | Profil | `/auth/me`, `/payroll/mine`, `/faces/me` |
 | Dashboard dan Monitoring | `/monitoring/today`, `/monitoring/trend`, kabar langsung |
@@ -357,3 +357,4 @@ Syarat 3, 5, dan 6 sudah lulus uji otomatis. Syarat 1 dan 4 menunggu uji coba di
 |---|---|
 | 1.0 sampai 1.1 | Arah desain, bahasa gerak, logo |
 | 2.0 | Disusun ulang lengkap. Ditambah peta layar, sistem desain, rincian setiap layar, rekap gaji, keadaan layar, dan kebutuhan teknis |
+| 2.1 | Panel perkiraan gaji dihapus dari Riwayat karyawan (bagian 6.5 dan 11.3) |

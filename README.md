@@ -18,7 +18,7 @@ Aplikasi absensi, pemantauan, dan penggajian karyawan untuk satu sekolah dengan 
 </div>
 
 <div align="center">
-<img src="docs/gambar/karyawan.png" width="86%" alt="Animasi pembuka, halaman masuk, kartu absen, dan perkiraan gaji berjalan">
+<img src="docs/gambar/karyawan.png" width="86%" alt="Animasi pembuka, halaman masuk, kartu absen, dan riwayat kehadiran">
 
 <img src="docs/gambar/dashboard.png" width="86%" alt="Dashboard admin dengan persentase kehadiran dan grafik 14 hari">
 
@@ -47,7 +47,7 @@ Absensi kertas mudah dititipkan, rekap bulanan memakan waktu, dan perhitungan ga
 | Ajukan sakit dan izin dengan foto bukti | Setujui, tolak, atau minta perbaikan pengajuan |
 | Kalender absensi berwarna dan unduh PDF | Jadwal per sekolah, jenjang, jabatan, atau karyawan |
 | Ajukan koreksi bila lupa absen | Rekap bulanan PDF dan Excel |
-| Lihat perkiraan gaji berjalan dan unduh slip | Atur gaji per jam; total jam sebulan dihitung menjadi gaji |
+| Lihat riwayat kehadiran dan unduh slip gaji | Atur gaji per jam; total jam sebulan dihitung menjadi gaji |
 | Tetap masuk setelah aplikasi ditutup, dan data terakhir terbaca saat offline | Setiap APK lolos pemeriksaan keamanan otomatis |
 | Absen tertutup otomatis pada hari sakit atau izin | Cari satu karyawan, pilih tanggal, lalu unduh jam kerja dan gajinya ke Excel |
 | Hapus data wajah kapan saja | Asisten tanya jawab, deteksi pola janggal, audit log |

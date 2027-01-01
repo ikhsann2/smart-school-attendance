@@ -1,6 +1,6 @@
 # PRD NexaPresensi
 
-Dokumen kebutuhan produk dari awal sampai akhir. Versi 2.0, 31 Desember 2026.
+Dokumen kebutuhan produk dari awal sampai akhir. Versi 2.1, 1 Januari 2027.
 
 | Hal | Isi |
 |---|---|
@@ -41,7 +41,7 @@ Target di atas belum diukur di sekolah. Angkanya perlu disepakati sebelum uji co
 
 | Peran | Siapa | Kebutuhan utama |
 |---|---|---|
-| **Karyawan** | Guru, wali kelas, dan staff | Mendaftar sendiri, absen cepat, mengajukan izin dan sakit, melihat jam kerja dan gaji |
+| **Karyawan** | Guru, wali kelas, dan staff | Mendaftar sendiri, absen cepat, mengajukan izin dan sakit, melihat kehadiran dan jam kerjanya |
 | **Admin sekolah** | Tata usaha atau operator | Menyetujui pendaftar, mengatur jadwal dan lokasi, memeriksa absensi, menghitung gaji |
 | **Kepala sekolah** | Pimpinan | Memantau kehadiran, memutuskan izin, menyetujui gaji |
 | **Super Admin** | Pemilik sistem | Mengelola profil sekolah, akun admin, dan hak akses |
@@ -57,7 +57,9 @@ Target di atas belum diukur di sekolah. Angkanya perlu disepakati sebelum uji co
 | Memeriksa dan mengoreksi absensi | Ya | Ya | Tidak | Mengajukan saja |
 | Menampilkan QR Code | Ya | Ya | Tidak | Tidak |
 | Memutuskan izin dan sakit | Ya | Ya | Ya | Mengajukan saja |
-| Rekap absensi dan rekap gaji | Ya | Ya | Ya | Miliknya saja |
+| Rekap absensi | Ya | Ya | Ya | Miliknya saja |
+| Rekap gaji dan hitungan total gaji | Ya | Ya | Ya | Tidak |
+| Slip gaji yang sudah disetujui | Ya | Ya | Ya | Miliknya saja |
 | Menghitung dan mengatur gaji | Ya | Ya | Tidak | Tidak |
 | Menyetujui gaji | Ya | Tidak | Ya | Tidak |
 | Asisten dan laporan analisis | Ya | Ya | Ya | Tidak |
@@ -194,7 +196,7 @@ Prioritas: **W** wajib agar aplikasi bisa dipakai, **P** penting, **T** tambahan
 | F5 | Tarif coba-coba | Tarif yang diketik di halaman rekap hanya berlaku untuk hitungan itu | P |
 | F6 | Peringatan lupa absen pulang | Hari tanpa absen pulang ditandai, karena jamnya belum terhitung | W |
 | F7 | Persetujuan gaji | Admin mengajukan, kepala sekolah menyetujui. Gaji yang sudah diajukan tidak berubah walau datanya berubah | P |
-| F8 | Perkiraan gaji berjalan | Karyawan melihat jam dan gaji bulan ini | P |
+| F8 | Hitungan gaji hanya untuk admin | Tarif dan total gaji berjalan tidak tampil di aplikasi karyawan, dan server menolak permintaannya | W |
 | F9 | Slip gaji PDF | Karyawan mengunduh setelah gaji disetujui | P |
 
 ### 6.7 Bantuan dan pengawasan
@@ -379,3 +381,4 @@ Jumlah orang dan lama waktu di tahap 2 adalah usulan yang bisa disesuaikan sekol
 | 1.0 sampai 1.1 | Rancangan awal, pendaftaran dengan wajah, ID otomatis |
 | 1.2 | Nama NexaPresensi, satu sekolah lima jenjang, gaji per jam |
 | 2.0 | Disusun ulang lengkap. Ditambah tetap masuk dan offline, izin menutup absen, rekap gaji ke Excel, tahap peluncuran, dan keputusan terbuka |
+| 2.1 | Perkiraan gaji dihapus dari halaman karyawan. Hitungan gaji hanya terlihat oleh admin, kepala sekolah, dan Super Admin (F8, bab 3.1) |
