@@ -25,7 +25,7 @@ class SavedAccount {
 }
 
 /// Data yang boleh dilihat karyawan tanpa internet. Data admin tidak pernah disimpan di ponsel.
-const _offlinePaths = ['/attendance/today', '/attendance/corrections', '/schedules/mine', '/leaves/mine', '/payroll/mine', '/payroll/estimate', '/reports/employees/', '/notifications'];
+const _offlinePaths = ['/attendance/today', '/attendance/corrections', '/schedules/mine', '/leaves/mine', '/payroll/mine', '/reports/employees/', '/notifications'];
 
 /// Klien API dengan pembaruan token otomatis. Token akses hanya ada di memori.
 ///

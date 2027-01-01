@@ -76,13 +76,6 @@ export class PayrollController {
     return d;
   }
 
-  /** Perkiraan gaji karyawan yang sedang masuk, dari jam kerja yang sudah tercatat. */
-  @Get('estimate') async estimate(@Me() me: AuthUser, @Query() q: MonthQuery) {
-    const e = await this.db.employee.findUniqueOrThrow({ where: { id: selfEmployee(me) }, include: { payrollSetting: true, payrollComponents: true, school: true } });
-    const r = await this.recap.one(e.id, q.year, q.month), s = effective(e.payrollSetting, e.school.hourlyRate), p = calculatePay(s, e.payrollComponents, r);
-    return { workedMin: r.workedMin, overtimeMin: r.overtimeMin, hourlyRate: s.hourlyRate, base: p.base, overtime: p.overtime, allowance: p.allowance, deduction: p.deduction, net: p.net };
-  }
-
   /** Menghitung ulang hanya payroll berstatus DRAFT. Yang sudah diajukan atau disetujui tidak pernah tersentuh. */
   @Post('generate') @Perm('payroll.manage') async generate(@Me() me: AuthUser, @Body() d: GenerateDto) {
     assertSchool(me, d.schoolId);

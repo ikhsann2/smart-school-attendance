@@ -57,7 +57,6 @@ class FakeApi extends Api {
             'schools': [{'id': 's', 'name': 'Sekolah Uji', 'address': null, 'timezone': 'Asia/Jakarta', 'hourlyRate': 15000, 'registrationCode': null}],
           },
         '/reports/pay' => payRows(Uri.parse(path).queryParameters),
-        '/payroll/estimate' => {'workedMin': 630, 'overtimeMin': 0, 'hourlyRate': 15000, 'base': 157500, 'overtime': 0, 'allowance': 0, 'deduction': 0, 'net': 157500},
         '/payroll' => {'totalNet': 157500, 'items': [{'id': 'g', 'status': 'DRAFT', 'base': 157500, 'overtime': 0, 'net': 157500, 'employee': {'fullName': 'Guru Satu', 'employeeNo': 'SD-0001'}, 'snapshot': {'attendance': {'workedMin': 630}, 'setting': {'hourlyRate': 15000}, 'allowances': [], 'deductions': []}}]},
         '/payroll/settings/a' => {'hourlyRate': null, 'schoolRate': 15000, 'components': []},
         _ => <dynamic>[],
@@ -330,12 +329,13 @@ void main() {
     expect(find.byType(LoginPage), findsOneWidget);
   });
 
-  testWidgets('gaji per jam: karyawan melihat perkiraan, admin mengubah tarif', (t) async {
+  testWidgets('gaji per jam: tidak tampil di Riwayat karyawan, admin mengubah tarif', (t) async {
     await open(t, user('EMPLOYEE'), size: const Size(400, 1800));
     await t.tap(find.text('Riwayat'));
     await settle(t);
-    expect(find.text('Rp 157.500'), findsNWidgets(2));
-    expect(find.text('10j 30m x Rp 15.000'), findsOneWidget);
+    expect(find.text('Koreksi saya'), findsOneWidget);
+    expect(find.textContaining('gaji'), findsNothing);
+    expect(find.textContaining('Rp'), findsNothing);
     await t.pumpWidget(const SizedBox());
     final api = await open(t, user('ADMIN')..['permissions'] = ['attendance.view', 'payroll.view', 'payroll.manage', 'school.manage'], size: const Size(1280, 1200));
     await t.tap(find.text('Penggajian'));

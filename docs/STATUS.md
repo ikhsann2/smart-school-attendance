@@ -15,7 +15,7 @@ Alur absensi pada tes memakai pembaca wajah tiruan. Model wajah asli diuji terpi
 
 Aplikasi Flutter diuji dengan tes tampilan, lalu versi webnya dijalankan bersama server asli dan data contoh untuk memeriksa layar admin dan karyawan. Alur daftar akun sampai cap absen dijalankan utuh dengan kamera tiruan dan pembaca wajah tiruan. APK diperiksa isi, izin, dan tanda tangannya.
 
-Setiap versi juga dipasang di emulator Android 14 sebelum boleh terbit. Uji itu menjalankan alur utuh dengan server dan model wajah asli, memakai video orang sungguhan sebagai kamera: daftar akun, ID otomatis, rekam wajah, disetujui admin, absen masuk QR (kamera belakang lalu depan), sakit dan izin tertutup, lalu absen pulang GPS dan perkiraan gaji. Video: [intel-iot-devkit/sample-videos](https://github.com/intel-iot-devkit/sample-videos).
+Setiap versi juga dipasang di emulator Android 14 sebelum boleh terbit. Uji itu menjalankan alur utuh dengan server dan model wajah asli, memakai video orang sungguhan sebagai kamera: daftar akun, ID otomatis, rekam wajah, disetujui admin, absen masuk QR (kamera belakang lalu depan), sakit dan izin tertutup, lalu absen pulang GPS. Riwayat karyawan juga diperiksa supaya tidak menampilkan angka gaji. Video: [intel-iot-devkit/sample-videos](https://github.com/intel-iot-devkit/sample-videos).
 
 ## Sesi dan offline
 
