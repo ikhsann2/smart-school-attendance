@@ -1,6 +1,28 @@
 node_modules/
 dist/
+# Rahasia dan data sekolah: tidak boleh masuk GitHub
 .env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+key.properties
+*secrets.json
+*.dump
+*.backup
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+backup/
+cadangan/
+*.sql
+!backend/prisma/migrations/**/*.sql
+*.xlsx
+*.csv
+*.log
 backend/public/
 coverage/
 # dibuat ulang oleh mobile/tool/prepare_platforms.py

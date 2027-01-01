@@ -62,3 +62,15 @@ docker compose exec -T db pg_restore -U app -d app --clean < cadangan-2026-12-30
 ```
 
 Dokumentasi API ada di `/api/docs`, hanya saat server dijalankan untuk pengembangan. Di server sekolah halaman itu ditutup.
+
+## Pengaturan rahasia
+
+Nilai di bawah ini hanya diisi di server (Railway: **Variables**) atau di file `.env` di komputer sendiri. Jangan pernah mengunggahnya ke GitHub.
+
+| Nama | Kegunaan |
+|---|---|
+| `DATABASE_URL` | Alamat database |
+| `JWT_SECRET` | Menandatangani sesi masuk, minimal 32 karakter acak |
+| `DATA_KEY` | Mengenkripsi data wajah dan lampiran |
+| `SEED_ADMIN_PASSWORD` | Kata sandi awal Super Admin, opsional |
+| `REDIS_URL`, `CORS_ORIGIN`, `FACE_MATCH_THRESHOLD`, `PORT` | Opsional |
